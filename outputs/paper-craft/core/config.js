@@ -25,6 +25,7 @@ const fishStats={
 const fishFleeChance=fishStats.none.chance;
 // One reward fish per ten points of the catch's original HP.
 const fishRewardPerHP=1/10;
+const fish_conversion_min=2,fish_conversion_max=4;
 // Skull Island is always last. Use the saved map size for existing voyages.
 function skullIndex(s){return s.islands.length-1}
 const places=['ถ้ำ','ภูเขากะโหลก','น้ำตก'],W=2450,H=1470;

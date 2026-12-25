@@ -4,6 +4,13 @@ const CurrencyTrading=(()=>{
    ['Food Shop','Coin','Food'],
    ['Compass Shop','Compass','Cloth']
  ];
+ let speechTimer=0;
+ let visitToken=0;
+ function sampleConversionRate(){
+   const min=Math.ceil(fish_conversion_min);
+   const max=Math.floor(fish_conversion_max);
+   return min+GameRandom.integer(max-min+1)
+ }
  // Matches #fishBadge geometry and palette, with optional X eye for lying market fish.
  function fishMarkup(xEye=false){
    const eye=xEye
@@ -16,6 +23,51 @@ const CurrencyTrading=(()=>{
      +'<path d="M15 20Q17 17 24 24Q26 30 19 27Q15 25 15 20Z"/>'
      +eye+'</g>'
  }
+ // Adapted from #fishBadge silhouette in bright white chalk over opaque slate so staggered fish stay countable.
+ function chalkFishMarkup(){
+   return '<g fill="#2f353b" stroke="#f5f3ea" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
+     +'<path d="M11 7Q22 -2 23 4L21 9Z"/>'
+     +'<path d="M2 17C6 5 21 1 30 14Q41 3 37 16Q41 29 30 19C22 28 7 26 2 17Z"/>'
+     +'<path d="M6 19Q15 21 27 19" fill="none" stroke="#f5f3ea" stroke-width="1.3" opacity=".7"/>'
+     +'<path d="M15 20Q17 17 24 24Q26 30 19 27Q15 25 15 20Z"/>'
+     +'<circle cx="9" cy="15" r="1.9" fill="#f5f3ea" stroke="none"/>'
+     +'</g>'
+ }
+ // Wall-mounted enlarged chalkboard showing 1 coin = X fish in chalk artwork, with X fish staggered diagonally.
+ function chalkboardSvg(count){
+   const layout=count<=2
+     ?{scale:1.45,x0:166,y0:40,dx:44,dy:24}
+     :count===3
+     ?{scale:1.3,x0:148,y0:32,dx:42,dy:21}
+     :{scale:1.18,x0:140,y0:25,dx:35,dy:18};
+   const fishItems=Array.from({length:count},(_,i)=>{
+     const x=layout.x0+i*layout.dx;
+     const y=layout.y0+i*layout.dy;
+     return `<g class="chalkFish" data-chalk-fish="${i+1}" transform="translate(${x} ${y}) scale(${layout.scale})">${chalkFishMarkup()}</g>`
+   }).join('');
+   return `<svg viewBox="0 0 340 156" role="img" aria-label="1 เหรียญทอง เท่ากับ ปลา ${count} ตัว">
+    <rect x="6" y="6" width="328" height="144" rx="14" fill="#c9894b" stroke="#7d4a1e" stroke-width="3.5"/>
+    <rect x="17" y="16" width="306" height="122" rx="8" fill="#2e343a" stroke="#533115" stroke-width="2.5"/>
+    <circle cx="24" cy="12" r="3" fill="#6b3d17"/>
+    <circle cx="316" cy="12" r="3" fill="#6b3d17"/>
+    <path d="M25 25Q90 21 155 26M220 128Q275 131 312 124" stroke="#ffffff" stroke-width="2" opacity=".08" fill="none" stroke-linecap="round"/>
+    <g class="chalkCoin" transform="translate(64 78)" stroke="#f6f4eb" stroke-linejoin="round" stroke-linecap="round">
+     <circle cy="5" r="30" fill="#f6f4eb" fill-opacity=".08" stroke-width="2.4" opacity=".75"/>
+     <path d="M-17 28v4M-9 32v4M0 33.5v4M9 32v4M17 28v4" stroke-width="2" opacity=".75"/>
+     <circle r="30" fill="#2e343a" stroke-width="3"/>
+     <circle r="24.5" fill="none" stroke-width="1.6" stroke-dasharray="6 4" opacity=".82"/>
+     <circle r="19" fill="#f6f4eb" fill-opacity=".1" stroke-width="2.2"/>
+     <path d="M-13 9L4-16M-4 14L12-11" stroke-width="2.4" opacity=".78"/>
+     <path d="M-17-12Q-12-21-2-23" fill="none" stroke-width="2.6" opacity=".9"/>
+    </g>
+    <g class="chalkEquals" stroke="#f7f5ed" stroke-width="6.5" stroke-linecap="round">
+     <path d="M108 68H132"/>
+     <path d="M108 86H132"/>
+    </g>
+    <g class="chalkFishGroup" data-fish-count="${count}">${fishItems}</g>
+    <rect x="256" y="138" width="24" height="6" rx="2.5" fill="#f4f1e6" stroke="#b9b2a1" stroke-width="1.2"/>
+   </svg>`
+ }
  // Adapted from art/gold-coin.js palette and sheen for upright icon or flat pan coin.
  function coinIconSvg(label='เหรียญทอง'){
    return `<svg viewBox="0 0 180 180" role="img" aria-label="${label}" stroke-linejoin="round" stroke-linecap="round">
@@ -27,6 +79,18 @@ const CurrencyTrading=(()=>{
     <path d="M39 112Q90 174 141 112" fill="none" stroke="#ffe671" stroke-width="4"/>
     <path d="M38 97A53 53 0 0 1 95 34L44 113Z M49 121L104 36L116 41L58 130Z" fill="#ffce38"/>
     <path d="M36 60Q46 37 70 30" fill="none" stroke="#fffde0" stroke-width="6"/>
+   </svg>`
+ }
+ // Cute cartoon two-hands-shaking icon for Deal button (icon only, no circular frame or visible text).
+ function dealIconSvg(){
+   return `<svg viewBox="2 8 60 44" aria-hidden="true" stroke="#4b2811" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 10V15M22 13L25 17M42 13L39 17" stroke="#f59e0b" stroke-width="2.6" fill="none"/>
+    <path d="M4 24H15L19 39H4Z" fill="#2388a6"/>
+    <path d="M60 24H49L45 39H60Z" fill="#d95341"/>
+    <path d="M15 26L25 23Q31 21 36 25L45 31Q48 34 45 38L37 46Q33 49 28 46L17 38Z" fill="#ffd2a6"/>
+    <path d="M49 26L38 23Q32 22 27 26L23 30Q21 33 25 35L31 32L42 40Q46 42 48 38Z" fill="#f7be8b"/>
+    <path d="M23 41L27 37M27 44L32 39M32 46L37 41M37 45L41 41" fill="none" stroke="#7e4520" stroke-width="2.1"/>
+    <path d="M28 29Q32 27 36 30" fill="none" stroke="#fff0d8" stroke-width="2"/>
    </svg>`
  }
  function fishIconSvg(label='ปลาสะสม'){
@@ -113,10 +177,22 @@ const CurrencyTrading=(()=>{
    b.onclick=onClick;
    return b
  }
+ function cancelGreeting(){
+   visitToken++;
+   clearTimeout(speechTimer);
+   speechTimer=0;
+   if(typeof hush==='function')hush();
+ }
  function buildFishShop(screen){
+   cancelGreeting();
+   const token=visitToken;
+   const rate=sampleConversionRate();
+   const greetingLine=`จะเอาปลามาขายกี่ตัวดีครับ วันนี้ ปลา ${rate} ตัวแลกได้ 1 เหรียญทอง`;
    screen.classList.add('fishShop');
+   screen.dataset.conversionRate=String(rate);
    screen.addEventListener('selectstart',e=>e.preventDefault());
    const totals={fish:0,coin:0};
+
    const scene=document.createElement('div');
    scene.className='fishShopScene';
    const backdrop=document.createElement('img');
@@ -126,23 +202,19 @@ const CurrencyTrading=(()=>{
 
    const topBar=document.createElement('div');
    topBar.className='fishShopTop';
+
+   // Single shared top frame ordered left to right: coin total -> fish total -> Deal handshake button.
    const totalsBar=document.createElement('div');
    totalsBar.className='fishShopTotals';
-   totalsBar.setAttribute('aria-label','Fish and coin totals');
-   const fishTotalEl=document.createElement('span');
-   fishTotalEl.className='shopTotalValue';
-   fishTotalEl.dataset.total='fish';
-   fishTotalEl.textContent='0';
+   totalsBar.setAttribute('aria-label','Coin total, fish total, and Deal');
    const coinTotalEl=document.createElement('span');
    coinTotalEl.className='shopTotalValue';
    coinTotalEl.dataset.total='coin';
    coinTotalEl.textContent='0';
-
-   const fishWrap=document.createElement('div');
-   fishWrap.className='shopTotal';
-   fishWrap.dataset.currency='fish';
-   fishWrap.innerHTML=fishIconSvg('Fish total');
-   fishWrap.append(fishTotalEl);
+   const fishTotalEl=document.createElement('span');
+   fishTotalEl.className='shopTotalValue';
+   fishTotalEl.dataset.total='fish';
+   fishTotalEl.textContent='0';
 
    const coinWrap=document.createElement('div');
    coinWrap.className='shopTotal';
@@ -150,9 +222,33 @@ const CurrencyTrading=(()=>{
    coinWrap.innerHTML=coinIconSvg('Coin total');
    coinWrap.append(coinTotalEl);
 
-   totalsBar.append(fishWrap,coinWrap);
+   const fishWrap=document.createElement('div');
+   fishWrap.className='shopTotal';
+   fishWrap.dataset.currency='fish';
+   fishWrap.innerHTML=fishIconSvg('Fish total');
+   fishWrap.append(fishTotalEl);
+
+   const dealBtn=document.createElement('button');
+   dealBtn.type='button';
+   dealBtn.className='fishShopDeal';
+   dealBtn.setAttribute('aria-label','Deal');
+   dealBtn.innerHTML=dealIconSvg();
+   let dealPulse=0;
+   dealBtn.onclick=()=>{
+     clearTimeout(dealPulse);
+     dealBtn.classList.remove('dealt');
+     void dealBtn.offsetWidth;
+     dealBtn.classList.add('dealt');
+     dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),260);
+   };
+
+   totalsBar.append(coinWrap,fishWrap,dealBtn);
    topBar.append(totalsBar);
    menuBack(()=>screen.close(),topBar);
+
+   const board=document.createElement('div');
+   board.className='fishShopBoard';
+   board.innerHTML=chalkboardSvg(rate);
 
    const stage=document.createElement('div');
    stage.className='fishShopStage';
@@ -200,7 +296,69 @@ const CurrencyTrading=(()=>{
      card.append(art,btns);
      controls.append(card);
    }
-   screen.append(scene,topBar,stage,controls);
+   screen.append(scene,board,topBar,stage,controls);
+
+   // Anchor chalkboard to the upper-right stall interior below the awning/roof in the rendered backdrop.
+   function positionBoard(){
+     if(!screen.open)return;
+     const vw=screen.clientWidth||window.innerWidth;
+     const vh=screen.clientHeight||window.innerHeight;
+     const natW=backdrop.naturalWidth||1344;
+     const natH=backdrop.naturalHeight||756;
+     const scale=Math.max(vw/natW,vh/natH);
+     const imgW=natW*scale;
+     const imgH=natH*scale;
+     const posX=vw<=680?.6:.5;
+     const posY=.36;
+     const imgX=(vw-imgW)*posX;
+     const imgY=(vh-imgH)*posY;
+     const awningBottom=imgY+imgH*.212;
+     const counterTop=imgY+imgH*.525;
+     const topBottom=totalsBar.getBoundingClientRect().bottom;
+     const balTop=balance.getBoundingClientRect().top;
+     const margin=8;
+     const maxTop=Math.min(counterTop,balTop)-8;
+     const top=Math.max(awningBottom+6,topBottom+8);
+     const availH=Math.max(72,maxTop-top);
+     const idealLeft=imgX+imgW*.575;
+     const idealRight=Math.min(vw-margin,imgX+imgW*.785);
+     const maxW=vw<=680?Math.min(idealRight-idealLeft,vw*.48,225):Math.min(idealRight-idealLeft,310);
+     const boardW=Math.max(148,Math.min(maxW,availH*(340/156)));
+     const left=Math.max(margin,Math.min(idealLeft,vw-margin-boardW));
+     board.style.width=Math.round(boardW)+'px';
+     board.style.left=Math.round(left)+'px';
+     board.style.top=Math.round(top)+'px';
+   }
+   const onResize=()=>positionBoard();
+   window.addEventListener('resize',onResize);
+
+   let scheduled=false;
+   function scheduleGreeting(){
+     if(scheduled||token!==visitToken||!screen.open)return;
+     scheduled=true;
+     speechTimer=setTimeout(()=>{
+       speechTimer=0;
+       if(token!==visitToken||!screen.open)return;
+       if(typeof speak==='function')speak(greetingLine);
+     },1000);
+   }
+   function start(){
+     positionBoard();
+     if(backdrop.complete){
+       scheduleGreeting();
+     }else{
+       backdrop.addEventListener('load',()=>{positionBoard();scheduleGreeting()},{once:true});
+       backdrop.addEventListener('error',()=>{positionBoard();scheduleGreeting()},{once:true});
+     }
+   }
+   return {
+     start,
+     cleanup(){
+       clearTimeout(dealPulse);
+       window.removeEventListener('resize',onResize);
+       if(token===visitToken)cancelGreeting();
+     }
+   }
  }
  function open(back){
    box('Shops',[]);
@@ -216,10 +374,15 @@ const CurrencyTrading=(()=>{
    screen.className='shopScreen';
    screen.setAttribute('aria-label',name);
    document.body.append(screen);
-   screen.onclose=()=>screen.remove();
-   if(name==='Fish Shop')buildFishShop(screen);
+   let shop=null;
+   screen.onclose=()=>{
+     shop?.cleanup();
+     screen.remove();
+   };
+   if(name==='Fish Shop')shop=buildFishShop(screen);
    else menuBack(()=>screen.close(),screen);
-   screen.showModal()
+   screen.showModal();
+   shop?.start()
  }
  return {open}
 })();

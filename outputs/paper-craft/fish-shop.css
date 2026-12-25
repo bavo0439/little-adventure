@@ -28,18 +28,18 @@ dialog.shopScreen.fishShop[open]{
  height:100%;
  display:block;
  object-fit:cover;
- object-position:center 36%;
+ object-position:50% 36%;
 }
 .fishShopTop{
  position:relative;
- z-index:2;
+ z-index:3;
  width:100%;
  min-width:0;
  display:grid;
  grid-template-columns:1fr auto 1fr;
  align-items:start;
  gap:10px;
- padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+ padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));
 }
 .fishShopTop .menuBack{
  justify-self:start;
@@ -63,15 +63,14 @@ dialog.shopScreen.fishShop[open]{
  justify-self:center;
  display:inline-flex;
  align-items:center;
- gap:clamp(16px,2.8vw,34px);
- padding:clamp(8px,1.2dvh,12px) clamp(16px,2.6vw,30px);
+ gap:clamp(14px,2.4vw,30px);
+ padding:clamp(4px,.8dvh,8px) clamp(14px,2.2vw,26px);
  background:#fff2c5;
  border:3px solid #fffae0;
  outline:1px dashed #bc885f;
  outline-offset:-5px;
  border-radius:26px;
  box-shadow:0 4px #c99b60,0 8px 14px #2b180a42;
- pointer-events:none;
  isolation:isolate;
  user-select:none;
  -webkit-user-select:none;
@@ -85,16 +84,21 @@ dialog.shopScreen.fishShop[open]{
 .shopTotal{
  display:inline-flex;
  align-items:center;
- gap:clamp(8px,1.2vw,14px);
+ gap:clamp(8px,1.1vw,14px);
  font-size:clamp(45px,6.5vw,65px);
  font-weight:800;
  color:#5a310e;
  line-height:1;
  background:transparent;
+ pointer-events:none;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
 }
 .shopTotal svg{
  display:block;
  flex:none;
+ pointer-events:none;
 }
 .shopTotal[data-currency="fish"] svg{
  width:clamp(80px,11vw,115px);
@@ -109,6 +113,49 @@ dialog.shopScreen.fishShop[open]{
  text-align:left;
  font-variant-numeric:tabular-nums;
  background:transparent;
+ pointer-events:none;
+}
+.fishShopDeal{
+ flex:none;
+ width:clamp(128px,14.8vw,176px);
+ height:clamp(92px,10.7vw,128px);
+ padding:0;
+ border:0;
+ border-radius:16px;
+ background:transparent;
+ box-shadow:none;
+ display:grid;
+ place-items:center;
+ pointer-events:auto;
+ transition:transform .1s ease;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.fishShopDeal svg{
+ width:100%;
+ height:100%;
+ display:block;
+ overflow:visible;
+ pointer-events:none;
+ filter:drop-shadow(0 0 6px #fff3a1) drop-shadow(0 0 14px #ffc426);
+}
+.fishShopDeal:active{
+ transform:translateY(2px) scale(.95);
+}
+.fishShopDeal.dealt{
+ animation:dealPop .24s ease;
+}
+.fishShopBoard{
+ position:absolute;
+ z-index:2;
+ pointer-events:none;
+ filter:drop-shadow(0 6px 8px #3a1d0848);
+}
+.fishShopBoard svg{
+ width:100%;
+ height:auto;
+ display:block;
 }
 .fishShopStage{
  position:relative;
@@ -206,16 +253,50 @@ dialog.shopScreen.fishShop[open]{
 }
 .shopStepBtn.minus{
  background:#d65543;
- box-shadow:0 3px #943225;
+ box-shadow:0 3px #943225,0 0 0 2.5px #ffd0c4,0 0 14px 4px #ff8a6b;
 }
 .shopStepBtn.plus{
  background:#17847a;
- box-shadow:0 3px #0e554e;
+ box-shadow:0 3px #0e554e,0 0 0 2.5px #b7fff0,0 0 14px 4px #4ef2d2;
 }
 .shopStepBtn:active{
  transform:translateY(2px);
 }
+dialog.shopScreen.fishShop button:focus-visible{
+ outline:3px solid #128ba3;
+ outline-offset:3px;
+}
+@keyframes dealPop{
+ 40%{transform:scale(1.1)}
+ 100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fishShopDeal svg{
+  animation:dealIconGlow 2s ease-in-out infinite;
+ }
+ .fishShopDeal.dealt{
+  animation:dealPop .24s ease;
+ }
+ .shopStepBtn.minus{
+  animation:minusGlow 2.2s ease-in-out infinite;
+ }
+ .shopStepBtn.plus{
+  animation:plusGlow 2.2s ease-in-out infinite;
+ }
+ @keyframes dealIconGlow{
+  50%{filter:drop-shadow(0 0 10px #fff8be) drop-shadow(0 0 22px #ffbe1a)}
+ }
+ @keyframes minusGlow{
+  50%{box-shadow:0 3px #943225,0 0 0 3px #ffe0d6,0 0 19px 6px #ff7b59}
+ }
+ @keyframes plusGlow{
+  50%{box-shadow:0 3px #0e554e,0 0 0 3px #ccfff4,0 0 19px 6px #3ff0cd}
+ }
+}
 @media(max-width:680px){
+ .fishShopScene img{
+  object-position:60% 36%;
+ }
  .fishShopTop{
   grid-template-columns:minmax(0,1fr);
   justify-items:center;
@@ -225,9 +306,15 @@ dialog.shopScreen.fishShop[open]{
   justify-self:start;
  }
  .fishShopTotals{
-  justify-self:center;
-  gap:clamp(12px,3vw,20px);
-  padding:8px clamp(12px,3vw,18px);
+  gap:clamp(8px,2vw,16px);
+  padding:4px clamp(10px,2.4vw,16px);
+ }
+ .shopTotal{
+  gap:clamp(5px,1.2vw,8px);
+ }
+ .fishShopDeal{
+  width:clamp(108px,26vw,136px);
+  height:clamp(78px,18.8vw,98px);
  }
  .fishShopBalance{
   width:min(82vw,330px,36dvh);
@@ -240,6 +327,10 @@ dialog.shopScreen.fishShop[open]{
  .fishShopTop{
   padding-top:6px;
   padding-bottom:2px;
+ }
+ .fishShopDeal{
+  width:112px;
+  height:80px;
  }
  .fishShopBalance{
   width:min(52vw,290px,42dvh);
