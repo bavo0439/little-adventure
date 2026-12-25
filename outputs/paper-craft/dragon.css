@@ -1,0 +1,19 @@
+/* Dragon encounters and the captain's reward scene */
+#gate:has(.dragonPortrait),#swordGift{width:min(94vw,540px);max-width:94vw;padding:14px;max-height:95dvh;overflow:auto}
+.dragonPortrait{display:block;width:100%;height:min(38dvh,265px);border-radius:14px;background:radial-gradient(#fec779,#784863 80%)}
+.dragonPortrait:has(.dragonFlame){background:radial-gradient(#ff9e32,#962a35)}
+#swordGift::backdrop{background:#06293edb}
+#swordGift .captainScene{background:radial-gradient(circle at 75% 44%,#65edff,#3275ab 30%,#253459 74%);height:clamp(155px,39dvh,310px)}
+#swordGift .swordArt{right:3%;bottom:0;height:98%;width:44%;filter:drop-shadow(0 0 6px #9dfaff)}
+#swordGift h2{color:#156569;margin:10px 0 2px;font-size:1.35em}
+#swordGift p{margin:4px 0 10px;text-wrap:balance}
+#swordGift button{margin:4px;padding:9px 14px;font-size:clamp(16px,2.5vmin,21px)}
+@media(prefers-reduced-motion:no-preference){
+ .bladeFloat{animation:swordHover 2.6s ease-in-out infinite}
+ .bladeGleam{animation:swordFlash 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .dragonFlame{animation:fireBurst .52s ease-out both,fireDance .35s .52s ease-in-out infinite alternate;transform-origin:0 0}
+ @keyframes swordHover{50%{transform:translateY(-6px)}}
+ @keyframes swordFlash{0%,100%{transform:scale(.28) rotate(-30deg);opacity:.28}50%{transform:scale(1.16) rotate(12deg);opacity:1}}
+ @keyframes fireBurst{from{transform:scale(.02)}to{transform:scale(1)}}
+ @keyframes fireDance{to{transform:scale(.95,1.04)}}
+}

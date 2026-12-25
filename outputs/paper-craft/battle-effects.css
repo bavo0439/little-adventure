@@ -1,0 +1,73 @@
+#battle .bladeHand{transform-origin:384px 276px;transform-box:view-box}
+#battle.dragonDown .heldSword{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #battle.dragonDown .heldSword{animation:releaseBlade .25s step-end}
+ @keyframes releaseBlade{from{visibility:visible}to{visibility:hidden}}
+}
+#battle .swordTrail{position:absolute;width:123%;height:auto;top:-14%;left:26%;opacity:0;transform-origin:31% 49%;filter:drop-shadow(0 0 4px #43f7ff)}
+#battle .battleHero.swing::after{opacity:0;animation:none}
+#battle .battleHero.swing{z-index:2}
+#battle .impact{pointer-events:none;position:absolute;left:42%;top:53%;width:157%;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden}
+#battle .impact svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 9px #ff9924)}
+.impact i{position:absolute;inset:0}
+.impact i::before{content:"";position:absolute;left:48%;top:48%;width:5%;height:5%;background:#fff380;border-radius:60% 0;box-shadow:0 0 0 2px #fa6016}
+#battle.kidHurt .impact{visibility:visible}
+#battle .fallenDragon{opacity:0}
+#battle.dragonDown .battleBeast svg{animation:none}
+#battle.dragonDown .standingDragon{opacity:0;transform-origin:50% 95%}
+#battle.dragonDown .fallenDragon{opacity:1;transform-origin:50% 95%}
+#battle.dragonDown .battleBeast::before{left:2%;width:94%;bottom:0}
+
+#battle.dragonDown .bossEye{animation:none;transform:scaleY(.09)}
+#battle.dragonDown .watchHead,#battle.dragonDown .bossWing{animation:none}
+#battle.dragonDown .battleBeast::after{content:"";position:absolute;bottom:0;left:0;width:95%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#ffd587 0%,transparent 68%);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #battle[open] .battleHero.swing{animation:stepIn .55s ease-out both,duelLunge .45s ease-out}
+ #battle .swing .bladeHand{animation:bladeStrike .45s ease-in-out}
+ #battle .swing .swordTrail{animation:slashArc .43s ease-out}
+ #battle.kidHurt .impact svg{animation:ignite .74s both}
+ #battle.kidHurt .impact i{animation:embers .66s var(--delay) both}
+ #battle[open].kidHurt .battleHero{animation:stepIn .55s ease-out both,recoil .55s ease-out}
+ #battle.kidHurt #fireRow{animation:consume .2s both;transform-origin:left center}
+ #battle.dragonDown .standingDragon{animation:dragonFall .86s both}
+ #battle.dragonDown .fallenDragon{animation:settle .55s .67s both}
+ #battle.dragonDown .victoryBlade{animation:plantBlade .45s .94s both}
+
+
+ @keyframes settle{0%{opacity:0;transform:translateY(-9%)}30%{opacity:1;transform:translateY(0)}52%{transform:translateY(-2%)}100%{opacity:1;transform:none}}
+ @keyframes plantBlade{0%{opacity:0;transform:translateY(165px)}24%{opacity:1}57%{transform:translateY(-6px)}80%{transform:translateY(3px)}100%{transform:none}}
+ #battle.dragonDown .battleBeast::after{animation:landingDust .62s .81s both}
+ @keyframes duelLunge{30%{translate:13%}60%{translate:9%}}
+ @keyframes bladeStrike{0%,100%{transform:rotate(0)}19%{transform:rotate(-26deg)}50%{transform:rotate(87deg)}65%{transform:rotate(76deg)}}
+ @keyframes slashArc{0%,16%{opacity:0;transform:rotate(-48deg) scale(.75)}36%{opacity:1}65%{opacity:.9;transform:rotate(34deg)}100%{opacity:0;transform:rotate(56deg)}}
+ @keyframes ignite{0%{opacity:0;transform:scale(.08)}24%{opacity:1;transform:scale(1.09)}62%{opacity:1;transform:translateY(-12%) scale(.93)}100%{opacity:0;transform:translateY(-37%) scale(.46)}}
+ @keyframes embers{0%{opacity:0}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(60deg)}}
+ @keyframes recoil{22%{translate:-9% -9%;rotate:-8deg}58%{translate:2%}}
+ @keyframes consume{to{opacity:0;scale:.15}}
+ @keyframes dragonFall{
+  0%{opacity:1;transform:none}
+  20%{transform:translate(4%,-3%) rotate(6deg);filter:brightness(1.5)}
+  75%{opacity:1;transform:rotate(-24deg) translateY(-9%)}
+  100%{opacity:0;transform:rotate(-46deg) translateY(-28%)}
+ }
+ @keyframes landingDust{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(-55%) scale(1.6)}}
+}
+@media(prefers-reduced-motion:reduce){
+ #battle .swing .swordTrail{opacity:.85}
+}
+
+/* Knockout pose takes over under the last fire burst. */
+#battle .battleHero .captainDownArt{display:none;position:absolute;bottom:-2%;left:32%;width:173%;overflow:visible;height:auto;filter:drop-shadow(0 3px 2px #56162645)}
+#battle.captainDown .battleHero .captainDownArt{display:block}
+#battle.captainDown .duelCaptain,#battle.captainDown .swordTrail,#battle.captainDown .battleHero::after{visibility:hidden}
+#battle.captainDown .battleHero::before{left:4%;width:192%;bottom:-1%}
+@media(prefers-reduced-motion:no-preference){
+ #battle.captainDown .captainDownArt{animation:captainLand .44s ease-out both;transform-origin:50% 90%}
+ @keyframes captainLand{
+  0%{transform:translateY(-36%) rotate(12deg);opacity:.4}
+  48%{transform:none;opacity:1}
+  68%{transform:translateY(-7%) rotate(-2deg)}
+  100%{transform:none}
+ }
+}
+@media(prefers-reduced-motion:reduce){#battle.captainDown .impact{visibility:hidden}}

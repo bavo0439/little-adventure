@@ -1,0 +1,129 @@
+#sea .seaPaused,#sea .seaPaused *{animation-play-state:paused}
+/* Both the briefing and the map use the same animated barrel definition. */
+body:not(:has(#briefing[open])) #sea:not(:has(#barrel.found:not(.seaPaused))) #float *{animation-play-state:paused}
+.lost .left{animation:breakL .72s forwards}.lost .right{animation:breakR .72s forwards}
+@keyframes breakL{20%{transform:translate(2px,-6px)}100%{transform:translate(-14px,24px) rotate(-36deg);opacity:0}}
+@keyframes breakR{20%{transform:translate(-2px,-6px)}100%{transform:translate(14px,24px) rotate(36deg);opacity:0}}
+.bob{animation:bob 3s ease-in-out infinite}.moving .bob{animation-duration:1.25s}
+@keyframes bob{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+/* Keep the waterline pivot and wave phase when sailing starts or stops. */
+#ship{--swell:3.8s}
+#ship > #direction > .bob{
+ transform-origin:0 0;
+ animation-name:shipLift,shipRoll;
+ animation-duration:var(--swell);
+ animation-delay:0s,calc(var(--swell) / -4);
+}
+@keyframes shipLift{0%,100%{translate:0 2px}50%{translate:0 -4px}}
+@keyframes shipRoll{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
+@media(prefers-reduced-motion:reduce){
+ #ship > #direction > .bob,#ship .flag{animation:none}
+}
+.flag{transform-box:view-box;transform-origin:0 0;animation:flag 1.8s ease-in-out infinite alternate}
+@keyframes flag{to{transform:skewY(5deg) scaleX(.9)}}
+@media(prefers-reduced-motion:no-preference){
+ /* Bend the cloth between fixed spars, with a small lag down the rig. */
+ #ship .flag{animation-duration:calc(var(--swell) / 4)}
+ #ship .flag > path{animation:flagEdge calc(var(--swell) / 4) ease-in-out -.24s infinite alternate}
+ @keyframes flagEdge{to{d:path("M0 0C16 7 29-8 45 2L40 13L47 26C30 17 17 32 1 25Z")}}
+ #ship :is(.aftSail,.jib,.foreSail,.topSail,.mainSail){
+  animation:var(--billow) calc(var(--swell) / 2) ease-in-out infinite alternate;
+ }
+ #ship .aftSail{--billow:aftBillow;animation-delay:-.15s}
+ #ship .jib{--billow:jibBillow;animation-delay:-.4s}
+ #ship .foreSail{--billow:foreBillow;animation-delay:-.25s}
+ #ship .topSail{--billow:topBillow;animation-delay:-.3s}
+ #ship .mainSail{--billow:mainBillow}
+ @keyframes aftBillow{to{d:path("M-84-108L-105-75Q-77-83-51-85Z")}}
+ @keyframes jibBillow{to{d:path("M56-157Q95-138 84-111L49-108Q64-132 56-157Z")}}
+ @keyframes foreBillow{to{d:path("M47-104L84-109Q114-93 96-67L53-60Q68-82 47-104Z")}}
+ @keyframes topBillow{to{d:path("M-50-180L12-183Q44-164 25-136Q-3-136-50-133Q-30-154-50-180Z")}}
+ @keyframes mainBillow{to{d:path("M-50-128L23-133Q61-104 31-65Q2-66-51-55Q-25-88-50-128Z")}}
+ #ship .bowWash{
+  display:inline;
+  opacity:0;
+  transition:opacity .25s ease-out;
+  animation:hullRipple var(--swell) ease-in-out calc(var(--swell) * -.9) infinite;
+ }
+ #ship.moving .bowWash{opacity:1}
+ #ship .bowWash > g{animation:bowBreak calc(var(--swell) / 4) ease-in-out infinite}
+ @keyframes bowBreak{
+  0%,100%{transform:scale(.8,.42);opacity:.55}
+  35%{transform:scale(1,1);opacity:1}
+  72%{transform:translateX(-4px) scale(1.1,.65);opacity:.8}
+ }
+}
+.star{animation:shine 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px #ffd641)}
+@keyframes shine{0%,100%{transform:scale(.25) rotate(-20deg);opacity:.25}50%{transform:scale(1.15) rotate(15deg);opacity:1}}
+.ring{animation:ripple 2.7s ease-out infinite}
+@keyframes ripple{from{transform:scale(.6);opacity:1}to{transform:scale(1.55);opacity:0}}
+
+@media(prefers-reduced-motion:no-preference){
+ #barrel.found>use{animation:spotBarrel .5s ease-out}
+ @keyframes spotBarrel{from{opacity:0;transform:translateY(35px) scale(.55)}70%{transform:translateY(-8px) scale(1.12)}}
+ #spyglass.inRange svg{animation:bob 1.5s infinite}
+ #fishingRod:enabled{animation:rodGlow 1.6s ease-in-out infinite alternate}
+ @keyframes rodGlow{
+   from{box-shadow:0 0 0 2px #ffac29,0 0 8px 2px #ffdf68}
+   to{box-shadow:0 0 0 3px #fff4a6,0 0 22px 8px #ffcf3b}
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #gate .bonusStar{animation:rewardPop .55s ease-out}
+ @keyframes rewardPop{0%{opacity:0;transform:rotate(-30deg) scale(.3)}65%{transform:rotate(10deg) scale(1.22)}}
+ /* The stern rises first. Keep the water moving through starts and stops. */
+ #direction > use[href="#wave"],#ship #foam{
+  animation:hullRipple var(--swell) ease-in-out infinite;
+  animation-delay:calc(var(--swell) / -10);
+ }
+ #direction > use[href="#wave"]:last-of-type{animation-delay:calc(var(--swell) * -.9)}
+ @keyframes hullRipple{
+  0%,100%{translate:2px 1px}
+  50%{translate:-2px -3px}
+ }
+ #ship #foam{transition:opacity .3s ease-out}
+ #ship.moving #foam{opacity:1}
+ #ship #foam > *{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:sternFoam calc(var(--swell) / 4) linear infinite;
+ }
+ #ship #foam > :nth-child(2){animation-delay:calc(var(--swell) / -12)}
+ #ship #foam > :nth-child(3){animation-delay:calc(var(--swell) / -6)}
+ @keyframes sternFoam{
+  0%{transform:translateX(12px) scale(.55);opacity:0}
+  22%{transform:translateY(-1px) scale(1);opacity:.95}
+  100%{transform:translate(-44px,2px) scale(.45);opacity:0}
+ }
+ .mentor{transform-box:fill-box;transform-origin:center bottom;animation:beckon 4s ease-in-out infinite}
+ @keyframes beckon{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(5deg)}94%{transform:rotate(-5deg)}}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gate.book[open],#gate.lesson[open]{animation:pageIn .24s ease-out}
+ #gate .picture{animation:pageIn .35s ease-out}
+ @keyframes pageIn{from{transform:translateY(9px);opacity:.4}to{transform:none;opacity:1}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .petEyes,.petEars,.petTail{transform-box:fill-box;transform-origin:center}
+ .petEyes{animation:blink var(--blink) infinite}
+ .petEars{transform-origin:center bottom;animation:wiggle 4s ease-in-out infinite}
+ .petTail{transform-origin:center bottom;animation:wag 2.4s ease-in-out infinite alternate}
+ @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.06)}}
+ @keyframes wiggle{0%,73%,100%{transform:rotate(0)}80%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}}
+ @keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .dragonHead{animation:dragonWatch 3.4s ease-in-out infinite}
+ @keyframes dragonWatch{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .portrait .guardBlink,.portrait .snakeNod,.portrait .guardCurl,.portrait .guardStop{transform-box:fill-box;transform-origin:center}
+ .portrait .guardBlink{animation:blink 4.3s infinite}
+ .portrait .snakeNod,.portrait .guardCurl{transform-origin:center bottom;animation:guardSway 2.8s ease-in-out infinite alternate}
+ .portrait.halt .guardStop{transform-origin:50% 95%;animation:raiseGuard .42s ease-out both}
+ @keyframes guardSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+ @keyframes raiseGuard{0%{opacity:0;transform:translateY(22px) rotate(20deg)}70%{transform:rotate(-5deg)}100%{opacity:1;transform:none}}
+}

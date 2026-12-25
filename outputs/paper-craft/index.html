@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>โจรสลัดน้อย • เกาะขุมทรัพย์ v0.91</title>
+<meta name="theme-color" content="#14766f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="โจรสลัดน้อย">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="art/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="art/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="quiz-picture.css">
+<link rel="stylesheet" href="animation.css">
+<link rel="stylesheet" href="dragon.css">
+<link rel="stylesheet" href="coin.css">
+<link rel="stylesheet" href="chest-fairy.css">
+<link rel="stylesheet" href="boss.css">
+<link rel="stylesheet" href="fire-fight.css">
+<link rel="stylesheet" href="fishing.css">
+<link rel="stylesheet" href="battle-effects.css">
+<link rel="stylesheet" href="ui/save-warning.css">
+<link rel="stylesheet" href="ui/advanced.css">
+<link rel="stylesheet" href="ui/offline.css">
+<main>
+<div class="seaViewport">
+ <template data-art="sea"></template>
+ <canvas id="fishLayer" width="600" height="400" hidden aria-hidden="true"></canvas>
+ <div id="fog" aria-hidden="true"><canvas id="seaFog"></canvas></div>
+</div>
+<template data-art="compass"></template>
+<dialog id="briefing" class="paper" aria-labelledby="courseTitle" aria-describedby="course">
+ <div class="captainScene">
+  <img src="art/captain.png" alt="กัปตันโจรสลัด">
+  <template data-art="barrelPreview"></template>
+ </div>
+ <h2 id="courseTitle">ตามหาถังสมบัติ</h2>
+ <p id="course"><strong id="courseClue"></strong></p>
+ <div class="northKey"><template data-art="dialPreview"></template><span id="scopeGuide"></span></div>
+ <div><button id="repeatCourse">ฟังอีกครั้ง</button><button id="setSail" autofocus>ออกเรือ</button></div>
+</dialog>
+<dialog id="coinGift" class="paper" aria-labelledby="coinTitle"></dialog>
+<dialog id="swordGift" class="paper" aria-label="รางวัลจากหีบใบสุดท้าย"></dialog>
+<dialog id="gate" class="paper"></dialog><header><div id="healthBar"><div id="lives" role="img"></div><span id="heldSword" hidden></span></div>
+<div id="wallet" aria-label="เหรียญทอง เข็มทิศ และปลาสะสม"><span id="coinCount"></span><span id="compassBadge" aria-hidden="true"></span><span id="compassCount"></span>
+<svg id="fishBadge" viewBox="0 0 40 30" width="1.75em" height="1.32em" role="img" aria-label="ปลาสะสม" fill="#27baff" stroke="#004572" stroke-width="1.6" stroke-linejoin="round">
+ <path d="M11 7Q22 -2 23 4L21 9Z"/>
+ <path d="M2 17C6 5 21 1 30 14Q41 3 37 16Q41 29 30 19C22 28 7 26 2 17Z"/>
+ <path fill="#fff" stroke="none" d="M4 18Q15 20 29 18Q15 30 4 18"/>
+ <path d="M15 20Q17 17 24 24Q26 30 19 27Q15 25 15 20Z"/>
+ <circle cx="9" cy="15" r="1.8" fill="#082338" stroke="none"/>
+</svg><span id="fishCount"></span></div>
+<button id="route" class="paper" aria-label="กระเป๋าคำใบ้" hidden></button>
+<button id="advancedMenu" class="paper" aria-label="Advanced · ทดสอบเกม" title="Advanced"></button><button class="paper" id="reset" aria-label="เริ่มใหม่"></button></header>
+<footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
+<button id="hurt" class="paper">🗺️ แผนที่</button></footer>
+<div id="seaTools">
+<button id="fishingRod" class="paper" aria-label="คันเบ็ดตกปลา" disabled hidden>
+</button>
+<button id="spyglass" class="paper" aria-label="กล้องส่องทางไกล" hidden>
+ 
+ <span id="scopeLabel">ส่องกล้อง</span>
+</button>
+</div>
+<template data-art="grain"></template>
+<dialog class="paper" id="end"><img src="art/captain.png" alt="กัปตันโจรสลัด">
+<div>โจรสลัดฝึกหัดตัวน้อย<br>ขอให้เจ้าพยายามและตั้งใจใหม่<br>ในรอบหน้านะ</div><br><button id="again">เริ่มเกมใหม่</button></dialog>
+<dialog id="battle" aria-label="กัปตันน้อยเผชิญหน้ามังกรสามหัว">
+ <div class="duelHUD">
+  <div class="health captainHealth"><span class="hpIcon"></span>กัปตัน <b id="captainHP"></b><div><i id="captainMeter"></i></div></div>
+  <div class="countdown"><b id="shotTime"></b> วินาที<div><i id="timeFill"></i></div></div>
+  <div class="health dragonHealth"><span class="hpIcon"></span>มังกร <b id="dragonHP"></b><div><i id="dragonMeter"></i></div></div>
+ </div>
+ <div id="fireChoices" aria-label="เลือกคำตอบ"></div>
+ <div class="combatants">
+  <div id="fireRow" role="img"></div>
+  <div class="battleHero"><svg class="duelCaptain" viewBox="0 0 600 600" role="img" aria-label="กัปตันน้อยถือดาบปราบมังกร"></svg></div>
+  <div class="battleBeast"></div>
+ </div>
+ <div id="battleNote" role="status"></div>
+ <button hidden id="battleBack" type="button" autofocus>กลับเกาะ</button>
+</dialog>
+</main>
+<script src="./core/random.js"></script>
+<script src="./questions/math/math-choices.js"></script>
+<script src="./questions/math/math-generator.js"></script>
+<script src="./questions/math/math-engine.js"></script>
+<script src="./core/config.js"></script>
+<script src="./core/difficulty.js"></script>
+<script src="./sound-art.js"></script>
+<script src="./sound-effects.js"></script>
+<script src="./gameplay/free-sail.js"></script>
+<script src="./battle/fire-math.js"></script>
+<script src="./art/fireballs.js"></script>
+<script src="./art/little-hero.js"></script>
+<script src="./art/battle-effects.js"></script>
+<script src="./battle/fire-fight.js"></script>
+<script src="./battle/boss-scene.js"></script>
+<script src="./gameplay/catalog.js"></script>
+<script src="./art/animals.js"></script>
+<script src="./art/objects.js"></script>
+<script src="./art/dock.js"></script>
+<script src="./art/ship.js"></script>
+<script src="./navigation/islands.js"></script>
+<script src="./art/dock-dragon.js"></script>
+<script src="./art/dragon-reward.js"></script>
+<script src="./art/fallen-dragon.js"></script>
+<script src="./art/battle-dragon.js"></script>
+<script src="./battle/dragon-flow.js"></script>
+<script src="./art/big-island.js"></script>
+<script src="./art/chest.js"></script>
+<script src="./art/gold-coin.js"></script>
+<script src="./art/chest-fairy.js"></script>
+<script src="./gameplay/coin-flow.js"></script>
+<script src="./chest-sound.js"></script>
+<script src="./art/guardians.js"></script>
+<script src="./art/guardian-portrait.js"></script>
+<script src="./art/quiz-icons.js"></script>
+<script src="./art/paper-fold.js"></script>
+<script src="./art/reflections.js"></script>
+<script src="./art/back-view.js"></script>
+<script src="./art/perspective.js"></script>
+<script src="./art/cube.js"></script>
+<script src="./art/cube-stacks.js"></script>
+<script src="./art/top-view.js"></script>
+<script src="./art/box-count.js"></script>
+<script src="./art/shadow.js"></script>
+<script src="./art/fold-symmetry.js"></script>
+<script src="./art/clock.js"></script>
+<script src="./art/analogy.js"></script>
+<script src="./art/water-level.js"></script>
+<script src="./art/overlay.js"></script>
+<script src="./art/balance.js"></script>
+<script src="./art/equivalence.js"></script>
+<script src="./ui/quiz-picture.js"></script>
+<script src="./art/sea-fog.js"></script>
+<script src="./art/sea-motion.js"></script>
+<script src="./art.js"></script>
+<script src="./art/buttons.js"></script>
+<script src="./navigation/camera.js"></script>
+<script src="./animation.js"></script>
+<script src="./navigation/navigation.js"></script>
+<script src="./navigation/coast.js"></script>
+<script src="./questions/skills.js"></script>
+<script src="./questions/bank.js"></script>
+<script src="./questions/bank/classification.js"></script>
+<script src="./questions/bank/relationship.js"></script>
+<script src="./questions/bank/sequence.js"></script>
+<script src="./questions/bank/cause-effect.js"></script>
+<script src="./questions/bank/listening.js"></script>
+<script src="./questions/visual-kit.js"></script>
+<script src="./questions/distractor.js"></script>
+<script src="./questions/visual-questions.js"></script>
+<script src="./questions/generators/back-view.js"></script>
+<script src="./questions/generators/perspective.js"></script>
+<script src="./questions/generators/cube.js"></script>
+<script src="./questions/generators/cube-stacks.js"></script>
+<script src="./questions/generators/top-view.js"></script>
+<script src="./questions/generators/box-count.js"></script>
+<script src="./questions/generators/shadow.js"></script>
+<script src="./questions/generators/fold-symmetry.js"></script>
+<script src="./questions/generators/clock.js"></script>
+<script src="./questions/generators/analogy.js"></script>
+<script src="./questions/generators/water-level.js"></script>
+<script src="./questions/generators/overlay.js"></script>
+<script src="./questions/generators/balance.js"></script>
+<script src="./questions/generators/equivalence.js"></script>
+<script src="./questions/generators/reflection.js"></script>
+<script src="./questions/generators/listening-series.js"></script>
+<script src="./questions/generators/paper-fold.js"></script>
+<script src="./questions/generators/pattern.js"></script>
+<script src="./questions/generators/direction.js"></script>
+<script src="./questions/generators/counting.js"></script>
+<script src="./questions/generators/comparison.js"></script>
+<script src="./questions/generators/memory.js"></script>
+<script src="./questions/generators/instruction.js"></script>
+<script src="./questions/question-registry.js"></script>
+<script src="./questions/question-settings.js"></script>
+<script src="./questions/question-selector.js"></script>
+<script src="./questions/question-validator.js"></script>
+<script src="./questions/question-series.js"></script>
+<script src="./questions/question-engine.js"></script>
+<script src="./gameplay/voyage-clues.js"></script>
+<script src="./gameplay/island-flow.js"></script>
+<script src="./ui/elements.js"></script>
+<script src="./core/game-state.js"></script>
+<script src="./core/save-manager.js"></script>
+<script src="./audio/speech.js"></script>
+<script src="./ui/dialog.js"></script>
+<script src="./ui/hud.js"></script>
+<script src="./ui/feedback.js"></script>
+<script src="./ui/quiz-ui.js"></script>
+<script src="./ui/levels.js"></script>
+<script src="./gameplay/guardian-lesson.js"></script>
+<script src="./gameplay/rewards.js"></script>
+<script src="./gameplay/progression.js"></script>
+<script src="./art/barrel-clues.js"></script>
+<script src="./gameplay/clue-flow.js"></script>
+<script src="./art/prize-compass.js"></script>
+<script src="./gameplay/direction-encounter.js"></script>
+<script src="./gameplay/monster-flow.js"></script>
+<script src="./gameplay/chest-flow.js"></script>
+<script src="./navigation/pathfinding.js"></script>
+<script src="./navigation/exploration.js"></script>
+<script src="./navigation/compass.js"></script>
+<script src="./art/jumping-fish.js"></script>
+<script src="./navigation/fishing.js"></script>
+<script src="./art/fishing-scene.js"></script>
+<script src="./gameplay/fishing-quiz.js"></script>
+<script src="./gameplay/fishing-game.js"></script>
+<script src="./navigation/spyglass.js"></script>
+<script src="./navigation/map-input.js"></script>
+<script src="./ui/advanced.js"></script>
+<script src="./ui/offline.js"></script>
+<script src="./main.js"></script>
+</html>

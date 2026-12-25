@@ -1,0 +1,34 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>มองวัตถุหลายด้าน</title>
+<style>
+body{margin:0 auto;max-width:1080px;background:#e4f2ed;font:17px system-ui;color:#183e48;padding:14px;box-sizing:border-box}section{border-radius:22px;background:#fffefa;margin-bottom:12px;padding:14px}h2{font-size:22px;margin:0 0 7px 5px}main{display:grid;grid-template-columns:1.85fr repeat(4,1fr);gap:10px;align-items:center}svg{width:100%;display:block}.quizBoard{text-align:center;background:#fff4db;border-radius:16px;padding:6px}.quizBoard svg{height:173px}.foldLegend{font-size:15px}.layerTools{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px auto 4px}button{cursor:pointer;font:bold 17px system-ui;background:#146c65;color:white;border:0;border-radius:12px;padding:6px 14px}main>button{background:white;color:inherit;padding:6px;border:2px solid #cfe2dd;min-width:0}main>button:hover{border-color:#189c93}main>button svg{height:143px}.yes{background:#d0f7db;border-color:green}.no{background:#ffe1d7;border-color:#f48359}footer{display:flex;align-items:center;justify-content:center;gap:12px}p{margin:4px 0 0;text-align:center}p:empty{display:none}
+@media(max-width:780px){main{grid-template-columns:1fr 1fr}.quizBoard{grid-column:1/-1}main>button svg{height:115px}h2{font-size:19px}body{padding:5px}}
+.quizBoard .viewScene svg{height:244px}.viewSample{background:#e2f6ff;border:2px solid #388bb4;border-radius:12px;width:115px;margin:auto}.viewSample svg{height:99px}main{grid-template-columns:2.4fr repeat(4,1fr)}main>button svg{height:119px} @media(max-width:780px){main{grid-template-columns:1fr 1fr}} </style><div id="list"></div><footer><button onclick="location.reload()">↻ สุ่มชุดใหม่</button><button id="key">ดูเฉลยทั้ง 3 ข้อ</button></footer>
+<script src="paper-craft/gameplay/catalog.js"></script><script src="paper-craft/art/animals.js"></script><script src="paper-craft/questions/generators/perspective.js"></script><script src="paper-craft/art/perspective.js"></script>
+<script>
+function block(p,c,t,tag='div'){const e=document.createElement(tag);e.className=c;e.textContent=t;p.append(e);return e}
+function button(p,t,f){const e=block(p,'',t,'button');e.onclick=f;return e}
+const pick=a=>a[Math.floor(Math.random()*a.length)]
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const directions=shuffle([0,1,2,3])
+const questions=[directions[0],directions[1],4].map((d,i)=>PerspectiveQuiz.draw({level:i+1},{viewSides:[d],viewModes:[i===1]}))
+const reveal=[]
+questions.forEach((q,n)=>{
+ const card=block(document.querySelector('#list'),'','','section')
+ block(card,'',(n+1)+'. '+q.q,'h2')
+ const row=block(card,'','','main'),msg=block(card,'','','p')
+ PerspectiveArt.render(row,q)
+ const choices=q.a.map((a,j)=>{
+ const b=button(row,'กขคง'[j],()=>{
+ choices.forEach(x=>x.className='')
+ b.className=j===q.k?'yes':'no'
+ msg.textContent=j===q.k?'ถูกต้อง! '+q.why:'ลองอีกครั้งนะ แตะดูทีละชั้นเพื่อช่วยหาคำตอบได้'
+ })
+ b.setAttribute('aria-label','กขคง'[j]+' '+a)
+ b.insertAdjacentHTML('beforeend',PerspectiveArt.choice(q,j))
+ if(q.reverse)block(b,'',a)
+ return b
+ })
+ reveal.push(()=>choices[q.k].click())
+})
+document.querySelector('#key').onclick=()=>reveal.forEach(fn=>fn())
+</script></html>

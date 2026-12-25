@@ -1,0 +1,66 @@
+// Only guardians using relative directions allow a second attempt.
+function directionEncounter(island,monster,disembark){
+ if(!island.directionAttempt){
+   const [,,q,...a]=VoyageClues.riddle(state)
+   island.directionAttempt={q,a,k:0,commaPause:600,choiceOrder:shuffle(a),retry:false}
+   save()
+ }
+ const attempt=island.directionAttempt
+ function ask(){
+   quiz(attempt,attempt.retry?'ลองอีกครั้ง • เหลือ 1 ครั้ง':'',answer)
+   if(attempt.retry){
+     const help=button(gate,'คำใบ้ (Hint)',()=>{
+       const portrait=gate.querySelector('.portrait')
+       portrait.style.backgroundImage='none'
+       portrait.innerHTML=PrizeCompass.hint(state.skyClues[state.n],VoyageClues.directionIndex(state))
+       portrait.setAttribute('aria-label','เข็มทิศแสดงคำใบ้ปริศนา')
+       help.disabled=true
+     })
+     gate.querySelector('.answers').before(help)
+   }
+   guardian(monster,true)
+ }
+ function answer(ok){
+   if(island.directionAttempt!==attempt)return
+   if(!ok){
+     island.mistakes=(island.mistakes||0)+1
+     if(!attempt.retry){
+       attempt.retry=true
+       save()
+       return ask()
+     }
+   }
+   delete island.directionAttempt
+   if(!ok){
+     state.life--
+     $('lives').children[state.life].classList.add('lost')
+     if(!state.life){save();hint();showLoss();return}
+   }
+   island.directionPassed=true
+   if(ok&&!attempt.retry)state.compasses=(state.compasses??0)+1
+   save();hint()
+   if(ok&&!attempt.retry)return showCompassGift(disembark)
+   disembark()
+   if(ok)speak('เก่งมาก กัปตันน้อย')
+   else{
+     const feedback='เสียหัวใจ 1 ดวง คำตอบคือ '+attempt.a[0]
+     hint(feedback);speak(feedback)
+   }
+ }
+ ask()
+}
+
+function showCompassGift(disembark){
+ const dialog=$('coinGift')
+ dialog.innerHTML=PrizeCompass.reward
+ const title=document.createElement('h2')
+ title.id='coinTitle'
+ title.textContent='เก่งมาก! ได้รับเข็มทิศ 1 ชิ้น'
+ dialog.append(title)
+ block(dialog,'coinTotal','สะสมแล้ว '+state.compasses+' ชิ้น')
+ button(dialog,'เก็บไว้',()=>dialog.close())
+ dialog.onclose=()=>{hush();disembark()}
+ dialog.showModal()
+ GameSound.coin()
+ speak('เจ้าตอบถูกตั้งแต่ครั้งแรก รับเข็มทิศไปหนึ่งชิ้น')
+}

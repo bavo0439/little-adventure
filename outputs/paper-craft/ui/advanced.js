@@ -1,0 +1,313 @@
+// A separate page session uses real game modules without reading or writing a voyage.
+const Advanced=(()=>{
+ const params=typeof location==='undefined'?null:new URLSearchParams(location.search);
+ const active=params?.get('advanced')==='1'&&!FreeSail.active;
+ const size=10;
+ // Carry only known menu names across isolated demo sessions.
+ const from=params?.get('from')||'start';
+ const demo=params?.get('returnDemo')==='1';
+ const requested=params?.get('difficulty');
+ const fishingLevel=Object.hasOwn(levels,requested)?requested:'normal';
+ function origin(page,free){
+   const level=active||BossScene.preview?fishingLevel:state?.difficulty??'normal'
+   return '&from='+encodeURIComponent(page)+(free?'&returnDemo=1':'')+'&difficulty='+encodeURIComponent(level)
+ }
+ function open(page){
+   hush();location.href='index.html?advanced=1'+origin(page,FreeSail.active)
+ }
+ function shortcut(page){
+   button(gate,'⚙ Advanced · ทดสอบเกม',()=>open(page))
+ }
+ function close(){
+   location.replace('index.html?menu='+encodeURIComponent(from)+(demo?'&demo=1':''))
+ }
+ function restore(){
+   const page=params.get('menu');
+   if(!page)return;
+   history.replaceState(null,'',location.pathname+(FreeSail.active?'?demo=1':''));
+   if(!state)return;
+   if((page==='map'||page==='levels')&&$('briefing').open)$('briefing').close();
+   if(page==='levels')chooseLevel(true)
+ }
+ function fromBoss(){
+   location.replace('index.html?advanced=1'+origin(from,demo))
+ }
+ function home(){
+   clearTimeout(memoryTimer);
+   box('Advanced · ทดสอบเกม',[]);
+   gate.classList.add('book');
+   block(gate,'total','โหมดทดสอบแยกจากเซฟเกมหลัก');
+   const list=block(gate,'levelList','');
+   button(list,'⚔ Boss Fight Demo',()=>{location.href='index.html?demo=1&boss=1'+origin(from,demo)});
+   button(list,'🎣 Fishing',()=>{
+     gate.close()
+     state=fresh(fishingLevel);crewInit()
+     FishingGame.open()
+   });
+   button(list,'สุ่มคละทุกหมวด · 10 ข้อ',()=>gallery(null));
+   button(list,'เลือกหมวดโจทย์ · 10 ข้อ',categories);
+   button(list,'⚙ Settings · ตั้งค่าโจทย์',()=>overview());
+   button(list,'ทดสอบเปิดหีบสมบัติ',chestMenu);
+   menuBack(close)
+ }
+ function masterButton(parent,id,status,refresh){
+   const b=button(parent,'',()=>{
+     const saved=QuestionSettings.toggleMaster(id);
+     status.textContent=saved?'':'บันทึกไม่ได้ ใช้ได้เฉพาะหน้านี้';
+     sync();
+     refresh?.()
+   });
+   b.classList.add('categoryMaster');
+   b.setAttribute('aria-label','เปิดใช้หมวด '+skills[id]);
+   function sync(){
+     const {master}=QuestionSettings.get(id);
+     b.textContent=master?'เปิด':'ปิด';
+     b.setAttribute('aria-pressed',String(master));
+     b.classList.toggle('inactive',!QuestionSettings.enabled(id))
+   }
+   sync();
+   return sync
+ }
+ function categories(){
+   QuestionSettings.refresh();
+   box('เลือกหมวดโจทย์',[]);
+   gate.classList.add('book');
+   menuBack(home);
+   const list=block(gate,'tiles','');
+   const status=block(gate,'settingsNotice','');
+   const switches=activeSkillIds.map(id=>{
+     const tile=block(list,'categoryTile','');
+     button(tile,skills[id],()=>gallery(id));
+     return masterButton(tile,id,status)
+   });
+   list.refreshGallery=()=>switches.forEach(sync=>sync())
+ }
+ function mixPanel(){
+   const panel=block(gate,'mixPanel','');
+   block(panel,'mixTitle','สัดส่วนระดับโจทย์ตามความยาก');
+   const notice=block(panel,'settingsNotice','');
+   const sync=['easy','normal','hard'].map((mode,i)=>{
+     const label=document.createElement('label');
+     panel.append(label);
+     const title=mode[0].toUpperCase()+mode.slice(1);
+     block(label,'',title);
+     const slider=document.createElement('input');
+     slider.type='range';slider.min=0;slider.max=100;slider.step=QuestionSettings.mixStep;
+     slider.setAttribute('aria-label',title+' ระดับ '+(i+1));
+     label.append(slider);
+     const out=block(label,'mixValues','');
+     function update(){
+       const values=QuestionSettings.weights(mode);
+       slider.value=values[i];
+       slider.setAttribute('aria-valuetext',values[i]+'%');
+       out.replaceChildren();
+       values.forEach((v,j)=>block(out,i===j?'mixMain':'','ระดับ '+(j+1)+' · '+v+'%'))
+     }
+     slider.oninput=()=>{
+       notice.textContent=QuestionSettings.setMix(mode,slider.valueAsNumber)?'':'บันทึกไม่ได้ ใช้ได้เฉพาะหน้านี้';
+       update()
+     };
+     return update
+   });
+   return ()=>sync.forEach(update=>update())
+ }
+ function overview(scroll=0,focus=null){
+   QuestionSettings.refresh();
+   box('',[]);
+   gate.classList.add('testGallery');
+   gate.querySelector('p').remove();
+   const tools=block(gate,'testTools','');
+   menuBack(home,tools);
+   block(tools,'testTitle','Settings · '+activeSkillIds.length+' หมวดโจทย์');
+   const syncMix=mixPanel();
+   const status=block(tools,'settingsNotice','');
+   const table=document.createElement('table');
+   table.className='skillSummary';
+   table.setAttribute('aria-label','การรองรับและการตั้งค่าโจทย์ในเครื่องนี้');
+   gate.append(table);
+   const header=table.createTHead().insertRow();
+   const columns=['หมวดโจทย์','ย้อนกลับ','ปฏิเสธ','ต่อเนื่อง','ย้อนกลับ','ปฏิเสธ','ระดับ','จัดการ'];
+   columns.forEach((title,i)=>{
+     const th=document.createElement('th');
+     th.scope='col';
+     if(i>0&&i<6)block(th,'scopeLabel',i<4?'เกมรองรับ':'เครื่องนี้');
+     th.append(title);
+     header.append(th)
+   });
+   const body=table.createTBody();
+   function populate(){
+     const top=gate.scrollTop;
+     syncMix();
+     body.replaceChildren();
+     QuestionSettings.report().forEach((config,index)=>{
+       const id=activeSkillIds[index],row=body.insertRow();
+       const name=document.createElement('th');
+       name.scope='row';name.textContent=config.category;row.append(name);
+       const values=[config.reversibleSupport,config.negationSupport,config.seriesSupport,config.reversible,config.negation];
+       values.forEach((value,j)=>{
+         const cell=row.insertCell();
+         cell.dataset.label=columns[j+1];
+         cell.className=value?'on':'off';
+         cell.textContent=j<3?(value?'✓':'–'):!values[j-3]?'N/A':value?'เปิด':'ปิด';
+         if(j<3)cell.setAttribute('aria-label',value?'รองรับ':'ไม่รองรับ')
+       });
+       const levels=row.insertCell();
+       levels.textContent=config.levels.replaceAll(',',' · ')||'ปิดหมวด';
+       const actions=row.insertCell();
+       const edit=button(actions,'⚙ แก้ไข',()=>{
+         const previous=gate.scrollTop;
+         gallery(id,()=>overview(previous,id))
+       });
+       edit.setAttribute('aria-label','แก้ไข '+config.category);
+       masterButton(actions,id,status)
+     });
+     gate.scrollTop=top
+   }
+   tools.refreshGallery=populate;
+   populate();
+   gate.scrollTop=scroll;
+   if(focus!==null)body.rows[activeSkillIds.indexOf(focus)].querySelector('button').focus({preventScroll:true})
+ }
+ function batch(skill){
+   const pool=skill===null?QuestionSettings.enabledSkills():[skill].filter(QuestionSettings.enabled);
+   if(!pool.length)return [];
+   const ids=[];
+   while(ids.length<size)ids.push(...shuffle(pool));
+   const result=[],seen=new Set();
+   while(result.length<size){
+     const id=ids[result.length];
+     if(skill===Skill.listeningSeries){
+       const left=size-result.length;
+       const count=left>5?pick([2,3,4,5].filter(n=>left-n>=2)):left;
+       result.push(...QuestionEngine.generate({category:id,series:true,count,difficulty:QuestionSettings.randomDifficulty(id)}));
+       continue
+     }
+     let q,key;
+     for(let attempt=0;attempt<20;attempt++){
+       q=QuestionEngine.generate({category:id,difficulty:QuestionSettings.randomDifficulty(id)});
+       if(!q)return result;
+       key=JSON.stringify([q.q,q.story,q.visual,q.memory,q.steps,q.scene,q.child,q.waterLevel&&q.views,q.grid,q.foldSymmetry&&q.views,q.shadow,q.model,q.cells,q.stickers,q.paper,q.a]);
+       if(!seen.has(key))break
+     }
+     seen.add(key);
+     result.push(q)
+   }
+   return result
+ }
+ function settings(tools,skill,refresh){
+   const config=QuestionSettings.get(skill);
+   const panel=block(tools,'testSettings','');
+   const status=block(panel,'settingsNotice','');
+   status.setAttribute('role','status');
+   const groups=[];
+   const master=block(panel,'settingGroup','');
+   block(master,'settingLabel','หมวดโจทย์');
+   groups.push(masterButton(master,skill,status,refresh));
+   function group(title,values,active,change){
+     const row=block(panel,'settingGroup','');
+     row.setAttribute('role','group');
+     row.setAttribute('aria-label',title);
+     block(row,'settingLabel',title);
+     for(const [value,label] of values){
+       const b=button(row,label,()=>{
+         if(active(value)&&typeof value==='boolean')return;
+         change(value);
+         status.textContent=QuestionSettings.persisted?'':'บันทึกไม่ได้ ใช้ได้เฉพาะหน้านี้';
+         groups.forEach(sync=>sync());
+         refresh()
+       });
+       b.dataset.setting=String(value);
+       const sync=()=>b.setAttribute('aria-pressed',String(active(value)));
+       groups.push(sync);sync()
+     }
+   }
+   group('ระดับ',[1,2,3].map(n=>[n,String(n)]),n=>config.levels.includes(n),n=>QuestionSettings.toggle(skill,n));
+   if(QuestionSettings.supports(skill,'reversible')){
+     group('คำถามย้อนกลับ',[[true,'Enabled'],[false,'Disabled']],v=>config.reversible===v,v=>QuestionSettings.setReverse(skill,v))
+   }
+   if(QuestionSettings.supports(skill,'negation')){
+     group('คำถามปฏิเสธ (Negation)',[[true,'Enabled'],[false,'Disabled']],v=>config.negation===v,v=>QuestionSettings.setNegation(skill,v))
+   }
+   panel.append(status)
+   panel.syncLevels=()=>groups.forEach(sync=>sync())
+ }
+ if(active)window.addEventListener('question-settings-changed',()=>{
+   gate.querySelector('.testTools,.tiles')?.refreshGallery?.()
+ })
+ function gallery(skill,previous=skill===null?home:categories){
+   QuestionSettings.refresh();
+   state=fresh();crewInit();
+   box('',[]);
+   gate.classList.add('lesson','testGallery');
+   gate.querySelector('p').remove();
+   const tools=block(gate,'testTools','');
+   const title=block(tools,'testTitle','');
+   const generate=button(tools,'สุ่มใหม่ 10 ข้อ',drawBatch);
+   menuBack(previous,tools);
+   if(skill!==null)settings(tools,skill,drawBatch);
+   const list=block(gate,'testList','');
+   let round=0;
+   tools.refreshGallery=drawBatch;
+   function drawBatch(){
+     hush();
+     tools.querySelector('.testSettings')?.syncLevels();
+     generate.disabled=skill===null?!QuestionSettings.enabledSkills().length:!QuestionSettings.get(skill).levels.length;
+     list.replaceChildren();
+     title.textContent=skill===null?'คละทุกหมวด':skills[skill];
+     if(generate.disabled)return;
+     const questions=skill===null?batch(null):QuestionSettings.previewCategory(skill,batch);
+     title.textContent+=' · ชุดที่ '+(++round);
+     questions.forEach((q,i)=>card(list,q,i));
+     gate.scrollTop=0
+   }
+   drawBatch()
+ }
+ function card(list,q,index){
+   const panel=block(list,'testCard','');
+   block(panel,'topic',(index+1)+' / 10 · '+skills[q.skill]+' · ระดับ '+q.level+((q.reverse||q.fromBack)?' · ย้อนกลับ':''));
+   if(q.story)block(panel,'testStory',q.story);
+   if(q.memory)quizPicture(panel,q.memory,q.skill,q.referenceIcons);
+   const prompt=q.q+(q.exactPicture?' เลือกภาพที่ตรงทุกรายละเอียด':'');
+   block(panel,'testPrompt',prompt);
+   renderQuestionPicture(panel,q);
+   const answers=shuffle(q.a);
+   const grid=block(panel,'answers','');
+   const choices=answers.map((value,i)=>{
+     const b=button(grid,'',()=>reveal(i));
+     b.replaceChildren();
+     renderChoice(b,q,answers,i);
+     return b
+   });
+   const key=answers.indexOf(q.a[q.k]);
+   button(panel,'ฟัง',()=>speakQuestion(q,q.story?q.story+' ... '+prompt:prompt,answers));
+   button(panel,'ดูเฉลย',()=>reveal(null));
+   const status=block(panel,'testResult','');
+   status.setAttribute('aria-live','polite');
+   function reveal(i){
+     const ok=i!==null&&QuestionEngine.grade(q,answers[i]).ok;
+     choices.forEach((b,j)=>{
+       b.classList.toggle('testRight',j===key);
+       b.classList.toggle('testWrong',j===i&&!ok)
+     });
+     status.textContent=(i===null?'เฉลย':ok?'ถูกต้อง':'คำตอบที่ถูกคือ')+' ข้อ '+'กขคง'[key]+(q.why?' · '+q.why:'')
+   }
+ }
+ function chestMenu(){
+   box('ทดสอบเปิดหีบสมบัติ',[]);
+   gate.classList.add('book');
+   block(gate,'total','เริ่มหลังชนะผู้เฝ้าเกาะ · ตอบ 5 ข้อ');
+   const list=block(gate,'levelList','');
+   for(const [id,level] of Object.entries(levels))button(list,level.name,()=>startChest(id));
+   menuBack(home)
+ }
+ function startChest(id){
+   gate.close();
+   state=fresh(id);
+   state.ready=true;
+   state.ashore=state.order[0];
+   state.islands[state.ashore].visited=true;
+   init();
+   chestRun(chestMenu)
+ }
+ return {active,home,open,shortcut,restore,fromBoss}
+})();

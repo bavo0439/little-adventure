@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "โจรสลัดน้อย • เกาะขุมทรัพย์",
+  "short_name": "โจรสลัดน้อย",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#14766f",
+  "background_color": "#fff2cf",
+  "icons": [
+    { "src": "art/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "art/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

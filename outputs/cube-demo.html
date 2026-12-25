@@ -1,0 +1,42 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กล่องและด้านที่ถูกต้อง</title>
+<style>
+*{box-sizing:border-box}body{font:18px/1.5 system-ui;background:#e4f3ef;color:#173f48;margin:0 auto;max-width:1120px;padding:18px}header,footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}h1{font-size:26px;margin:0}p{margin:6px 0 14px}section{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px;align-items:center;border-radius:24px;background:#fffefa;padding:14px;margin-bottom:14px}button{font:inherit;font-weight:bold;background:#126d65;color:white;border:none;border-radius:15px;padding:10px 14px;cursor:pointer}.source{text-align:center;background:#fff4dc;border-radius:15px;padding:6px;font-weight:bold}.source svg{height:167px}svg{width:100%;display:block}section button{background:white;color:#173f48;border:2px solid #d6e9e1;padding:6px}button:hover{border-color:#188479}section button svg{height:135px}.wrong{background:#ffede4;border-color:#df824f}.right{background:#cff5e2;border-color:#198064}output{grid-column:1/-1;text-align:center}output:empty{display:none}
+@media(max-width:760px){body{padding:10px}section{grid-template-columns:repeat(2,1fr);padding:10px;gap:7px}.source{grid-column:1/-1}section button svg{height:115px}h1{font-size:22px}}
+</style>
+<header><h1>กล่องและด้านที่ถูกต้อง</h1><button id="again">↻ สุ่มใหม่ 3 ข้อ</button></header>
+<p>เมื่อพับกระดาษให้รูปอยู่ด้านนอก จะได้กล่องใบใด</p><main></main><footer>เลือก ก ข ค หรือ ง เพื่อดูผล <button id="keys">ดูเฉลยทุกข้อ</button></footer>
+<script src="paper-craft/art/quiz-icons.js"></script>
+<script src="paper-craft/questions/generators/cube.js"></script>
+<script src="paper-craft/art/cube.js"></script>
+<script>
+const pick=items=>items[Math.floor(Math.random()*items.length)]
+function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const state={},main=document.querySelector('main')
+function build(){
+ main.replaceChildren()
+ const keys=[]
+ for(let level=1;level<=3;level++){
+  const q=CubeQuiz.draw({level},state)
+  const row=document.createElement('section'),msg=document.createElement('output')
+  main.append(row)
+  const source=document.createElement('div');source.className='source';row.append(source)
+  const show=ok=>source.innerHTML=level+' · '+['ง่าย','ปานกลาง','ยาก'][level-1]+CubeArt.net(q,ok)
+  show(false)
+  const buttons=q.a.map((text,i)=>{
+    const b=document.createElement('button');row.append(b)
+    b.setAttribute('aria-label','กขคง'[i]+' '+text)
+    b.innerHTML='กขคง'[i]+CubeArt.choice(q,i)
+    b.onclick=()=>{
+     buttons.forEach(x=>x.className='')
+     const ok=i===q.k;show(ok);b.className=ok?'right':'wrong'
+     msg.textContent=ok?'ถูกต้อง! '+q.why:'ลองอีกครั้งนะ รูปที่อยู่ตรงข้ามกันจะไม่ติดกัน'
+    }
+    return b
+  })
+  row.append(msg);keys.push(()=>buttons[q.k].click())
+ }
+ document.querySelector('#keys').onclick=()=>keys.forEach(f=>f())
+}
+document.querySelector('#again').onclick=build;build()
+</script></html>

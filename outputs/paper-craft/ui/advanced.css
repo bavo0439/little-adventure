@@ -1,0 +1,88 @@
+#gate.testGallery[open]{
+ width:min(1080px,97vw);max-width:97vw;height:94dvh;max-height:94dvh;
+ /* Let horizontal swipes reach the zoomed viewport. Keep vertical scrolling in the list. */
+ padding:0 14px 16px;background:#fff1cd;font-size:17px;overscroll-behavior-y:contain
+}
+#gate .testTools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 0;background:#fff1cd}
+#gate .testTitle{margin-right:auto;padding-inline:8px;font-weight:bold;color:#75401e}
+#gate .testTools button,#gate .testCard button{font-size:16px;margin:3px;padding:9px 12px}
+#gate .testSettings{flex-basis:100%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 20px;border-top:1px solid #dbbd80;margin-top:7px;padding-top:7px}
+#gate .settingGroup{display:flex;align-items:center;gap:4px;font-size:15px}
+#gate .settingLabel{margin-right:4px}
+#gate .settingGroup button{background:#deded9;color:#505458;font-size:14px;min-width:42px;min-height:42px;margin:0;padding:7px 10px;border-radius:10px}
+#gate .settingGroup button[aria-pressed="true"]{background:#116e68;color:white}
+#gate .categoryTile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+#gate :is(.categoryTile,.settingGroup,.skillSummary) button.categoryMaster{background:#116e68;color:white;border:none;min-width:42px;min-height:42px;padding:6px;margin:0 3px;font-size:15px;border-radius:10px}
+#gate :is(.categoryTile,.settingGroup,.skillSummary) button.categoryMaster.inactive{background:#deded9;color:#505458}
+@media(max-width:520px){#gate .tiles:has(.categoryTile){grid-template-columns:1fr}}
+#gate .settingsNotice:not(:empty){flex-basis:100%;font-size:14px;color:#933916}
+#gate .settingsNotice:empty{display:none}
+#gate .testCard .answers .cubeChoice{padding-left:18px}
+#gate .testList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#gate .testCard{min-width:0;background:#fffcf0;border:1px solid #dfc38b;border-radius:16px;padding:14px;overflow-wrap:anywhere}
+#gate .testStory{font-size:16px;color:#81502a;background:#fff2d5;border-radius:10px;padding:10px;margin:8px 0}
+#gate .testPrompt{font-weight:bold;margin:9px 0}
+#gate .testCard .answers{grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}
+#gate .testCard .answers button{min-width:0;min-height:48px;padding:8px 4px;position:relative}
+#gate .testCard .answers .quizGlyph{max-width:80%}
+#gate .testCard .answers .testRight{background:#def5db;border-color:#19805f}
+#gate .testCard .answers .testWrong{background:#ffe2db;border-color:#b13a26}
+#gate .testResult{font-size:16px;color:#175d52}
+#gate .menuBack{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:16px;white-space:nowrap}
+#gate>.menuBack{margin:0 auto 8px 0}
+@media(max-width:780px){
+ #gate .testList{grid-template-columns:minmax(0,1fr)}
+ #gate .testTitle{width:100%;order:-1;font-size:15px}
+ #gate .testTools .menuBack{margin-right:auto}
+ #gate .testSettings{margin-top:3px;padding-top:4px}
+ #gate .testTools button{padding:7px;font-size:14px}
+ #gate .testCard{padding:8px}
+ #gate .testTools{padding:5px 0}
+ #gate .settingGroup button{padding:6px}
+ #gate .settingGroup{font-size:14px}
+}
+@media(max-height:500px){#gate .testTools{position:static}}
+
+#gate .skillSummary{width:100%;border-spacing:0;text-align:center;font-size:16px;background:#fffdf6;border-radius:14px}
+#gate .skillSummary :is(th,td){padding:6px 8px;border-bottom:1px solid #eeddbb}
+#gate .skillSummary thead{background:#f4dfae;color:#61401c}
+#gate .skillSummary thead th:first-child{border-radius:14px 0 0 0}
+#gate .skillSummary thead th:last-child{border-radius:0 14px 0 0}
+#gate .skillSummary th:first-child{text-align:left;padding-left:14px}
+#gate .skillSummary .scopeLabel{font-size:13px;font-weight:normal}
+#gate .skillSummary tbody tr:nth-child(even){background:#fff8e6}
+#gate .skillSummary .on{color:#087266;font-weight:bold}
+#gate .skillSummary .off{color:#756d62}
+#gate .skillSummary button{margin:0;padding:8px 12px;font-size:15px;min-height:42px;white-space:nowrap}
+#gate .skillSummary td:last-child{text-align:right}
+@media(min-width:761px) and (min-height:501px){
+ #gate .skillSummary thead{position:sticky;top:74px;z-index:4}
+}
+@media(max-width:760px){
+ #gate .testTools:has(+.skillSummary) .testTitle{width:auto;order:0}
+ #gate .testTools:has(+.skillSummary) .menuBack{margin-right:0}
+ #gate .skillSummary,#gate .skillSummary tbody{display:block}
+ #gate .skillSummary thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #gate .skillSummary tbody tr{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;padding:10px;gap:4px;font-size:14px;border-bottom:1px solid #eeddbb}
+ #gate .skillSummary tbody :is(th,td):nth-child(n){padding:0;border:none}
+ #gate .skillSummary tbody th{grid-area:1/1/2/3;font-size:16px}
+ #gate .skillSummary td:last-child{grid-area:1/3}
+ #gate .skillSummary td:nth-child(7){grid-area:2/1/3/4;text-align:left}
+ #gate .skillSummary td:nth-child(7)::before{content:'ระดับ  '}
+ #gate .skillSummary tr::before,#gate .skillSummary tr::after{text-align:left;color:#654321}
+ #gate .skillSummary tr::before{grid-area:3/1;content:'เกมรองรับ'}
+ #gate .skillSummary td:nth-child(4){grid-area:4/2/5/4}
+ #gate .skillSummary tr::after{grid-area:5/1;content:'เครื่องนี้'}
+ #gate .skillSummary td[data-label]::before{content:attr(data-label) ' '}
+}
+#gate .mixPanel{display:grid;gap:10px;margin:0 0 16px;padding:14px 18px;background:#fffdf6;border:1px solid #dfc38b;border-radius:14px;text-align:left}
+#gate .mixTitle{font-weight:bold;color:#75401e}
+#gate .mixPanel label{display:grid;grid-template-columns:70px 1fr 48%;gap:12px;align-items:center;font-size:16px}
+#gate .mixPanel input{width:100%;min-width:0;height:34px;margin:0;accent-color:#11776b;cursor:pointer;touch-action:pan-y}
+#gate .mixValues{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px;font-weight:normal}
+#gate .mixMain{font-weight:bold;color:#09685d;background:#def3eb;border-radius:8px}
+@media(max-width:760px){
+ #gate .mixPanel{padding:10px}
+ #gate .mixPanel label{grid-template-columns:60px 1fr;gap:3px}
+ #gate .mixValues{grid-column:1/-1;font-size:13px}
+}

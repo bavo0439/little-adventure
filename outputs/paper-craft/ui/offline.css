@@ -1,0 +1,3 @@
+#gate .offlinePanel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:12px;padding-top:10px;border-top:1px solid #dbbd83;color:#136460;font-size:15px}
+#gate .offlineVoice{font-size:13px;font-weight:400;color:#67461e}
+#gate .offlinePanel button{font-size:14px;padding:8px 12px;min-height:44px;background:#fff9e5;color:#136460;border:1px solid #14766f}

@@ -1,0 +1,216 @@
+
+*{box-sizing:border-box}body{margin:0;background:#07567e;color:#473021;font:700 clamp(15px,1.75vw,23px)/1.45 "Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif;overflow:hidden;user-select:none}
+main{height:100vh;height:100dvh;position:relative;isolation:isolate;background:radial-gradient(ellipse at 65% 25%,#149cb0,#087ba2 41%,#075782 78%,#103f69)}
+#sea{width:100%;height:100%;display:block;touch-action:pinch-zoom;cursor:crosshair}
+.seaViewport{position:absolute;inset:0;overflow:hidden;overflow:clip}
+#fog{position:absolute;top:0;left:0;pointer-events:none;transform-origin:0 0}
+#seaFog{display:block;width:100%;height:100%}
+#sea.following{position:absolute;left:calc(-1 * var(--pad-x));top:calc(-1 * var(--pad-y));width:calc(100% + 2 * var(--pad-x));height:calc(100% + 2 * var(--pad-y));will-change:transform}
+#sea.pageZoomed{touch-action:manipulation}
+#grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.44;mix-blend-mode:overlay;z-index:8}
+.cut{filter:drop-shadow(0 2px 0 #fff5cd94) drop-shadow(1px 6px 4px #13213158)}
+.lift{filter:drop-shadow(1px 9px 6px #06284270)}
+#ship,#foam,#target{pointer-events:none}
+[role=button],button{cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0}
+button:active:not(:disabled){filter:brightness(.91)}
+:focus-visible{outline:4px solid white;outline-offset:4px}
+header,footer{position:absolute;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:10px}
+header{top:max(3%,env(safe-area-inset-top))}
+footer{bottom:max(4%,env(safe-area-inset-bottom))}
+button{pointer-events:auto}
+.paper{background:#fff0c5;border:3px solid #fffae0;box-shadow:0 4px #c99b60,0 8px 11px #05254160;outline:1px dashed #bc885f;outline-offset:-7px;border-radius:22px}
+#lives{display:flex;gap:4px;background:#fff6dd;border-radius:12px;padding:7px 10px;color:#df2638}
+.life{width:clamp(21px,2.5vw,32px);aspect-ratio:1;position:relative}
+.life svg{width:100%;height:100%;position:absolute;inset:0;fill:currentColor}
+.life .empty{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.4}
+.life .left{clip-path:inset(0 49% 0 0)}
+.life .right{clip-path:inset(0 0 0 49%)}
+#reset{width:clamp(46px,5vw,64px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+#reset svg{width:68%}
+#hint,#hurt{display:flex;align-items:center;gap:10px;padding:14px 22px}
+#hint svg,#hurt svg{width:1.55em;flex:none}#hurt{font-size:.8em}
+@media(max-width:650px){#hint,#hurt{padding:12px 14px;gap:6px}#hurt{font-size:13px}footer{flex-wrap:wrap;justify-content:center}#hint{font-size:16px}}
+@media(max-height:500px){#hint,#hurt{padding:9px 16px;font-size:14px}header{top:8px}footer{bottom:10px}}
+#barrel:not(.found){display:none}
+#fishLayer{position:absolute;top:0;left:0;width:300px;height:200px;transform-origin:0 0;pointer-events:none}
+#seaTools{position:absolute;right:3%;bottom:calc(max(4%,env(safe-area-inset-bottom)) + 78px);display:flex;align-items:center;gap:10px}
+#fishingRod{padding:5px 9px;color:#12455a;line-height:0;min-height:44px}
+#fishingRod svg{width:34px;height:34px}
+#fishingRod:disabled svg{filter:grayscale(1)}
+#fishingRod:disabled{background:#d8e2e0;color:#607783;border-color:#edf4ed;opacity:.8;cursor:default}
+#fishingRod:enabled{background:#ffdc58;border-color:#fff7bf;box-shadow:0 0 0 3px #ffaf32,0 0 19px 5px #ffea85}
+#spyglass{padding:8px 14px;display:flex;align-items:center;gap:8px;color:#12455a;font-size:clamp(15px,2vw,20px)}
+#spyglass[hidden]{display:none}
+#spyglass svg{width:44px;height:38px}
+#spyglass.inRange{background:#ffdb68;border-color:#fff6c6}
+@media(max-height:500px){#seaTools{bottom:68px}#spyglass{padding:5px 10px}#fishingRod svg{width:26px;height:26px}#spyglass svg{width:33px;height:30px}}
+dialog{max-width:90%;text-align:center;padding:25px 32px;color:#432914}dialog::backdrop{background:#012441a8}
+#end>img{display:block;width:min(180px,50vw);height:min(180px,33dvh);object-fit:contain;margin:0 auto 12px}
+dialog svg{width:150px}dialog button{border-radius:25px;background:#14766f;color:white;padding:9px 25px}
+#route{position:absolute;top:4%;left:50%;transform:translateX(-50%);padding:10px 16px;font-size:clamp(13px,1.6vw,20px)}
+#gate button{margin:5px;padding:9px 15px}#gate{max-width:min(90%,440px)}
+@media(max-width:600px){#route{left:auto;right:19%;transform:none;top:3%}}
+#gate p{white-space:pre-line;margin:5px}#gate{max-height:94dvh;overflow:auto;padding:18px;width:min(94%,490px)}.answers{display:grid;grid-template-columns:1fr 1fr}#gate .answers button{padding:10px 4px;background:#fff9e5;color:#513621;border:2px solid #caa254;border-radius:12px}#gate button:disabled{opacity:.4}#hint{font-size:clamp(13px,1.4vw,18px);max-width:75%}#hurt{font-size:14px;padding:12px}#route{pointer-events:auto}footer{flex-wrap:nowrap}#ship{cursor:pointer}.dock{cursor:pointer}
+@media(max-width:500px){#hint{padding:10px;font-size:12px}#hurt{padding:10px;font-size:12px;white-space:nowrap}#route{font-size:12px;right:18%}}
+#gate.clueScreen{position:fixed;inset:0;margin:0;max-width:none;max-height:none;width:100vw;height:100dvh;border:0;border-radius:0;outline:none;background:radial-gradient(circle at 50% 45%,#fffce5 10%,#ffe5a6 58%,#eeb66e);padding:4vmin}
+#gate.clueScreen[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin}
+#gate.clueScreen p{font-size:clamp(17px,3.6vmin,36px);max-width:36em}
+#gate .clueArt{font:normal min(52dvh,65vw)/1.1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 1.4vmin .6vmin #8a431b52)}
+#gate.clueScreen button{padding:10px 30px;font-size:clamp(17px,3vmin,27px)}
+@media(max-height:480px){#gate .clueArt{font-size:42dvh}#gate.clueScreen{padding:6px;gap:0}}
+#gate.guard[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;justify-items:center;gap:3vmin;background:radial-gradient(ellipse at 25% 45%,#51c5bd,#146984 56%,#093457);color:#483022}
+.portrait{width:min(43vw,82dvh);aspect-ratio:1;filter:drop-shadow(0 10px 6px #00274566)}
+.speech{background:#fff1c9;border:5px solid #fffcdf;border-radius:32px;padding:clamp(12px,3vmin,32px);width:min(100%,620px);box-shadow:0 6px #d29b58,0 15px 22px #002c4755}
+#gate.guard p{font-size:clamp(18px,3.6vmin,32px);margin-bottom:18px}
+#gate.guard button{padding:10px 15px;font-size:clamp(16px,2.6vmin,24px)}
+#gate.guard .answers button{padding:10px 3px}
+#gate .answers button[aria-pressed="true"]{background:#d4f1dc;border-color:#14766f}
+#gate .symbol{font-size:26px;line-height:1.2;touch-action:pinch-zoom;cursor:grab}
+#gate .symbol[aria-pressed="true"]{background:#ae4524}
+#gate .clueArt{font-size:min(43dvh,60vw)}
+@media(max-aspect-ratio:1/1){#gate.guard[open]{grid-template-columns:1fr;align-content:safe center;background:radial-gradient(ellipse at 50% 25%,#51c5bd,#146984 56%,#093457)}.portrait{width:min(78vw,41dvh)}.guard.challenge .portrait{width:min(55vw,29dvh)}}
+@media(max-height:530px){#gate.guard .speech{padding:8px}#gate.guard p{margin-bottom:4px}#gate.guard button{margin:3px;padding:6px 10px}#gate .clueArt{font-size:33dvh}}
+.portrait>svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+/* Captain's log and learning cards */
+#route{position:static;transform:none;white-space:nowrap;font-size:clamp(14px,1.6vw,19px);padding:11px 17px}
+#advancedMenu{display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffdc75}
+#advancedMenu[hidden]{display:none}
+#advancedMenu .actionIcon{width:24px;height:24px;margin:0}
+header{justify-content:flex-start}
+#healthBar{display:flex;align-items:center;flex:none;margin-right:auto;gap:3px}
+#heldSword{width:clamp(23px,3vw,36px);aspect-ratio:160/212}
+#heldSword[hidden]{display:block;visibility:hidden}
+#heldSword svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #173243)}
+#heldSword .bladeFloat,#heldSword .bladeGleam{animation:none}
+@media(max-width:360px){header{flex-wrap:wrap}#healthBar{gap:0}}
+#hurt[hidden]{display:none}
+#gate.book,#gate.lesson{width:min(94vw,590px);max-width:94vw;font-size:clamp(16px,2.4vmin,21px)}
+#gate.book p{font-size:1.45em;color:#75401e}
+#gate.lesson p{font-size:1.17em}
+#gate button{min-height:44px}
+#gate .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px auto;gap:9px}
+#gate .tiles button{background:#fff9df;color:#613b23;border:2px solid #d7a359;border-radius:14px;white-space:pre-line;padding:11px 5px;margin:0}
+#gate .tiles button:hover{background:#c6ebce;border-color:#288777}
+#gate .total,.picture{background:#fff9df;padding:10px;border-radius:15px;color:#145e65;white-space:pre-line;margin:8px auto}
+.picture{font-size:clamp(23px,4vmin,36px);line-height:1.35;letter-spacing:2px}
+.picture.dense{font-size:clamp(17px,4.7vw,28px);letter-spacing:0}
+.picture.rows{width:fit-content;text-align:left;font-variant-numeric:tabular-nums;font-size:clamp(16px,5vw,25px);line-height:1.4;letter-spacing:0;padding:6px}
+#gate .help{color:#804018;font-size:.9em}
+
+#gate .bonusStar{font-size:2.6em;line-height:1.3;display:block}
+#gate .answers .word{display:block;font-size:.88em}
+#gate .answers button>*{pointer-events:none}
+button.paper{border:1px solid #d6b879;outline:none;box-shadow:none;background:#fff6dd;color:#154f50}
+button.paper:focus-visible,dialog button:focus-visible{outline:3px solid #128ba3;outline-offset:2px}
+button.paper,dialog button{border-radius:12px;box-shadow:none}
+button .actionIcon{display:inline-block;width:1.22em;height:1.22em;vertical-align:-.24em;margin-inline-end:.38em;pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#gate .tiles button,#gate .answers button{border-width:1px;border-radius:10px}
+#reset .actionIcon{margin:0;width:55%;height:auto}
+#hurt .actionIcon,#spyglass .actionIcon{width:1.4em;height:1.4em;margin:0}
+#briefing #repeatCourse{border:1px solid #14766f}
+#gate .symbol[aria-pressed=true]{outline:2px solid #ae4524;outline-offset:2px}
+#gate .choiceLetter{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;border-radius:.38em;background:#fee1a2;color:#56331b;margin-inline-end:.35em;vertical-align:middle}
+#gate [aria-pressed=true] .choiceLetter{background:#14766f;color:white}
+@media(max-width:420px){#briefing button,#gate.clueScreen button{padding-inline:10px;font-size:16px}}
+#gate .story{padding:10px;background:#fff8df;border-radius:14px}
+#gate .picture.steps{display:flex;justify-content:space-evenly;gap:4px;white-space:nowrap;letter-spacing:0;font-size:clamp(22px,7vw,34px)}
+#gate .picture.steps span{display:flex;flex-direction:column;gap:3px}
+#gate .picture.steps small{font:700 13px system-ui;color:#784325}
+#gate .picture.sequence{white-space:nowrap;font-size:clamp(14px,3.8vw,28px);letter-spacing:0}
+#gate .picture.compass{white-space:pre;font-size:clamp(23px,6vw,34px)}
+#gate .answers button{position:relative;min-width:0}
+#gate .answers .chosenMark{position:absolute;left:0;top:0;bottom:0;display:grid;align-content:center;width:2rem;font-size:2rem;color:#a43524;pointer-events:none}
+#gate .answers button.withMark{padding-left:30px;padding-right:5px}
+#gate .answers button.withMark .chosenMark{line-height:1}
+#gate .answers .withMark span{pointer-events:none}
+#gate .replayHint{font-size:.82em;background:#956036}
+#foam{opacity:0}
+@media(max-height:540px) and (orientation:landscape){
+ #gate.lesson:not(.guard){width:min(96vw,730px);max-height:96dvh;padding:12px;font-size:16px}
+ #gate.lesson:not(.guard) .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #gate.lesson:not(.guard) .answers button{margin:2px}
+ #gate.lesson:not(.guard) .picture{font-size:19px;line-height:1.16;margin:4px auto}
+}
+#gate .answers button{min-height:58px}
+#gate .answers .icon{font-size:1.3em;pointer-events:none}
+#gate.lesson .answers{margin:8px auto}
+#gate.lesson .answers button{margin:4px}
+#gate.lesson .symbol{min-width:52px}
+#gate .topic{font-size:.86em;letter-spacing:.03em;color:#116b65}
+.flagRed .flag>path{fill:#e54436}
+.captainPlume{display:none}
+.captain .captainPlume{display:block}
+.goldShip #ship .planking{fill:#ffcf44}
+.goldShip #ship .seams{stroke:#c57911}
+#buddy,#crown{display:none}
+.parrot #buddy,.legend #crown{display:block}
+body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 35%,#554878 80%)}
+@media(max-width:600px){
+ header{gap:5px;left:2%;right:2%}
+ #lives{padding:6px;gap:1px}.life{width:clamp(16px,4.8vw,23px)}
+ #route{font-size:13px;padding:10px}
+ #gate.book,#gate.lesson{padding:13px}
+ #gate .tiles button{font-size:15px}
+ #gate .answers button{overflow-wrap:anywhere}
+}
+#compass{position:absolute;right:3%;top:calc(max(3%,env(safe-area-inset-top)) + clamp(58px,5vw,74px));width:clamp(106px,17vmin,160px);pointer-events:none;filter:drop-shadow(0 4px 4px #05294570)}
+#compass[hidden],#hint svg{display:none}
+#briefing{width:min(94vw,570px);max-width:96vw;max-height:96dvh;padding:12px 12px 20px;overflow:auto;background:#fff1cb}
+#briefing::backdrop{background:#06293ec2}
+.captainScene{position:relative;overflow:hidden;border-radius:14px;height:clamp(155px,34dvh,265px);background:radial-gradient(circle at 72% 38%,#fff6c4 0 8%,transparent 8.5%),linear-gradient(#63d3d8,#cff6df 61%,#27bebc 61%,#0a779d);border-bottom:4px solid #165575}
+.captainScene img{position:absolute;bottom:-6%;left:0;width:61%;height:107%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 4px 3px #06354b55)}
+.captainScene svg{position:absolute;right:1%;bottom:-5%;width:41%;height:82%}
+#briefing h2{font-size:clamp(21px,3.5vmin,30px);color:#125969;margin:12px 0 2px}
+#briefing p{margin:0 auto;padding:0 6px;font-size:clamp(17px,2.7vmin,23px);text-wrap:balance}
+#briefing strong{display:block;color:#ab3b1c}
+.northKey{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;font-size:clamp(15px,2.4vmin,19px);color:#654224}
+.northKey svg{flex:none}
+.northKey span{max-width:14em;text-align:left;text-wrap:balance}
+.northKey svg{width:clamp(80px,12vmin,104px)}
+#briefing button{font-size:clamp(16px,2.5vmin,21px);padding:10px 18px;margin:3px}
+#briefing #repeatCourse{background:#fffbeb;color:#14585b}
+@media(max-height:510px) and (orientation:landscape){
+ #briefing[open]{width:min(96vw,810px);display:grid;grid-template-columns:38% 1fr;align-items:center;padding:10px 10px 14px}
+ .captainScene{grid-row:1/5;height:100%}
+ #briefing h2,.northKey{margin:2px 0}
+ #briefing button{padding:8px 13px}
+ #compass{top:64px}
+}
+
+
+#gate .clueArt svg{display:block;width:1em;height:1em;overflow:visible}
+
+#gate .treasureShow{display:block;width:min(100%,310px,38dvh);margin:0 auto}
+#gate .treasureShow~.bonusStar{display:none}
+#gate:has(.treasureShow){max-height:94dvh;overflow:auto}
+@media(max-height:480px){#gate .treasureShow{width:32dvh}}
+
+/* Small island rewards and the guardian's departure message */
+#wallet{display:flex;align-items:center;gap:.35em;white-space:nowrap;background:#fff2c5;color:#633809;border-radius:12px;padding:.42em .6em;font-size:clamp(14px,1.7vw,21px)}
+#wallet::before{content:"";width:1em;height:1em;border-radius:50%;background:#ffbd24;border:2px solid #c17409;outline:2px solid #ffeb87;outline-offset:-4px}
+#gate.departure .speech{max-height:89dvh;overflow:auto}
+#gate.departure .clueArt{font-size:min(21dvh,28vw);margin:auto}
+#gate.departure svg{display:block;margin:auto}
+#gate.departure .symbolReminder{display:inline-block;background:#ffdf8e;border-radius:12px;color:#78370e;padding:.15em .65em}
+#gate.departure .routeText{font-size:clamp(18px,3vmin,27px);margin:.5em 0;text-wrap:balance}
+#gate.departure .routeAnimal svg{width:min(16dvh,26vw)}
+#gate.departure button{padding:9px 12px}
+@media(max-aspect-ratio:1/1){
+ #gate.departure .portrait{width:min(42vw,23dvh)}
+ #gate.departure .speech{max-height:65dvh}
+}
+@media(max-width:480px){
+ #wallet{font-size:13px;padding:7px 5px}
+ #route{padding:8px 6px}
+ #lives{gap:0;padding:5px}
+ #reset{width:39px}
+ header{gap:4px}
+}
+@media(max-width:370px){#wallet{position:absolute;left:0;top:48px}}
+
+#gate .levelList{display:grid;gap:10px;margin:16px 0}
+#gate .levelList button{display:block;margin:0;background:#fff9e5;color:#543619;border:2px solid #d6a355;border-radius:16px}
+#gate .levelList .currentLevel,#gate .levelList button:hover{background:#11756e;color:white;border-color:#11756e}
+.levelDetail{font-size:.86em;font-weight:500;margin-top:3px}
+@media(max-width:520px){#wallet{position:absolute;left:0;top:48px}}

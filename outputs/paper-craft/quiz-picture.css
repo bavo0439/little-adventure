@@ -1,0 +1,109 @@
+#gate .quizGlyph{display:block;width:100%;max-width:90px;min-width:0;pointer-events:none}
+#gate .quizGlyph svg{display:block;width:100%;height:auto;pointer-events:none}
+#gate .quizBoard{background:#fff6dd;padding:7px;display:grid;gap:3px;letter-spacing:0}
+#gate .quizLine{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,90px));justify-content:center;justify-items:center;align-items:center;gap:3px}
+#gate .crossGrid .quizLine{grid-template-columns:repeat(3,minmax(0,min(23vw,10dvh,86px)))}
+#gate .crossGrid .quizGlyph:only-child{grid-column:2}
+#gate .numberRows .quizLine{grid-template-columns:24px repeat(var(--cols),minmax(0,min(8dvh,64px)))}
+#gate .lineNumber{font:bold 18px system-ui;color:#614622}
+#gate .pairGrid .quizLine{grid-template-columns:repeat(2,minmax(0,80px)) 5% repeat(2,minmax(0,80px))}
+#gate .pairGrid .quizGlyph:nth-child(3){grid-column:4}
+#gate .cellNumber{display:grid;place-items:center;width:82%;aspect-ratio:1;background:#ffe1af;border-radius:12px;font:bold 28px system-ui}
+#gate .stepTile{min-width:0;text-align:center}
+#gate .stepTile small{display:block;font:bold 16px system-ui}
+#gate .answers .imageChoice{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;background:#fffdf8;border:2px solid #c9ddd7;border-radius:16px}
+#gate .answers button.missedPicture{position:relative;opacity:1;cursor:default;background:#fff2eb}
+#gate .answers button.missedPicture::after{
+ content:"";position:absolute;inset:9% 12%;pointer-events:none;
+ background:linear-gradient(to top right,transparent 46%,#cc3036 47% 53%,transparent 54%),
+            linear-gradient(to bottom right,transparent 46%,#cc3036 47% 53%,transparent 54%);
+}
+#gate .answers .imageChoice[aria-pressed=true]{background:#dcf5ef;border-color:#147b71}
+#gate .imageChoice .choiceLetter{font-size:16px;margin:0;background:none;color:#254f54}
+#gate .imageChoice.withMark{padding-left:30px}
+@media(max-height:540px) and (orientation:landscape){
+ #gate .quizLine{grid-template-columns:repeat(var(--cols),minmax(0,52px))}
+}
+#gate.lesson:has(.quizBoard,.imageChoice) > button{margin:4px 3px;padding-inline:7px}
+#gate.lesson:has(.quizBoard,.imageChoice) > .symbol{min-width:44px}
+#gate.lesson:has(.quizBoard,.imageChoice) > button:not(.symbol){font-size:16px}
+#gate.lesson:has(.quizBoard,.imageChoice) > .symbol + .symbol{margin-left:5px}
+
+/* Folded paper, cut-outs and the unfolded answer key. */
+#gate .foldPaper{margin:6px auto;padding:5px;border-radius:16px}
+#gate .foldPaper svg{display:block;width:100%;height:clamp(120px,23dvh,250px);margin:auto}
+#gate .foldLegend{font:600 15px system-ui;color:#21475e}
+#gate .foldSteps{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff6dd;padding:8px;border-radius:14px;margin:10px auto}
+#gate .foldSteps figure{margin:0;min-width:0;position:relative;width:112px}
+#gate .foldSteps figure+figure::before{content:'→';position:absolute;top:30%;left:-16px;font:bold 18px system-ui}
+#gate .foldSteps svg{display:block;width:100%;height:auto}
+#gate .foldSteps figcaption{font:600 15px system-ui}
+#gate .reflectionBoard{border-radius:16px;margin:6px auto;background:#fff6dd;text-align:center;line-height:1.3}
+#gate .reflectionBoard svg{display:block;width:100%;height:clamp(130px,23dvh,240px);margin:auto}
+#gate .waterBoard svg{height:clamp(166px,29dvh,300px)}
+#gate .backBoard{display:flex;justify-content:center;gap:8px;margin:6px auto;border-radius:16px;background:#fff6dd}
+#gate .backFrame{min-width:0}
+#gate .backFrame svg{display:block;width:min(46vw,185px);max-width:100%;height:clamp(124px,20dvh,175px);margin:auto}
+#gate .backFrame+.backFrame{border-left:2px dashed #d8bd85;padding-left:8px}
+#gate .answers .backChoice{padding:2px 3px}
+#gate .answers .backChoice .choiceLetter{position:absolute;left:1px;top:1px}
+#gate .answers .backChoice .chosenMark{top:20px}
+@media(max-width:460px){
+ #gate .answers .backChoice.withMark{padding-left:22px}
+}
+#gate .perspectiveBoard{border-radius:14px;margin:6px auto;background:#fff6dd;line-height:1.2;text-align:center}
+#gate .perspectiveBoard svg{display:block;width:100%;height:clamp(150px,27dvh,290px);margin:auto}
+#gate .viewKey svg{width:150px;height:auto;max-height:124px;padding:4px}
+#gate .answers .perspectiveChoice{padding:7px 6px 7px 24px;min-height:70px}
+#gate .answers .perspectiveChoice .choiceLetter{position:absolute;left:0;top:4px}
+#gate .answers .perspectiveChoice .chosenMark{top:20px;width:24px;font-size:22px}
+#gate .layerTools{display:flex;justify-content:center;align-items:center;gap:10px}
+#gate .layerTools button{font:600 15px system-ui;padding:4px 10px;margin:3px 0;min-height:36px;border-radius:10px}
+#gate .perspectiveBoard{gap:1px}
+#gate .animalView .viewScene svg{height:clamp(220px,33dvh,320px)}
+#gate .animalView .viewSample{background:#e2f6ff;border:2px solid #388bb4;border-radius:12px;width:fit-content;margin:0 auto}
+#gate .viewSample svg{width:109px;max-height:104px}
+#gate .answers .observerChoice{flex-direction:column;gap:0;padding:2px}
+#gate .observerChoice .choiceLetter{position:absolute;top:4px;left:4px}
+#gate .observerChoice .quizGlyph{width:min(16vw,8dvh,65px)}
+#gate .observerName{font-size:16px}
+#gate .observerChoice .chosenMark{top:20px}
+@media(min-width:560px){
+ #gate.lesson:not(.testGallery):has(.animalView){width:min(96vw,610px);max-width:610px}
+ #gate .animalView:has(.viewSample){grid-template-columns:minmax(0,1fr) 150px;align-items:center}
+ #gate .animalView:has(.viewSample)>:is(.layerTools,.foldLegend){grid-column:1/-1}
+ #gate .viewSample svg{width:135px;max-height:135px}
+}
+#gate .cubeBoard{display:flex;justify-content:center;align-items:center;background:#fff6dd;border-radius:16px;margin:6px auto}
+#gate .cubeBoard svg{width:100%;height:auto;max-height:clamp(160px,30dvh,360px);display:block;min-width:0}
+#gate .solvedCube svg{width:57%;height:auto}
+#gate .solvedCube svg+svg{width:40%}
+#gate .answers .cubeChoice{padding:3px 4px 3px 17px}
+#gate .cubeChoice .choiceLetter{position:absolute;top:5px;left:1px}
+#gate .answers .cubeChoice .quizGlyph{width:100%;max-width:100%}
+#gate .answers .cubeChoice .quizGlyph svg{max-height:clamp(120px,21dvh,260px)}
+#gate .answers .cubeChoice.withMark{padding-left:26px}
+#gate .cubeChoice .chosenMark{top:20px;width:26px;font-size:25px}
+@media(min-width:600px){
+ #gate.lesson:not(.testGallery):has(.cubeBoard){width:min(96vw,1040px);max-width:96vw}
+ #gate.lesson:not(.testGallery):has(.cubeBoard) .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Top View */
+#gate .topBoard{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;border-radius:16px;margin:6px auto}
+#gate .topBoard svg{width:48%;height:clamp(145px,27dvh,290px)}
+#gate .topBoard svg:only-of-type{width:100%}
+#gate .topBoard .foldLegend{flex-basis:100%;font-size:14px}
+/* Give wide diagrams two columns even in landscape and on the cube screen. */
+#gate.lesson .answers:has(.imageChoice.wideChoice){grid-template-columns:repeat(2,minmax(0,1fr))}
+#gate .answers .imageChoice:not(.observerChoice,.cubeChoice) .quizGlyph{width:100%;max-width:100%}
+#gate .answers .imageChoice:not(.observerChoice,.cubeChoice) .quizGlyph svg{height:auto;max-height:clamp(96px,17dvh,210px)}
+#gate .answers .imageChoice.wideChoice .quizGlyph svg{max-height:clamp(120px,24dvh,280px)}
+
+#gate .shadowBoard{display:block;margin:4px auto;padding:0;background:#fffdf6;border-radius:16px}
+#gate .shadowBoard>svg,#gate .shadowBoard>canvas{display:block;position:static;width:min(100%,450px);height:auto;margin:auto;pointer-events:none}
+
+#gate .analogyBoard{grid-template-columns:1fr 1fr;width:min(48vw,26dvh,204px);margin:8px auto;gap:2px;background:#657a86;padding:2px;border-radius:8px;overflow:hidden}
+#gate .analogyBoard>div{aspect-ratio:1;display:grid;place-items:center;background:white;min-width:0;color:#10786c;font-size:32px;font-weight:bold}
+#gate .analogyBoard>div:last-child{background:#e6f6f1}
+#gate .analogyBoard svg{width:100%;height:100%;display:block}

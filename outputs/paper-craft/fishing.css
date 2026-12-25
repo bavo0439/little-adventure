@@ -1,0 +1,95 @@
+#fishingGame{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:#43cee5;color:#103950;isolation:isolate;font:800 clamp(15px,2.4vmin,24px)/1.3 "Leelawadee UI",Tahoma,sans-serif}
+#fishingGame [hidden]{display:none}
+#fishingGame svg{display:block;width:100%;overflow:visible}
+#fsky,#fsea,#freef,#fschool,#fend{position:absolute;inset:0}
+#fsky{background:radial-gradient(circle at 83% 17%,#ffed93 0 5vmin,#fff7be55 5.1vmin,transparent 12vmin),linear-gradient(#46c6ee,#c4f9ed 34%)}
+#fsky:before,#fsky:after{content:"";position:absolute;top:18%;left:8%;width:14vmin;height:4vmin;border-radius:9vmin;background:ivory;box-shadow:4vmin -2vmin ivory,8vmin 0 ivory;opacity:.85}
+#fsky:after{left:69%;top:24%;transform:scale(.8)}
+#fsea{top:34%;background:linear-gradient(#00bcbf,#0186a1 54%,#064872)}
+#fsea:before,#fsea:after{content:"";position:absolute;left:0;right:0;top:-2vmin;height:4vmin;background:radial-gradient(ellipse at 50% 100%,#00bcbf 63%,#c3ffff 65% 70%,transparent 71%) 0 0/10vmin 100% repeat-x;animation:fwave 8s linear infinite}
+#fsea:after{top:0;opacity:.4;animation-direction:reverse}
+@keyframes fwave{to{background-position-x:10vmin}}
+#freef{top:35%;overflow:hidden;transition:opacity .4s;background:repeating-linear-gradient(113deg,transparent 0 9%,#ccffff11 10% 13%,transparent 16% 22%),radial-gradient(ellipse 85% 12% at 50% 104%,#ffd581 75%,#ffeaaf 76% 84%,transparent 85%)}
+.frock,.fair,#fishingGame .fkelp{position:absolute;bottom:0;width:9%;transform-origin:bottom}
+.frock{border-radius:60% 70% 0 0;background:#45768d;box-shadow:inset 0 .8vmin #7eb1af,inset -2vmin -1vmin #244c68}
+#fishingGame .fkelp{animation:fsway 3s ease-in-out infinite alternate}
+@keyframes fsway{from{transform:skew(-9deg)}to{transform:skew(10deg)}}
+.fair{border-radius:50%;aspect-ratio:1;border:1px solid #daffff70;box-shadow:inset 2px 2px #fff9;animation:frise 11s linear infinite}
+@keyframes frise{to{transform:translate(4vw,-70vh)}}
+#fboat .heldSword{display:none}
+#fboat{position:absolute;width:min(43vw,51vh);bottom:64%;animation:fbob 2.7s ease-in-out infinite alternate;filter:drop-shadow(0 5px 2px #05466945)}
+@keyframes fbob{to{translate:0 5px;rotate:1deg}}
+#fishingGame .fswimmer{--small:clamp(18.6px,3.795vw,8.7vh);position:absolute;display:grid;place-items:center;padding:0;background:none;width:calc(var(--size)*var(--small));min-height:44px;filter:drop-shadow(0 .4vmin .2vmin #02354666);transition:scale .16s}
+#fishingGame .fswimmer:enabled::before{content:"";position:absolute;inset:0 auto;width:max(100%,44px)}
+#fishingGame .fswimmer:hover:enabled{scale:1.07;filter:drop-shadow(0 0 6px #fff)}
+.ftail,.ffin{transform-origin:145px 60px;animation:ftail .55s ease-in-out infinite alternate}
+.ffin{transform-origin:75px 69px;animation-duration:.85s}
+@keyframes ftail{to{transform:scaleX(.79) rotate(9deg)}}
+.fighting #freef{opacity:0}
+.fighting #fboat{width:min(52vw,54vh);transition:left .65s,width .6s;animation:none}
+#fishingGame.fighting .fswimmer{--small:clamp(30px,5.445vw,10.2vh);transition:left .36s ease,top .36s ease,width .6s,transform .14s;opacity:1}
+.fighting:not(.landed) .swimming svg{transform-origin:var(--pivot);transform:var(--sway)}
+.caughtEye,.landed .fswimmer .fishEye{display:none}
+.landed .fswimmer .caughtEye{display:inline}
+.landed #fschool::after{content:"";position:absolute;inset:34% 0 0;pointer-events:none;border-top:2px solid #ccffff99;background:linear-gradient(#00bcbf44,#065e8c80)}
+#fishingGame.landed .fswimmer,#fishingGame.landed .fswimmer *{transition:none;animation:none}
+#fishingGame.fighting .fswimmer.swimming{transition:none}
+.fighting .swimming .ftail{animation:none}
+.fighting:not(.landed) .swimming .ftail{transform:var(--beat)}
+.squintEye,.squint .fishEye{display:none}
+.fighting:not(.landed) .squint .squintEye{display:inline}
+.fanswerBubble{position:absolute;pointer-events:none;aspect-ratio:1;border-radius:50%;background:#b3ffff44;border:1px solid #cfffff;box-shadow:inset 2px 2px white}
+#fishingGame .flong{position:absolute;bottom:-1%;width:2.4%;transform-origin:bottom;animation:fribbon 3.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fribbon{from{transform:skewX(-5deg)}to{transform:skewX(5deg)}}
+@media(prefers-reduced-motion:reduce){#fishingGame .swimming{--sway:none!important;--beat:none!important}}
+#fline{position:absolute;transform-origin:0 50%;height:2px;background:white;box-shadow:0 1px #17425977;pointer-events:none}
+#fmouthHook,#fhookTip{position:absolute;width:clamp(10px,2vmin,20px);transform-origin:50% 100%;pointer-events:none}
+#ftitle,#fexit,#fscore{position:absolute;top:2%;padding:.35em .95em;border-radius:2em;color:#fff6da;background:linear-gradient(#ac612d,#7f3f25);box-shadow:inset 0 0 0 2px #ffc66b,0 4px #562d20,0 7px 10px #053f5040}
+#ftitle{left:50%;transform:translateX(-50%);white-space:nowrap}
+#ftitle{font:900 clamp(19px,4vmin,42px) Georgia,serif;text-shadow:0 2px #5c2a12}
+#fscore{left:2%;background:#07547c}
+#fishingGame svg.fishIcon{display:inline-block;width:1.75em;height:1.32em;vertical-align:middle}
+#fcall{position:absolute;right:3%;bottom:3%;padding:.55em .9em;background:#07547c;box-shadow:inset 0 0 0 2px #ffc66b,0 3px #103950}
+#fend:not([hidden])~#fcall{display:none}
+@media(max-width:540px){#fcall{bottom:11%}}
+.fighting #fscore{display:none}
+#fexit{right:2%;font-size:clamp(25px,4vmin,40px);width:clamp(42px,7vmin,68px);aspect-ratio:1;padding:0}
+#fquiz{position:absolute;inset:0;pointer-events:none}
+#ffightTime{position:absolute;inset:0 0 auto calc(4px + clamp(30px,5vmin,54px));height:clamp(13.5px,2.85vh,27px);background:#123b53;box-shadow:0 2px 4px #12374555}
+#fishingGame #fenergy{position:absolute;top:1px;left:4px;width:clamp(60px,10vmin,108px);filter:drop-shadow(0 2px 1px #12374566)}
+.fighting:not(.casting) #fexit{top:calc(clamp(13.5px,2.85vh,27px) + 4px)}
+#ffightTime i{display:block;height:100%;background:linear-gradient(90deg,#ed3935,#ff9825 29%,#ffe14e 50%,#99d93a 71%,#13bc64);box-shadow:inset 0 2px #ffffff59,inset 0 -2px #0002}
+#fmath{position:absolute;pointer-events:none;left:0;top:17%;display:flex;align-items:center;gap:1.5vmin;white-space:nowrap;font:bold min(5.35vw,5.8vh) Tahoma,sans-serif;color:#12456a}
+#fmath span{position:relative;isolation:isolate;display:grid;place-items:center;padding:0 .96em;height:1.62em}
+#fmath span:before{content:"";position:absolute;z-index:-1;inset:-.78em 0 -.48em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20112%22%20preserveAspectRatio%3D%22none%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.83%22%20stop-color%3D%22%23eafaff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9ebff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%3Cpath%20fill%3D%22url(%23p)%22%20stroke%3D%22%238ddaf3%22%20stroke-width%3D%222%22%20d%3D%22M29%2089C-6%2088%20-7%2041%2026%2039Q34%2012%2071%2022Q91%20-2%20121%2014C141%20-6%20184%20-1%20197%2017Q230%201%20250%2025Q281%2014%20291%2042C327%2043%20325%2091%20291%2091Q277%20111%20244%2099Q219%20115%20191%20102Q157%20119%20128%20101Q99%20114%2077%2099Q45%20111%2029%2089Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2395d7f3%22%20opacity%3D%22.54%22%20d%3D%22M5%2069Q16%2087%2036%2080Q50%2099%2080%2088Q101%20104%20129%2091Q156%20108%20191%2092Q212%20104%20245%2089Q278%2099%20288%2083Q307%2086%20315%2068Q312%2088%20291%2090Q277%20110%20244%2098Q219%20114%20191%20101Q157%20118%20128%20100Q99%20113%2077%2098Q45%20110%2029%2088Q10%2087%205%2069%22%2F%3E%0A%3C%2Fsvg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 .12em .08em #00669645)}
+#fstatus{position:absolute;right:3%;top:37%;font-size:clamp(13px,2.4vmin,22px);color:white;text-shadow:0 2px 3px #034468}
+#fanswers{position:absolute;inset:69% 3% 2%}
+#fanswers button,.fburst{position:absolute;top:0;left:0;padding:0;border-radius:50%;aspect-ratio:1;border:2px solid #cdffffc9;background:radial-gradient(ellipse at 26% 19%,white 0 3%,transparent 6%),radial-gradient(circle at 48% 43%,#dbffff0a 35%,#afffff42 57%,#51ccee66 63%,#d7ffffa6 69%,transparent 72%);box-shadow:inset .04em .09em .19em #fff9,inset -.08em -.15em .2em #38caf677,0 .12em .2em #00355052}
+#fanswers button{pointer-events:auto;font-weight:900;color:white;text-shadow:0 2px 3px #034168,0 0 .15em #063854}
+#fanswers button:disabled{opacity:.45;border-color:#ffa586;text-decoration:line-through}
+.fburst{pointer-events:none;background:none;box-shadow:none}
+.fburst i{position:absolute;left:48%;top:48%;width:8%;height:8%;border-radius:50%;background:#d2ffff;animation:fpop .32s ease-out forwards}
+@keyframes fpop{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+#fend{display:grid;place-items:center;background:#032d49a6;z-index:1}
+#fend section{background:#fff3d6;border:5px solid #a65a28;border-radius:1.3em;max-width:92%;padding:1.4em;box-shadow:0 10px 30px #00284488}
+#fresult{font-size:1.45em}
+.landed #fend section{width:min(88vw,20em);max-height:96dvh;overflow:auto;padding:clamp(8px,3vh,1.4em)}
+#fprize{width:min(50vw,35vh,11em);margin:.5em auto;filter:drop-shadow(0 4px 2px #73421930)}
+#fgain{font-size:1.65em;color:#07547c}
+.landed #ftotal{margin:.35em 0 .7em}
+@media(orientation:portrait){
+ #fmath{top:10%}
+ #fboat{width:65vw}
+ .fighting #fboat{width:58vw}
+ 
+ #fishingGame .fswimmer{--small:max(24px,5.61vw)}
+ #fishingGame.fighting .fswimmer{--small:max(34.5px,6.6vw)}
+}
+@media(max-height:490px){.fighting #ftitle{left:2%;transform:none;font-size:16px;padding:.2em .55em}#fscore{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#fishingGame *{animation:none!important;transition:none!important}}
+#fhook{position:absolute;width:clamp(24px,5vmin,52px);transform:translate(-62%,-5.263%);pointer-events:none}
+#fishingGame.casting .fswimmer{transition:none}
+.circling .ftail{animation:fkick .1s ease-in-out infinite alternate}
+@keyframes fkick{from{transform:rotate(-19deg) scaleX(.9)}to{transform:rotate(22deg) scaleX(.65)}}
+#fripple{position:absolute;left:65%;top:34%;width:12vmin;height:2.6vmin;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);animation:fring 1s ease-out infinite}
+@keyframes fring{from{scale:.35}to{opacity:0}}

@@ -1,0 +1,23 @@
+#compassBadge{display:flex;width:1.42em;margin-left:.16em}
+#compassBadge svg{width:100%;height:auto}
+.prizeNeedle{transform:rotate(28deg)}
+@media(prefers-reduced-motion:no-preference){
+ .prizeNeedle{animation:prizeSpin 1.2s ease-out}
+ @keyframes prizeSpin{from{transform:rotate(-360deg)}75%{transform:rotate(48deg)}to{transform:rotate(28deg)}}
+}
+#coinGift{width:min(92vw,460px);padding:clamp(12px,3vmin,24px);max-height:94dvh;overflow:auto;background:radial-gradient(ellipse at 50% 33%,#fffef4,#fff0c5 68%)}
+#coinGift svg.rewardCoin{display:block;width:min(70vw,38dvh,270px);margin:auto}
+#coinGift h2{font-size:clamp(19px,3.25vmin,26px);color:#87410a;margin:0;text-wrap:balance}
+#coinGift p{margin:6px 0 14px;color:#975011;font-size:clamp(16px,2.5vmin,21px)}
+#coinGift button{margin:4px;min-height:44px}
+#coinGift svg.missedCoin{opacity:.16}
+@media(prefers-reduced-motion:no-preference){
+ #coinGift svg.missedCoin{animation:coinFade 2.4s ease-in forwards}
+ @keyframes coinFade{0%,20%{opacity:1}100%{opacity:0}}
+ .coinFloat{animation:coinHover 2.4s ease-in-out infinite}
+ .coinGlint{animation:coinTwinkle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .coinSweep{animation:coinShine 2.5s ease-in-out infinite}
+ @keyframes coinHover{50%{transform:translateY(-6px)}}
+ @keyframes coinTwinkle{0%,100%{opacity:.25;transform:scale(.35)}50%{opacity:1;transform:scale(1.1)}}
+ @keyframes coinShine{0%{transform:translateX(-20px)}58%,100%{transform:translateX(255px)}}
+}

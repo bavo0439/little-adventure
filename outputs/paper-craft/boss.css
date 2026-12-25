@@ -1,0 +1,38 @@
+#kid.armed .captainPlume,#kid.armed #crown,#kid.armed .walkingKid,#kid:not(.armed) .armedKid{display:none}
+#battle{margin:0;inset:0;border:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#e89662 url("art/skull-bay.png") center center/100% 100% no-repeat;isolation:isolate}
+#battle::backdrop{background:#311d38}
+#battle::before{content:"";position:absolute;inset:0;background:linear-gradient(#32192d55,transparent 22%,transparent 82%,#52243344);pointer-events:none}
+#battleBack{position:absolute;top:25%;left:50%;transform:translateX(-50%);background:#143f4a;color:#fff7d3;border:2px solid #ffe7ac;font-size:clamp(15px,2.3vmin,21px);padding:.55em 1.2em;z-index:3}
+#battle .combatants{position:absolute;bottom:14%;width:100%;left:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 1% 0 2%}
+.battleHero,.battleBeast{position:relative}
+.battleHero{width:min(13.8%,25.3dvh)}
+.battleBeast{width:min(34%,58dvh)}
+#battle .duelCaptain{overflow:visible;user-select:none}
+#battle .duelCaptain,#battle .battleBeast svg{display:block;width:100%;height:auto;position:relative;filter:drop-shadow(0 4px 2px #56162628)}
+.battleHero::before,.battleBeast::before{content:"";position:absolute;left:8%;bottom:0;width:67%;height:7%;border-radius:50%;background:#8b422887;filter:blur(3px)}
+.battleBeast::before{left:18%;bottom:3%;width:73%}
+#battle .battleHero::after{content:"";position:absolute;right:1%;top:3%;width:10%;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%)}
+@media(max-aspect-ratio:4/3){
+ #battle{background-size:auto 100%}
+ #battle .combatants{bottom:16%}
+ .battleBeast{width:36%}.battleHero{width:16.1%}
+}
+@media(max-aspect-ratio:3/4){
+ #battle .combatants{bottom:21%}
+ .battleHero{width:18.4%}.battleBeast{width:41%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #battle[open]{animation:bayOpen .35s ease-out both}
+ #battle[open] .battleHero{animation:stepIn .55s ease-out both}
+ #battle[open] .battleBeast{animation:swoopIn .68s ease-out both}
+ .watchHead{animation:dragonWatch 3s ease-in-out var(--lag) infinite}
+ .bossEye,.bossWing{transform-box:fill-box;transform-origin:center}
+ .bossEye{animation:blink 4s var(--lag) infinite}
+ .bossWing{transform-origin:left bottom;animation:wingBeat 4s ease-in-out infinite}
+ #battle .battleHero::after{animation:edgeFlash 2.7s infinite}
+ @keyframes bayOpen{from{opacity:0}}
+ @keyframes stepIn{from{transform:translateX(-30%);opacity:0}}
+ @keyframes swoopIn{from{transform:translateX(25%);opacity:0}}
+ @keyframes wingBeat{50%{transform:rotate(4deg)}}
+ @keyframes edgeFlash{0%,52%,100%{opacity:0;transform:scale(.2)}72%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+}

@@ -1,0 +1,73 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องฝึกกัปตันน้อย • 6 หมวดภาพ</title>
+<link rel="stylesheet" href="paper-craft/quiz-picture.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7f3ef;color:#173e48;font:17px/1.45 "Leelawadee UI",system-ui,sans-serif}#gate{max-width:1110px;margin:auto;padding:16px}
+header,nav,.title,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:4px 2px 14px}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px;color:#087468}button,select{border:0;cursor:pointer;border-radius:12px;font:inherit;font-weight:bold;padding:8px 12px;color:#156c63;background:#e0f3ed}header button,.memory{background:#14685e;color:white}select{background:white}button:focus-visible{outline:3px solid #cf7822}article{background:#fffefa;border-radius:20px;margin-bottom:12px;padding:14px 18px;display:grid;grid-template-columns:31% 29% 1fr;gap:18px;align-items:center}article p{font-size:18px;font-weight:600;margin:7px 0}article button{font-size:15px;padding:6px 10px}.controls{justify-content:flex-start}.art{text-align:center}#gate .art .quizBoard{border-radius:14px;padding:8px}#gate .quizLine .quizGlyph{max-width:58px}#gate .numberRows .quizGlyph{max-width:35px}#gate .crossGrid .quizLine{grid-template-columns:repeat(3,50px)}#gate .crossGrid .quizGlyph{max-width:48px}#gate .quizBoard .stepTile small{margin-top:3px}.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.opts button{padding:6px 3px;min-width:0;border:2px solid #d3e6df;background:white;color:#173e48;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:94px}.opts button:hover{border-color:#43948b}.opts b{font-size:17px;color:#16665f}.opts button span.txt{margin:auto;font-size:clamp(15px,1.45vw,19px)}.opts button.yes{background:#e0f7de;border-color:#39a56e}.opts button.no{background:#ffe4df;border-color:#da6550}#gate .opts .quizGlyph{max-width:60px}output{display:block;font-weight:600;color:#11675e;font-size:16px;margin-top:6px}output:empty{display:none}.placeholder{text-align:center;color:#42726b}.cover{display:flex;align-items:center;gap:6px;flex-direction:column}.idx{background:#e1f4ed;padding:1px 7px;border-radius:8px;margin-right:7px}small{font-size:14px;color:#557571}
+@media(max-width:830px){article{grid-template-columns:1fr;gap:10px;padding:14px}#gate{max-width:520px;padding:10px}button{font-size:16px}nav{width:100%}h1{font-size:23px}.opts button{min-height:80px}#gate .numberRows .quizGlyph{max-width:46px}}
+</style>
+<main id="gate"><header><h1>กัปตันน้อย · ฝึกคิดจากภาพ</h1><nav><select aria-label="ระดับความยาก"><option value="0">คละระดับ</option><option value="1">ง่าย</option><option value="2">ปานกลาง</option><option value="3">ยาก</option></select><button id="again">↻ สุ่มใหม่ทั้ง 6 หมวด</button></nav></header><div id="list"></div></main>
+<script src="paper-craft/art/quiz-icons.js"></script>
+<script src="paper-craft/ui/quiz-picture.js"></script>
+<script src="paper-craft/core/random.js"></script>
+<script src="paper-craft/questions/math/math-choices.js"></script>
+<script src="paper-craft/questions/math/math-generator.js"></script>
+<script src="paper-craft/questions/math/math-engine.js"></script>
+<script src="paper-craft/questions/skills.js"></script>
+<script src="paper-craft/questions/bank.js"></script>
+<script src="paper-craft/questions/visual-kit.js"></script>
+<script src="paper-craft/questions/distractor.js"></script>
+<script src="paper-craft/questions/visual-questions.js"></script>
+<script src="paper-craft/questions/generators/pattern.js"></script>
+<script src="paper-craft/questions/generators/direction.js"></script>
+<script src="paper-craft/questions/generators/counting.js"></script>
+<script src="paper-craft/questions/generators/comparison.js"></script>
+<script src="paper-craft/questions/generators/memory.js"></script>
+<script src="paper-craft/questions/generators/instruction.js"></script>
+<script>
+const state={},levels=['','ง่าย','กลาง','ยาก']
+const list=document.querySelector('#list'),select=document.querySelector('select')
+function block(p,c,t,tag='div'){const el=document.createElement(tag);el.className=c;el.textContent=t;p.append(el);return el}
+function btn(p,txt,fn,c=''){const b=block(p,c,txt,'button');b.onclick=fn;return b}
+function build(card,skill,n,level){
+ card.replaceChildren()
+ const q=VisualQuestions.draw({skill,level},state)
+ const info=block(card,'',''),title=block(info,'title','')
+ const h=block(title,'','', 'h2');block(h,'idx',String(n+1).padStart(2,'0'),'span');h.append(skills[skill])
+ block(title,'',levels[level],'small')
+ const question=block(info,'','','p'),controls=block(info,'controls','')
+ btn(controls,'↻ สุ่มข้อนี้',()=>build(card,skill,n,+select.value||1+Math.floor(Math.random()*3)))
+ const art=block(card,'art',''),panel=block(card,'','')
+ function ask(){
+   art.replaceChildren();panel.replaceChildren();question.textContent=q.q+(q.exactPicture?' เลือกภาพที่ตรงทุกรายละเอียด':'')
+   if(q.steps)quizSteps(art,q.steps,q.referenceIcons)
+   else if(q.visual)quizPicture(art,q.visual,skill,q.referenceIcons)
+   else btn(art,'ดูภาพอีกครั้ง',memorize)
+   const opts=block(panel,'opts',''),out=block(panel,'','','output')
+   const order=[0,1,2,3]
+   for(let j=3;j>0;j--){const i=Math.floor(Math.random()*(j+1));[order[i],order[j]]=[order[j],order[i]]}
+   order.forEach((i,j)=>{
+     const b=btn(opts,'',()=>{
+       for(const x of opts.children)x.className=''
+       b.className=i===q.k?'yes':'no'
+       out.textContent=i===q.k?'ถูกต้อง! '+q.why:'ลองอีกครั้งนะ'
+     })
+     const letter='กขคง'[j]
+     b.setAttribute('aria-label',letter+' '+q.a[i]);block(b,'',letter,'b')
+     if(q.images)b.append(QuizIcons.icon(q.images[q.labels.indexOf(q.a[i])]))
+     else block(b,'txt',q.a[i],'span')
+   })
+   btn(panel,'ดูเฉลย',()=>{opts.children[order.indexOf(q.k)].click();if(q.memory){art.replaceChildren();quizPicture(art,q.memory,skill,q.referenceIcons)}},'solution')
+ }
+ function memorize(){
+   art.replaceChildren();panel.replaceChildren()
+   question.textContent=q.memo||(q.visual?'จำตำแหน่งเพชร':'จำภาพจากซ้ายไปขวา')
+   quizPicture(art,q.memory,skill,q.referenceIcons)
+   const cover=block(panel,'cover','');block(cover,'placeholder','เมื่อพร้อม ภาพจะถูกซ่อนแล้วจึงแสดงตัวเลือก')
+   btn(cover,'จำได้แล้ว →',ask,'memory')
+ }
+ if(q.memory)memorize();else ask()
+}
+function draw(){list.replaceChildren();VisualQuestions.skills.forEach((skill,n)=>build(block(list,'','','article'),skill,n,+select.value||[2,1,2,3,2,3][n]))}
+select.onchange=draw;document.querySelector('#again').onclick=draw;draw()
+</script></html>
