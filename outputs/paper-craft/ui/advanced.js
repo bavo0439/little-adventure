@@ -39,6 +39,7 @@ const Advanced=(()=>{
    block(gate,'total','โหมดทดสอบแยกจากเซฟเกมหลัก');
    const list=block(gate,'levelList','');
    button(list,'⚔ Boss Fight Demo',()=>{location.href='index.html?demo=1&boss=1'+origin(from,demo)});
+   button(list,'Shops',()=>CurrencyTrading.open(home));
    button(list,'🎣 Fishing',()=>{
      gate.close()
      state=fresh(fishingLevel);crewInit()

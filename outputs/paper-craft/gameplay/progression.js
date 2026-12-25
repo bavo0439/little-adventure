@@ -7,6 +7,7 @@ const teachers=['เมดูซา','คราเคน','ฉลามยัก
 const lessons=[Skill.memory,Skill.counting,Skill.listening,Skill.pattern];
 function crewInit(){
  state.crew??={round:1,log:{},enabled:{},history:[]};
+ state.crew.food??=0;
  state.theme??=shuffle(islandSkills);
  // Migrate only pending observation items. Keep scores, answered items and logs.
  const retired=3;

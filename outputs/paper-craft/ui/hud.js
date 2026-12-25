@@ -2,6 +2,7 @@ function hint(t){
  clearTimeout(notice);
  $('compassCount').textContent=state.compasses??0;
  $('fishCount').textContent=state.crew?.fish??0;
+ $('foodCount').textContent=state.crew?.food??0;
  $('coinCount').textContent=state.coins;cards.hidden=false;labelAction(cards,'🎒 '+state.n+'/'+state.order.length);
  $('heldSword').hidden=!hasDragonSword(state)&&!(FreeSail.active&&land?.i===skullIndex(state));
  $('lives').ariaLabel='หัวใจ '+state.life+' ดวง';

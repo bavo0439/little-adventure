@@ -69,3 +69,6 @@
 - Game Master | Prepared local Git repository and ignore rules for game source, assets, tests and tooling. No upload.
 - Game Master | Configured GitHub SSH origin and prepared local SSH setup helper. No push.
 - Game Master | Verified GitHub SSH repository access and prepared initial local Git snapshot.
+- เพิ่มโมดูล CurrencyTrading และ Food พร้อมไอคอนขนมปัง SVG ในกระเป๋า เปิด Advanced > Fish Market > Shops ได้ 3 ร้านเต็มจอพร้อม Back ยังไม่แลกจริง ทดสอบ Chrome ผ่านทั้ง 3 ร้านและตรวจเซฟจำลองแล้ว
+
+- Advanced / CurrencyTrading | outputs/paper-craft/ui/advanced.js, outputs/paper-craft/gameplay/currency-trading.js | เปลี่ยนชื่อปุ่ม Fish Market เป็น Shops และปรับชื่อปุ่มร้าน 3 ร้านเป็น Fish Shop, Food Shop, Compass Shop แบบไม่มีคำอธิบายแลกเปลี่ยนและลูกศร คงการนำทาง ปุ่ม Back และสถานะเกมเดิม | ผ่าน node --check และทดสอบ Chrome ครบทั้ง 3 ร้าน ปุ่ม Back และแยกเซฟ
