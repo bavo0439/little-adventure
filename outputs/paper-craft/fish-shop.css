@@ -1,0 +1,226 @@
+dialog.shopScreen.fishShop{
+ padding:0;
+ overflow:hidden;
+ background:#f5e0c8;
+ color:#4a2b14;
+}
+dialog.shopScreen.fishShop[open]{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto 1fr auto;
+ width:100vw;
+ max-width:100vw;
+ height:100dvh;
+ max-height:100dvh;
+}
+.fishShopScene{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ overflow:hidden;
+}
+.fishShopScene img{
+ width:100%;
+ height:100%;
+ display:block;
+ object-fit:cover;
+ object-position:center 36%;
+}
+.fishShopTop{
+ position:relative;
+ z-index:2;
+ width:100%;
+ min-width:0;
+ display:grid;
+ grid-template-columns:1fr auto 1fr;
+ align-items:center;
+ gap:10px;
+ padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+}
+.fishShopTop .menuBack{
+ justify-self:start;
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ min-height:44px;
+ padding:8px 16px;
+ border-radius:22px;
+ background:#14766f;
+ color:#fff;
+ border:3px solid #fff7dc;
+ box-shadow:0 4px #0c4d48,0 6px 12px #2b180a40;
+}
+.fishShopTop .menuBack .actionIcon{
+ width:20px;
+ height:20px;
+}
+.fishShopTotals{
+ justify-self:center;
+ display:inline-flex;
+ align-items:center;
+ gap:clamp(12px,2.4vw,24px);
+ padding:8px clamp(14px,2.6vw,24px);
+ background:#fff2c5;
+ border:3px solid #fffae0;
+ outline:1px dashed #bc885f;
+ outline-offset:-5px;
+ border-radius:20px;
+ box-shadow:0 4px #c99b60,0 8px 14px #2b180a42;
+}
+.shopTotal{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ font-size:clamp(18px,2.6vw,26px);
+ font-weight:800;
+ color:#5a310e;
+ line-height:1;
+}
+.shopTotal svg{
+ display:block;
+ flex:none;
+}
+.shopTotal[data-currency="fish"] svg{
+ width:clamp(32px,4.4vw,46px);
+ height:clamp(24px,3.3vw,34px);
+}
+.shopTotal[data-currency="coin"] svg{
+ width:clamp(24px,3.3vw,34px);
+ height:clamp(24px,3.3vw,34px);
+}
+.shopTotalValue{
+ min-width:1.2ch;
+ text-align:left;
+ font-variant-numeric:tabular-nums;
+}
+.fishShopStage{
+ position:relative;
+ z-index:2;
+ width:100%;
+ min-width:0;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ padding:0 12px clamp(4px,1dvh,10px);
+ pointer-events:none;
+}
+.fishShopBalance{
+ width:min(70vw,385px,49dvh);
+ max-width:100%;
+ filter:drop-shadow(0 8px 10px #3a1d0845);
+}
+.fishShopBalance svg{
+ width:100%;
+ height:auto;
+ display:block;
+}
+.fishShopControls{
+ position:relative;
+ z-index:2;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:clamp(8px,1.5vw,16px);
+ width:100%;
+ max-width:840px;
+ min-width:0;
+ margin:0 auto;
+ padding:4px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.shopControl{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:space-between;
+ gap:clamp(6px,1dvh,10px);
+ padding:clamp(8px,1.3dvh,12px) clamp(8px,1.2vw,12px);
+ background:#fff4d2f2;
+ border:3px solid #fffbe6;
+ outline:1px dashed #c28e5c;
+ outline-offset:-5px;
+ border-radius:20px;
+ box-shadow:0 4px #b8844c,0 8px 14px #2b180a3d;
+}
+.shopControlArt{
+ width:100%;
+ height:clamp(46px,8.5dvh,72px);
+ display:grid;
+ place-items:center;
+}
+.shopControlArt svg{
+ width:100%;
+ height:100%;
+ max-width:128px;
+ display:block;
+}
+.shopControlBtns{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(8px,1.4vw,14px);
+ width:100%;
+}
+.shopStepBtn{
+ width:clamp(40px,5.6vmin,48px);
+ height:clamp(40px,5.6vmin,48px);
+ padding:0;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ border:2.5px solid #fff8df;
+ transition:transform .08s ease;
+}
+.shopStepBtn svg{
+ width:56%;
+ height:56%;
+ display:block;
+ fill:none;
+ stroke:#fff;
+ stroke-width:3.4;
+ stroke-linecap:round;
+}
+.shopStepBtn.minus{
+ background:#d65543;
+ box-shadow:0 3px #943225;
+}
+.shopStepBtn.plus{
+ background:#17847a;
+ box-shadow:0 3px #0e554e;
+}
+.shopStepBtn:active{
+ transform:translateY(2px);
+}
+@media(max-width:680px){
+ .fishShopTop{
+  grid-template-columns:auto 1fr;
+ }
+ .fishShopTotals{
+  justify-self:end;
+ }
+ .fishShopControls{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:440px;
+ }
+ .fishShopBalance{
+  width:min(86vw,340px,38dvh);
+ }
+}
+@media(max-height:540px){
+ .fishShopTop{
+  padding-top:6px;
+  padding-bottom:2px;
+ }
+ .fishShopBalance{
+  width:min(54vw,300px,46dvh);
+ }
+ .shopControl{
+  padding:6px 8px;
+  gap:4px;
+ }
+ .shopControlArt{
+  height:40px;
+ }
+ .shopStepBtn{
+  width:36px;
+  height:36px;
+ }
+}
