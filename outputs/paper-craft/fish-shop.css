@@ -177,6 +177,31 @@ dialog.shopScreen.fishShop[open]{
  width:100%;
  height:auto;
  display:block;
+ overflow:visible;
+}
+.fishShopBalance .balanceBeam{
+ transform-origin:190px 118px;
+ transition:transform .38s cubic-bezier(.22,1.25,.36,1);
+}
+.fishShopBalance .balanceNeedle{
+ transform-origin:190px 54px;
+ transition:transform .38s cubic-bezier(.22,1.25,.36,1);
+}
+.fishShopBalance[data-tilt="balanced"] .balanceBeam,
+.fishShopBalance[data-tilt="balanced"] .balanceNeedle{
+ transform:rotate(0deg);
+}
+.fishShopBalance[data-tilt="fish-heavy"] .balanceBeam{
+ transform:rotate(9deg);
+}
+.fishShopBalance[data-tilt="fish-heavy"] .balanceNeedle{
+ transform:rotate(22deg);
+}
+.fishShopBalance[data-tilt="coin-heavy"] .balanceBeam{
+ transform:rotate(-9deg);
+}
+.fishShopBalance[data-tilt="coin-heavy"] .balanceNeedle{
+ transform:rotate(-22deg);
 }
 .fishShopControls{
  position:relative;

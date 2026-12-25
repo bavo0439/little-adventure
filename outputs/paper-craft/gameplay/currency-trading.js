@@ -131,12 +131,13 @@ const CurrencyTrading=(()=>{
      <path d="M137 141V126M243 141V126" stroke="#6d8396" stroke-width="3.2"/>
      <path d="M106 142V114H114V142Z" fill="#aebfcb"/>
      <path d="M266 142V114H274V142Z" fill="#aebfcb"/>
-     <path d="M100 107Q146 116 190 113Q234 116 280 107L277 121Q234 127 190 123Q146 127 103 121Z" fill="#dce6ef"/>
      <path d="M180 140L183 56H197L200 140Z" fill="#b7c8d6"/>
      <circle cx="190" cy="118" r="6.5" fill="#eef4fa"/>
      <path d="M174 34Q190 27 206 34L201 58H179Z" fill="#fffdf6"/>
      <path d="M184 44H187M193 44H196" stroke="#8598a8" stroke-width="2"/>
-     <path d="M190 54V34" stroke="#1e80c9" stroke-width="3.2"/>
+     <path class="balanceNeedle" d="M190 54V34" stroke="#1e80c9" stroke-width="3.2"/>
+     <g class="balanceBeam">
+     <path d="M100 107Q146 116 190 113Q234 116 280 107L277 121Q234 127 190 123Q146 127 103 121Z" fill="#dce6ef"/>
      <rect x="93" y="96" width="24" height="19" rx="5" fill="#b8c9d8"/>
      <rect x="263" y="96" width="24" height="19" rx="5" fill="#b8c9d8"/>
      <path d="M22 86Q28 113 100 113Q172 113 178 86Z" fill="#b7c8d8"/>
@@ -161,6 +162,7 @@ const CurrencyTrading=(()=>{
      <g aria-label="fish on right pan">
       <ellipse cx="288" cy="87" rx="43" ry="7.5" fill="#466075" opacity=".24" stroke="none"/>
       <g transform="translate(244 55) scale(2.15 1.38)">${fishMarkup(true)}</g>
+     </g>
      </g>
     </g>
    </svg>`
@@ -234,12 +236,40 @@ const CurrencyTrading=(()=>{
    dealBtn.setAttribute('aria-label','Deal');
    dealBtn.innerHTML=dealIconSvg();
    let dealPulse=0;
+   let dealt=false;
+   function creditMainCoins(amount){
+     if(amount<=0||typeof state!=='object'||!state)return false;
+     const current=Number.isFinite(state.coins)?state.coins:0;
+     state.coins=current+amount;
+     const coinCountEl=document.getElementById('coinCount');
+     if(coinCountEl)coinCountEl.textContent=String(state.coins);
+     if(typeof save==='function')save();
+     return true;
+   }
+   function evaluateDeal(){
+     const c=totals.coin;
+     const f=totals.fish;
+     const required=c*rate;
+     const tilt=f===required?'balanced':f>required?'fish-heavy':'coin-heavy';
+     const netCoins=f<required?Math.max(0,c-1):c;
+     return {c,f,required,tilt,netCoins};
+   }
    dealBtn.onclick=()=>{
      clearTimeout(dealPulse);
      dealBtn.classList.remove('dealt');
      void dealBtn.offsetWidth;
      dealBtn.classList.add('dealt');
      dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),260);
+     if(dealt)return;
+     const outcome=evaluateDeal();
+     dealt=true;
+     balance.dataset.tilt=outcome.tilt;
+     screen.dataset.dealResult=outcome.tilt;
+     screen.dataset.lastNetCoins=String(outcome.netCoins);
+     screen.dataset.lastAdjustedFish=String(outcome.required);
+     totals.fish=outcome.required;
+     sync('fish');
+     creditMainCoins(outcome.netCoins);
    };
 
    totalsBar.append(coinWrap,fishWrap,dealBtn);
@@ -285,11 +315,18 @@ const CurrencyTrading=(()=>{
      btns.className='shopControlBtns';
      btns.append(
        stepButton('minus','Decrease '+item.label,()=>{
-         totals[item.currency]=Math.max(0,totals[item.currency]-item.step);
-         sync(item.currency);
+         const next=Math.max(0,totals[item.currency]-item.step);
+         if(next!==totals[item.currency]){
+           totals[item.currency]=next;
+           dealt=false;
+           delete balance.dataset.tilt;
+           sync(item.currency);
+         }
        }),
        stepButton('plus','Increase '+item.label,()=>{
          totals[item.currency]+=item.step;
+         dealt=false;
+         delete balance.dataset.tilt;
          sync(item.currency);
        })
      );
