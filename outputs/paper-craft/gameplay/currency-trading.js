@@ -265,6 +265,136 @@ const CurrencyTrading=(()=>{
    let dealPulse=0;
    let dealt=false;
    let tradeSettled=false;
+   let tradeLocked=false;
+   let holdTimer=0;
+   const reelTimers=[];
+   const REEL_MS=720;
+   const HOLD_MS=1000;
+   function clearTradeTimers(){
+     clearTimeout(holdTimer);
+     holdTimer=0;
+     while(reelTimers.length)clearTimeout(reelTimers.pop());
+   }
+   function setReelStatic(el,value){
+     const s=String(Math.max(0,Math.floor(value)));
+     el.textContent=s;
+     el.dataset.reelValue=s;
+     el.dataset.reelDir='';
+     el.setAttribute('aria-label',s);
+   }
+   function animateReel(el,fromVal,toVal,dir){
+     const from=Math.max(0,Math.floor(fromVal));
+     const to=Math.max(0,Math.floor(toVal));
+     el.dataset.reelFrom=String(from);
+     el.dataset.reelTo=String(to);
+     el.dataset.reelDir=dir;
+     el.setAttribute('aria-label',String(to));
+     if(from===to){
+       el.dataset.reelValue=String(to);
+       return new Promise(resolve=>{
+         const t=setTimeout(resolve,REEL_MS);
+         reelTimers.push(t);
+       });
+     }
+     const fStr=String(from);
+     const tStr=String(to);
+     const width=Math.max(fStr.length,tStr.length);
+     const fPad=fStr.padStart(width,'0');
+     const tPad=tStr.padStart(width,'0');
+     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+     const dur=reduced?120:REEL_MS;
+     el.textContent='';
+     const cols=[];
+     for(let i=0;i<width;i++){
+       const fd=Number(fPad[i]);
+       const td=Number(tPad[i]);
+       const col=document.createElement('span');
+       col.className='reelCol';
+       const strip=document.createElement('span');
+       strip.className='reelStrip';
+       // Build digit sequence from fd to td in the requested direction
+       const seq=[fd];
+       if(dir==='up'){
+         // Coins increase: digits scroll UP (0 -> -end)
+         if(fd!==td){
+           let cur=fd;
+           while(cur!==td){cur=(cur+1)%10;seq.push(cur);}
+         }
+         if(i===width-1&&seq.length<4){
+           for(let k=1;k<=10;k++)seq.push((td+k)%10);
+           seq[seq.length-1]=td;
+         }
+       }else{
+         // Fish decrease: digits scroll DOWN (-end -> 0)
+         if(fd!==td){
+           let cur=fd;
+           while(cur!==td){cur=(cur+9)%10;seq.push(cur);}
+         }
+         if(i===width-1&&seq.length<4){
+           for(let k=1;k<=10;k++)seq.push((td+10-k)%10);
+           seq[seq.length-1]=td;
+         }
+       }
+       const ordered=dir==='up'?seq:[...seq].reverse();
+       for(const d of ordered){
+         const s=document.createElement('span');
+         s.textContent=String(d);
+         strip.append(s);
+       }
+       const steps=ordered.length-1;
+       const startY=dir==='up'?0:-steps*1.15;
+       const endY=dir==='up'?-steps*1.15:0;
+       strip.style.transform=`translateY(${startY}em)`;
+       col.append(strip);
+       el.append(col);
+       cols.push({strip,endY,delay:(width-1-i)*45});
+     }
+     void el.offsetWidth;
+     let maxTotal=dur;
+     for(const c of cols){
+       const colDur=Math.max(reduced?100:480,dur-c.delay);
+       maxTotal=Math.max(maxTotal,colDur+c.delay);
+       c.strip.style.transition=`transform ${colDur}ms cubic-bezier(.16,.88,.32,1) ${c.delay}ms`;
+       c.strip.style.transform=`translateY(${c.endY}em)`;
+     }
+     return new Promise(resolve=>{
+       const t=setTimeout(()=>{
+         setReelStatic(el,to);
+         resolve();
+       },maxTotal+30);
+       reelTimers.push(t);
+     });
+   }
+
+   // Real inventory readout shown ONLY in pirate-map mode (kept visually distinct from the offer bar).
+   const invBar=realMode?document.createElement('div'):null;
+   const invCoinVal=realMode?document.createElement('span'):null;
+   const invFishVal=realMode?document.createElement('span'):null;
+   if(realMode){
+     invBar.className='fishShopInventory';
+     invBar.setAttribute('aria-label','คลังเหรียญทองและปลาปัจจุบัน');
+     invBar.dataset.animState='idle';
+     const invLabel=document.createElement('span');
+     invLabel.className='invLabel';
+     invLabel.textContent='คลัง';
+     const invCoin=document.createElement('div');
+     invCoin.className='invItem';
+     invCoin.dataset.inv='coin';
+     invCoin.innerHTML=coinIconSvg('เหรียญในคลัง');
+     invCoinVal.className='reelWindow';
+     invCoinVal.dataset.invValue='coin';
+     setReelStatic(invCoinVal,Number.isFinite(state.coins)?state.coins:0);
+     invCoin.append(invCoinVal);
+     const invFish=document.createElement('div');
+     invFish.className='invItem';
+     invFish.dataset.inv='fish';
+     invFish.innerHTML=fishIconSvg('ปลาในคลัง');
+     invFishVal.className='reelWindow';
+     invFishVal.dataset.invValue='fish';
+     setReelStatic(invFishVal,readFishStock());
+     invFish.append(invFishVal);
+     invBar.append(invLabel,invCoin,invFish);
+   }
    function evaluateDeal(){
      const c=totals.coin;
      const f=totals.fish;
@@ -274,6 +404,7 @@ const CurrencyTrading=(()=>{
      return {c,f,required,tilt,netCoins};
    }
    dealBtn.onclick=()=>{
+     if(tradeLocked)return;
      clearTimeout(dealPulse);
      dealBtn.classList.remove('dealt');
      void dealBtn.offsetWidth;
@@ -297,22 +428,44 @@ const CurrencyTrading=(()=>{
          screen.dataset.lastDebitedFish='0';
          return;
        }
+       const beforeCoins=Number.isFinite(state.coins)?Math.max(0,Math.floor(state.coins)):0;
+       const beforeFish=stock;
+       const afterFish=Math.max(0,stock-outcome.f);
+       const afterCoins=beforeCoins+outcome.netCoins;
+
        dealt=true;
        tradeSettled=true;
+       tradeLocked=true;
+       screen.dataset.dealLocked='true';
        state.crew=state.crew||{fish:0,food:0};
-       state.crew.fish=Math.max(0,stock-outcome.f);
-       const curCoins=Number.isFinite(state.coins)?state.coins:0;
-       state.coins=curCoins+outcome.netCoins;
+       state.crew.fish=afterFish;
+       state.coins=afterCoins;
        syncMapHud();
        if(typeof save==='function')save();
+
        balance.dataset.tilt=outcome.tilt;
        screen.dataset.dealResult=outcome.tilt;
        screen.dataset.lastNetCoins=String(outcome.netCoins);
        screen.dataset.lastDebitedFish=String(outcome.f);
        screen.dataset.lastAdjustedFish=String(outcome.required);
-       screen.dataset.stockLeft=String(readFishStock());
+       screen.dataset.stockLeft=String(afterFish);
        totals.fish=outcome.required;
        sync('fish');
+
+       invBar.dataset.animState='spinning';
+       const coinDone=animateReel(invCoinVal,beforeCoins,afterCoins,'up');
+       const fishDone=animateReel(invFishVal,beforeFish,afterFish,'down');
+       Promise.all([coinDone,fishDone]).then(()=>{
+         if(token!==visitToken||!screen.open)return;
+         invBar.dataset.animState='holding';
+         screen.dataset.holdStartedAt=String(Date.now());
+         holdTimer=setTimeout(()=>{
+           holdTimer=0;
+           if(token!==visitToken||!screen.open)return;
+           invBar.dataset.animState='done';
+           screen.close();
+         },HOLD_MS);
+       });
        return;
      }
      dealt=true;
@@ -326,6 +479,7 @@ const CurrencyTrading=(()=>{
 
    totalsBar.append(coinWrap,fishWrap,dealBtn);
    topBar.append(totalsBar);
+   if(invBar)topBar.append(invBar);
    menuBack(()=>screen.close(),topBar);
 
    const board=document.createElement('div');
@@ -367,6 +521,7 @@ const CurrencyTrading=(()=>{
      btns.className='shopControlBtns';
      btns.append(
        stepButton('minus','Decrease '+item.label,()=>{
+         if(tradeLocked)return;
          if(realMode&&tradeSettled){
            totals.fish=0;totals.coin=0;tradeSettled=false;dealt=false;
            delete balance.dataset.tilt;
@@ -382,6 +537,7 @@ const CurrencyTrading=(()=>{
          }
        }),
        stepButton('plus','Increase '+item.label,()=>{
+         if(tradeLocked)return;
          if(realMode&&tradeSettled){
            totals.fish=0;totals.coin=0;tradeSettled=false;dealt=false;
            delete balance.dataset.tilt;
@@ -459,6 +615,7 @@ const CurrencyTrading=(()=>{
      start,
      cleanup(){
        clearTimeout(dealPulse);
+       clearTradeTimers();
        window.removeEventListener('resize',onResize);
        if(token===visitToken)cancelGreeting();
      }
