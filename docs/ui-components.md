@@ -1,0 +1,18 @@
+# ดัชนี UI ของ Little Adventure
+
+ใช้คู่กับ [กติกา UI ใน AGENTS.md](../AGENTS.md) เลือกเฉพาะแถวที่ตรงกับงาน พาธในตารางเริ่มจาก `outputs/paper-craft/` ให้ตรวจโค้ดล่าสุดก่อนใช้งาน
+
+| งาน | จุดเริ่มต้น | สิ่งที่ควรใช้ซ้ำ |
+|---|---|---|
+| ปุ่มและปุ่มย้อนกลับ | `ui/dialog.js` | `button(parent,label,act,cls)` เรียก `labelAction` ให้แล้ว ใช้ `menuBack(previous,parent)` สำหรับ Back |
+| ไอคอนบนปุ่ม | `art/buttons.js`, `styles.css` | `labelAction`, `lineIcon` และ `.actionIcon` ตรวจชื่อปุ่มที่มีไอคอนอยู่แล้ว เช่น ฟังอีกครั้ง |
+| หน้าต่างและข้อความ | `ui/dialog.js`, `styles.css` | `box` ใช้กับ `#gate` และแทนที่เนื้อหาเดิม ส่วน `block` ใช้เพิ่มข้อความในองค์ประกอบที่ระบุ ตรวจสไตล์ `dialog button` และ `:focus-visible` |
+| คำถามแบบรูปและเสียงอ่าน | `ui/quiz-ui.js` | `renderQuestionPicture`, `renderChoice`, `speakQuestion` ดู `chestReading` เป็นตัวอย่างปุ่มฟังซ้ำ โดยแยกสถานะการฟังของหีบออกจากหน้าอื่น |
+| ตัวเลือกที่ตอบผิด | `quiz-picture.css`, `ui/quiz-ui.js`, `gameplay/shop-engine.js` | ใช้ `disabled` คู่กับ `.missedPicture` สำหรับกากบาทแดงและป้องกันการกดซ้ำ ตรวจขอบเขตตัวเลือก CSS ของ `#gate` และ `dialog.fishShopGate` |
+| โจทย์ทิศทางและร้านค้า | `gameplay/shop-engine.js`, `gameplay/currency-trading.js`, `fish-shop.css` | ดู `ShopEngine.openDirectionGate`, `computeRelativeTurn`, `evaluateTrade` และ `buildTradeShop` ก่อนเพิ่มตรรกะหรือหน้าร้าน |
+| ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, SVG ขนมปังข้าง `#foodCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
+| แอนิเมชัน | `animation.css`, `animation.js` หรือ CSS ของหน้าต้นแบบ | ค้นชื่อคลาสหรือ `@keyframes` ของเอฟเฟกต์เดิม ตรวจการหยุดเมื่อปิดหน้าและเปิดซ้ำ |
+
+## วิธีเทียบหน้าตา
+
+ตัวอย่างปุ่มฟังซ้ำในร้านค้า ให้เทียบกับปุ่มในคำถามเปิดหีบ ตรวจทั้ง SVG และสไตล์ที่เบราว์เซอร์ใช้จริง เพราะกฎที่ขึ้นต้นด้วย `#gate` อาจไม่ครอบคลุมหน้าต่างอื่น หากต้องใช้รูปแบบเดียวกันให้ใช้คลาสร่วมที่จำกัดขอบเขตกับปุ่มที่เกี่ยวข้อง แล้วทดสอบทั้งหน้าต้นแบบและหน้าใหม่
