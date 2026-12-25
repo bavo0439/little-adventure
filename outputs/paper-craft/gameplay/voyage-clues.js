@@ -49,16 +49,15 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
  // Both lists advance clockwise in quarter turns. The puzzle is independent
  // of the map compass and the actual bearing of the destination island.
  const bearings=['ทิศเหนือ','ทิศตะวันออก','ทิศใต้','ทิศตะวันตก']
- const sides=['หน้า','ขวามือ','หลัง','ซ้ายมือ']
+ const sides=['ด้านหน้า','ขวามือ','ด้านหลัง','ซ้ายมือ']
  const skies=['north','sunrise','south','sunset']
  const names={...barrelClueNames,sunrise:'พระอาทิตย์ตอนเช้า',sunset:'พระอาทิตย์ตอนเย็น'}
- const places=['เกาะมหาสมบัติ','ดินแดนลี้ลับ','ท่าเรือร้าง','น้ำวนปีสาจ']
- function directionPuzzle(key,index,askSide,place){
+ function directionPuzzle(key,index,askSide){
    const facing=skies.indexOf(key)
    const move=askSide?bearings[index]:sides[index]
    const options=askSide?sides:bearings
    const correct=options[askSide?(index-facing+4)%4:(facing+index)%4]
-   const q='กัปตันน้อย หากเจ้าต้องการไปยังสถานที่ในตำนาน, ยามเมื่อเจ้ามองดูคำใบ้ที่ได้มา, '+place+' จะอยู่ทาง'+move+', เจ้าจะต้องแล่นหัวเรือไปทางใด'
+   const q='เมื่อเจ้ามองไปยังคำใบ้ที่ได้มา, ทาง'+move+(askSide?'อยู่ด้านไหน':'คือทิศอะไร')
    return [null,null,q,correct,...options.filter(v=>v!==correct)]
  }
  function issue(s){
@@ -87,7 +86,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
    if(!key)return
    // Keep the original riddle for a sun or moon already issued in an older save.
    if(s.n>0&&skies.includes(key)){
-     return directionPuzzle(key,pick([0,1,2,3]),pick([true,false]),pick(places))
+     return directionPuzzle(key,pick([0,1,2,3]),pick([true,false]))
    }
    const correct=barrelClues[key]
    return [null,null,'คำใบ้ของเจ้า คืออะไร',correct,...Object.values(barrelClues).filter(v=>v!==correct)]

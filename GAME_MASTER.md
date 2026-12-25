@@ -1,6 +1,6 @@
 # Little Adventure • Game Master
 
-ราก C:\Users\bavo0\Documents\Codex\2026-12-14\te
+ราก C:\Users\bavo0\Documents\Codex\2026-12-14\little-adventure
 เกมอยู่ใน outputs/paper-craft/ ฐานส่งต่อ v0.91 เก็บ v0.9, v0.81 และ v0.8 ไว้ย้อนกลับ ตรวจรุ่นจริงจาก core/config.js ทุกครั้งที่รับช่วงใหม่
 
 ## วิธีทำงาน
