@@ -1,4 +1,6 @@
-# Paper Craft v0.62
+# Little Adventure — Paper Craft
+
+รุ่นปัจจุบันดู GAME_VERSION ใน outputs/paper-craft/core/config.js เริ่มจาก [ดัชนีระบบกลาง](docs/shared-engines.md) หรือ [ร้านค้า](docs/shops.md) สำหรับงานที่เกี่ยวข้อง ข้อมูลย้อนรุ่นด้านล่างเป็นประวัติ ให้ใช้ AGENTS.md สำหรับข้อกำหนดปัจจุบันและตำแหน่งไฟล์ชั่วคราว
 
 เปิด `outputs/paper-craft/index.html` ได้ด้วย file:// เหมือนเดิม ใช้ classic scripts เรียงตาม dependency ใน index.html เพื่อให้เล่นบนเครื่องโดยไม่ติดตั้งแพ็กเกจหรือเปิดเซิร์ฟเวอร์ ลำดับสำคัญคือโหลดตัวช่วยและคลัง ก่อน Generator และ Registry จากนั้นโหลด UI และ main.js เป็นลำดับสุดท้าย หลีกเลี่ยง async บน script เหล่านี้
 

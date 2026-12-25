@@ -1,0 +1,15 @@
+# ดัชนีระบบกลาง
+
+พาธเริ่มจาก outputs/paper-craft/ ค้นชื่อฟังก์ชันในแถวที่ตรงกับงานก่อนเพิ่มโค้ด สำหรับปุ่มและภาพดู [ดัชนี UI](ui-components.md) สำหรับคำสั่งตรวจดู [การทดสอบ](testing.md)
+
+| งาน | ไฟล์ | จุดเรียกใช้ |
+|---|---|---|
+| สุ่ม | core/random.js | GameRandom.integer(n) คืน 0 ถึง n−1, pick, shuffle คืนสำเนา ใช้ reset(seed) ในการทดสอบ |
+| เซฟ | core/save-manager.js | SaveManager.load, save() คืนผลการเขียน ห้ามเขียนทับเซฟหลักจากโหมดทดสอบทั่วไป |
+| [ร้านค้า](shops.md) | gameplay/shop-engine.js | ShopEngine.openDirectionGate, evaluateTrade, buildTradeShop |
+| ทิศทาง | gameplay/voyage-clues.js และ gameplay/shop-engine.js | VoyageClues.directionPuzzle และ ShopEngine.computeRelativeTurn |
+| คณิตศาสตร์ | questions/math/math-engine.js | MathEngine.groups, sizes |
+| ตั้งค่าโจทย์ | questions/question-settings.js | QuestionSettings แก้เฉพาะค่าที่ขอ |
+| Dialog | ui/dialog.js | box, button, menuBack |
+| เสียง | audio/speech.js | speak, hush |
+| เดินเรือ | navigation/navigation.js | PirateNavigation.generate รับ random จากผู้เรียก |
