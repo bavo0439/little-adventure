@@ -1,6 +1,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm')
 const read=p=>fs.readFileSync('outputs/paper-craft/'+p+'.js','utf8')
-const shop=vm.runInNewContext(read('core/currency-manager')+';'+read('gameplay/shop-engine')+';ShopEngine')
+const shop=vm.runInNewContext(read('core/currency-manager')+';'+read('gameplay/direction-engine')+';'+read('gameplay/shop-engine')+';ShopEngine')
+const dir=vm.runInNewContext(read('gameplay/direction-engine')+';DirectionEngine')
+for(let facing=0;facing<4;facing++)for(let axis=-2;axis<=3;axis++){
+ assert.equal(dir.rotate(facing,dir.relative(facing,axis)),(axis+4)%4)
+}
 const turns=[[0,1,2,3],[3,0,1,2],[2,3,0,1],[1,2,3,0]]
 for(let from=0;from<4;from++)for(let to=0;to<4;to++){
  const q=shop.createDirectionQuestion('ตลาด',from,to)

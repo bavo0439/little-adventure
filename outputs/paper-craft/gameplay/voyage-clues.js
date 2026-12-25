@@ -19,7 +19,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
   const matches=s.islands.slice(0,s.order.length).filter((o,i)=>i!==origin&&
     Math.cos((angle(o)-axis)*Math.PI/2)>=Math.SQRT1_2-1e-8);
   if(matches.length!==1)return;
-  const name=['เหนือ','ตะวันออก','ใต้','ตะวันตก'][(axis-s.navigation.north+8)%4];
+  const name=DirectionEngine.cardinal[DirectionEngine.relative(s.navigation.north,axis)];
   return {kind:'direction',text:'เกาะที่อยู่ทางทิศ'+name+(n?' จากเกาะ'+fauna[s.species[origin]][0]:' จากถังลอยน้ำ')}
  }
  function destinationFor(s,n){
@@ -48,7 +48,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
  }
  // Both lists advance clockwise in quarter turns. The puzzle is independent
  // of the map compass and the actual bearing of the destination island.
- const bearings=['ทิศเหนือ','ทิศตะวันออก','ทิศใต้','ทิศตะวันตก']
+ const bearings=DirectionEngine.cardinal.map(name=>'ทิศ'+name)
  const sides=['ด้านหน้า','ขวามือ','ด้านหลัง','ซ้ายมือ']
  const skies=['north','sunrise','south','sunset']
  const names={...barrelClueNames,sunrise:'พระอาทิตย์ตอนเช้า',sunset:'พระอาทิตย์ตอนเย็น'}
@@ -56,7 +56,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
    const facing=skies.indexOf(key)
    const move=askSide?bearings[index]:sides[index]
    const options=askSide?sides:bearings
-   const correct=options[askSide?(index-facing+4)%4:(facing+index)%4]
+   const correct=options[askSide?DirectionEngine.relative(facing,index):DirectionEngine.rotate(facing,index)]
    const q='เมื่อเจ้ามองไปยังคำใบ้ที่ได้มา, ทาง'+move+(askSide?'อยู่ด้านไหน':'คือทิศอะไร')
    return [null,null,q,correct,...options.filter(v=>v!==correct)]
  }

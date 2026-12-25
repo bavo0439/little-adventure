@@ -4,7 +4,7 @@
 
 จุดเริ่มต้นจาก outputs/paper-craft/ เลือกเฉพาะที่เกี่ยวข้อง
 
-gameplay/voyage-clues.js, gameplay/direction-encounter.js, gameplay/monster-flow.js
+gameplay/voyage-clues.js, gameplay/direction-engine.js (สูตรหมุนร่วมกับร้านค้า), gameplay/direction-encounter.js, gameplay/monster-flow.js
 
 การตรวจเฉพาะงานจากรากโครงการ
 

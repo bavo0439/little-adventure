@@ -8,7 +8,7 @@
 | ยอดคลัง | core/currency-manager.js | CurrencyManager.get, add สำหรับรางวัลที่ผู้เรียกบันทึกเอง ส่วน spend และ trade บันทึกก่อนเปลี่ยนยอดและ refreshHUD ใช้ชื่อ coin, compass, fish, food |
 | เซฟ | core/save-manager.js | SaveManager.load, save() คืนผลการเขียน ห้ามเขียนทับเซฟหลักจากโหมดทดสอบทั่วไป |
 | [ร้านค้า](shops.md) | gameplay/shop-engine.js และ ui/shop-ui.js | ShopEngine.evaluateTrade, ShopUI.openDirectionGate, ShopUI.buildTradeShop |
-| ทิศทาง | gameplay/voyage-clues.js และ gameplay/shop-engine.js | VoyageClues.directionPuzzle และ ShopEngine.computeRelativeTurn |
+| ทิศทาง | gameplay/direction-engine.js | DirectionEngine.relative และ rotate ใช้ร่วมใน VoyageClues.directionPuzzle และ ShopEngine.createDirectionQuestion |
 | คณิตศาสตร์ | questions/math/math-engine.js | MathEngine.groups, sizes |
 | ตั้งค่าโจทย์ | questions/question-settings.js | QuestionSettings แก้เฉพาะค่าที่ขอ |
 | Dialog | ui/dialog.js | box, button, menuBack |

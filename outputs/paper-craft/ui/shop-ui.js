@@ -251,30 +251,23 @@ const ShopUI=(()=>{
    totalsBar.className='fishShopTotals';
    totalsBar.setAttribute('aria-label',`${cfg.output.totalAria}, ${cfg.input.totalAria}, and Deal`);
 
-   const outputTotalEl=document.createElement('span');
-   outputTotalEl.className='shopTotalValue';
-   outputTotalEl.dataset.total=outputKey;
-   outputTotalEl.textContent='0';
-
-   const inputTotalEl=document.createElement('span');
-   inputTotalEl.className='shopTotalValue';
-   inputTotalEl.dataset.total=inputKey;
-   inputTotalEl.textContent='0';
-
-   const outputWrap=document.createElement('div');
-   outputWrap.className='shopTotal';
-   outputWrap.dataset.currency=outputKey;
-   outputWrap.dataset.role='output';
-   outputWrap.innerHTML=cfg.output.icon(cfg.output.totalAria);
-   outputWrap.append(outputTotalEl);
-
-   const inputWrap=document.createElement('div');
-   inputWrap.className='shopTotal';
-   inputWrap.dataset.currency=inputKey;
-   inputWrap.dataset.role='input';
-   inputWrap.innerHTML=cfg.input.icon(cfg.input.totalAria);
-   inputWrap.append(inputTotalEl);
-
+   function amountView(role,inventory){
+     const currency=cfg[role]
+     const wrap=document.createElement('div')
+     wrap.className=inventory?'invItem':'shopTotal'
+     wrap.dataset.role=role
+     wrap.dataset[inventory?'inv':'currency']=currency.key
+     wrap.innerHTML=currency.icon(inventory?currency.invAria:currency.totalAria)
+     const value=document.createElement('span')
+     value.className=inventory?'reelWindow':'shopTotalValue'
+     value.dataset[inventory?'invValue':'total']=currency.key
+     if(inventory)setReelStatic(value,CurrencyManager.get(currency.key))
+     else value.textContent='0'
+     wrap.append(value)
+     return {wrap,value}
+   }
+   const output=amountView('output',false)
+   const input=amountView('input',false)
    const dealBtn=document.createElement('button');
    dealBtn.type='button';
    dealBtn.className='fishShopDeal';
@@ -283,7 +276,6 @@ const ShopUI=(()=>{
 
    let dealPulse=0;
    let dealt=false;
-   let tradeSettled=false;
    let tradeLocked=false;
    let holdTimer=0;
    const reelTimers=[];
@@ -295,48 +287,23 @@ const ShopUI=(()=>{
 
    // Real inventory readout shown ONLY in pirate-map mode (kept visually distinct from the offer bar).
    const invBar=realMode?document.createElement('div'):null;
-   const invOutputVal=realMode?document.createElement('span'):null;
-   const invInputVal=realMode?document.createElement('span'):null;
+   let invOutput,invInput
    if(realMode){
-     invBar.className='fishShopInventory';
-     invBar.setAttribute('aria-label',cfg.inventoryAria);
-     invBar.dataset.animState='idle';
-     const invLabel=document.createElement('span');
-     invLabel.className='invLabel';
-     invLabel.textContent='คลัง';
-
-     const invOutput=document.createElement('div');
-     invOutput.className='invItem';
-     invOutput.dataset.inv=outputKey;
-     invOutput.dataset.role='output';
-     invOutput.innerHTML=cfg.output.icon(cfg.output.invAria);
-     invOutputVal.className='reelWindow';
-     invOutputVal.dataset.invValue=outputKey;
-     setReelStatic(invOutputVal,CurrencyManager.get(outputKey));
-     invOutput.append(invOutputVal);
-
-     const invInput=document.createElement('div');
-     invInput.className='invItem';
-     invInput.dataset.inv=inputKey;
-     invInput.dataset.role='input';
-     invInput.innerHTML=cfg.input.icon(cfg.input.invAria);
-     invInputVal.className='reelWindow';
-     invInputVal.dataset.invValue=inputKey;
-     setReelStatic(invInputVal,CurrencyManager.get(inputKey));
-     invInput.append(invInputVal);
-
-     invBar.append(invLabel,invOutput,invInput);
+     invBar.className='fishShopInventory'
+     invBar.setAttribute('aria-label',cfg.inventoryAria)
+     invBar.dataset.animState='idle'
+     const label=document.createElement('span')
+     label.className='invLabel'
+     label.textContent='คลัง'
+     invOutput=amountView('output',true)
+     invInput=amountView('input',true)
+     invBar.append(label,invOutput.wrap,invInput.wrap)
    }
 
    function sync(currency){
-     if(!currency||currency===inputKey){
-       const next=String(totals[inputKey]);
-       if(inputTotalEl.textContent!==next)inputTotalEl.textContent=next;
-     }
-     if(!currency||currency===outputKey){
-       const next=String(totals[outputKey]);
-       if(outputTotalEl.textContent!==next)outputTotalEl.textContent=next;
-     }
+     const el=currency===inputKey?input.value:output.value
+     const next=String(totals[currency])
+     if(el.textContent!==next)el.textContent=next
    }
    function applyTilt(tilt,tiltRole){
      if(tilt)balance.dataset.tilt=tilt;
@@ -398,20 +365,14 @@ const ShopUI=(()=>{
        screen.querySelector('.tradeError')?.remove();
        const afterIn=CurrencyManager.get(inputKey);
        const afterOut=CurrencyManager.get(outputKey);
-       dealt=true;
-       tradeSettled=true;
        tradeLocked=true;
        screen.dataset.dealLocked='true';
-
-       applyTilt(outcome.tilt,outcome.tiltRole);
-       recordOutcome(outcome);
        screen.dataset.stockLeft=String(afterIn);
-       totals[inputKey]=outcome.adjustedInput;
-       sync(inputKey);
+       showResult(outcome);
 
        invBar.dataset.animState='spinning';
-       const outDone=animateReel(invOutputVal,beforeOut,afterOut,'up',reelTimers);
-       const inDone=animateReel(invInputVal,beforeIn,afterIn,'down',reelTimers);
+       const outDone=animateReel(invOutput.value,beforeOut,afterOut,'up',reelTimers);
+       const inDone=animateReel(invInput.value,beforeIn,afterIn,'down',reelTimers);
        Promise.all([outDone,inDone]).then(()=>{
          if(token!==visitToken||!screen.open)return;
          invBar.dataset.animState='holding';
@@ -426,6 +387,10 @@ const ShopUI=(()=>{
        return;
      }
 
+     showResult(outcome);
+   };
+
+   function showResult(outcome){
      dealt=true;
      applyTilt(outcome.tilt,outcome.tiltRole);
      recordOutcome(outcome);
@@ -433,7 +398,7 @@ const ShopUI=(()=>{
      sync(inputKey);
    };
 
-   totalsBar.append(outputWrap,inputWrap,dealBtn);
+   totalsBar.append(output.wrap,input.wrap,dealBtn);
    topBar.append(totalsBar);
    if(invBar)topBar.append(invBar);
    menuBack(()=>screen.close(),topBar);
@@ -461,42 +426,22 @@ const ShopUI=(()=>{
      art.innerHTML=item.art;
      const btns=document.createElement('div');
      btns.className='shopControlBtns';
+     function adjust(delta){
+       if(tradeLocked)return
+       const key=item.currency
+       const limit=realMode&&key===inputKey?CurrencyManager.get(key):Number.MAX_SAFE_INTEGER
+       const next=Math.max(0,Math.min(limit,totals[key]+delta))
+       if(next===totals[key])return
+       totals[key]=next
+       dealt=false
+       clearTilt()
+       screen.querySelector('.tradeError')?.remove()
+       sync(key)
+     }
      btns.append(
-       stepButton('minus','Decrease '+item.label,()=>{
-         if(tradeLocked)return;
-         if(realMode&&tradeSettled){
-           totals[inputKey]=0;totals[outputKey]=0;tradeSettled=false;dealt=false;
-           clearTilt();
-           sync();
-           return;
-         }
-         const next=Math.max(0,totals[item.currency]-item.step);
-         if(next!==totals[item.currency]){
-           totals[item.currency]=next;
-           dealt=false;
-           clearTilt();
-           sync(item.currency);
-         }
-       }),
-       stepButton('plus','Increase '+item.label,()=>{
-         if(tradeLocked)return;
-         if(realMode&&tradeSettled){
-           totals[inputKey]=0;totals[outputKey]=0;tradeSettled=false;dealt=false;
-           clearTilt();
-           sync();
-         }
-         const rawNext=totals[item.currency]+item.step;
-         const next=realMode&&item.currency===inputKey
-           ?Math.min(CurrencyManager.get(inputKey),rawNext)
-           :rawNext;
-         if(next!==totals[item.currency]){
-           totals[item.currency]=next;
-           dealt=false;
-           clearTilt();
-           sync(item.currency);
-         }
-       })
-     );
+       stepButton('minus','Decrease '+item.label,()=>adjust(-item.step)),
+       stepButton('plus','Increase '+item.label,()=>adjust(item.step))
+     )
      card.append(art,btns);
      controls.append(card);
    }

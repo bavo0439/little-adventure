@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
-const engine=vm.runInNewContext(fs.readFileSync('outputs/paper-craft/core/random.js','utf8')+';GameRandom.reset(23);'+fs.readFileSync('outputs/paper-craft/gameplay/voyage-clues.js','utf8')+';VoyageClues')
+const engine=vm.runInNewContext(fs.readFileSync('outputs/paper-craft/core/random.js','utf8')+';GameRandom.reset(23);'+fs.readFileSync('outputs/paper-craft/gameplay/direction-engine.js','utf8')+';'+fs.readFileSync('outputs/paper-craft/gameplay/voyage-clues.js','utf8')+';VoyageClues')
 const compass=['ทิศเหนือ','ทิศตะวันออก','ทิศใต้','ทิศตะวันตก']
 const sides=['ด้านหน้า','ขวามือ','ด้านหลัง','ซ้ายมือ']
 const orientations=[[0,1,2,3],[1,2,3,0],[2,3,0,1],[3,0,1,2]]

@@ -1,5 +1,4 @@
 const ShopEngine=(()=>{
- const CARDINALS=['เหนือ','ออก','ใต้','ตก'];
  const DIRECTION_CHOICES=[
    ['ตรงไปข้างหน้า',0],
    ['หันเรือไปด้านหลัง',2],
@@ -12,14 +11,12 @@ const ShopEngine=(()=>{
    const max=Math.floor(maxVal);
    return min+GameRandom.integer(max-min+1);
  }
- function computeRelativeTurn(idxX,idxY){
-   return (idxY-idxX+4)%4;
- }
+ const computeRelativeTurn=DirectionEngine.relative;
  function createDirectionQuestion(destination,idxX,idxY){
    const x=Number.isInteger(idxX)&&idxX>=0&&idxX<4?idxX:GameRandom.integer(4);
    const y=Number.isInteger(idxY)&&idxY>=0&&idxY<4?idxY:GameRandom.integer(4);
-   const dirX=CARDINALS[x];
-   const dirY=CARDINALS[y];
+   const dirX=DirectionEngine.short[x];
+   const dirY=DirectionEngine.short[y];
    const expectedDelta=computeRelativeTurn(x,y);
    const question=`กัปตันครับ ตอนนี้หัวเรือแล่นไปทางทิศ ${dirX} ถ้า${destination}อยู่ทางทิศ ${dirY} เราต้องเลี้ยวไปทางไหนครับ`;
    return {idxX:x,idxY:y,dirX,dirY,expectedDelta,question,choices:DIRECTION_CHOICES};
