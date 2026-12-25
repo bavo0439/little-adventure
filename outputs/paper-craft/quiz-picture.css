@@ -12,8 +12,8 @@
 #gate .stepTile{min-width:0;text-align:center}
 #gate .stepTile small{display:block;font:bold 16px system-ui}
 #gate .answers .imageChoice{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;background:#fffdf8;border:2px solid #c9ddd7;border-radius:16px}
-#gate .answers button.missedPicture{position:relative;opacity:1;cursor:default;background:#fff2eb}
-#gate .answers button.missedPicture::after{
+:is(#gate,dialog.fishShopGate) .answers button.missedPicture{position:relative;opacity:1;cursor:default;background:#fff2eb}
+:is(#gate,dialog.fishShopGate) .answers button.missedPicture::after{
  content:"";position:absolute;inset:9% 12%;pointer-events:none;
  background:linear-gradient(to top right,transparent 46%,#cc3036 47% 53%,transparent 54%),
             linear-gradient(to bottom right,transparent 46%,#cc3036 47% 53%,transparent 54%);

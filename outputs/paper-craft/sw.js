@@ -6,7 +6,7 @@ const index=address('index.html');
 const meta=address('.offline-state');
 const extras=['demo.html','advanced.html','boss-demo.html',
  'captain','captain-down','captain-sword','guardians','guardians-stop',
- 'icon-192','icon-512','little-captain','skull-bay'
+ 'icon-192','icon-512','little-captain','skull-bay','fish-shop','food-shop'
 ].map(name=>name.endsWith('.html')?name:'art/'+name+'.png');
 
 let current,downloading;

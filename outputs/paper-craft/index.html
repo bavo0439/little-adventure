@@ -51,7 +51,7 @@
  <path d="M15 20Q17 17 24 24Q26 30 19 27Q15 25 15 20Z"/>
  <circle cx="9" cy="15" r="1.8" fill="#082338" stroke="none"/>
 </svg></button><span id="fishCount"></span>
-<svg viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round">
+<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round">
  <path fill="#d58f65" d="M12 22V12Q8 8 15 6L30 2Q40 0 46 8L45 22 27 32Z"/>
  <path fill="#f7be71" d="M12 12Q8 8 15 6L30 2Q40 0 46 8L29 15 27 32 12 27Z"/>
  <path fill="#fff0bf" d="M14 24V12Q10 8 16 8Q24 8 28 14L26 16V29Z"/>
@@ -60,7 +60,7 @@
  <path fill="#ffedb6" d="M9 19Q18 18 25 29L21 31 8 23ZM2 27 10 24Q17 25 21 32L13 35Q6 33 2 27Z"/>
  <path stroke="#ac5d40" stroke-width="2.5" stroke-linecap="round" d="M34 18h0m6-4h0m-5 10h0"/>
  <path stroke="#e9ae59" stroke-width="2" stroke-linecap="round" d="M18 13h0m5 5h0M11 29h0"/>
-</svg><span id="foodCount"></span></div>
+</svg></button><span id="foodCount"></span></div>
 <button id="route" class="paper" aria-label="กระเป๋าคำใบ้" hidden></button>
 <button id="advancedMenu" class="paper" aria-label="Advanced · ทดสอบเกม" title="Advanced"></button><button class="paper" id="reset" aria-label="เริ่มใหม่"></button></header>
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
@@ -221,6 +221,7 @@
 <script src="./gameplay/fishing-game.js"></script>
 <script src="./navigation/spyglass.js"></script>
 <script src="./navigation/map-input.js"></script>
+<script src="./gameplay/shop-engine.js"></script>
 <script src="./gameplay/currency-trading.js"></script>
 <script src="./ui/advanced.js"></script>
 <script src="./ui/offline.js"></script>
