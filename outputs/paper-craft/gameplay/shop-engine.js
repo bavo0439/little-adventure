@@ -239,18 +239,18 @@ const ShopEngine=(()=>{
        if(typeof speak==='function')speak(q.question);
      };
      const replayBtn=typeof button==='function'
-       ?button(controlsRow,'ฟังซ้ำ',replayAction,'gateReplayBtn')
+       ?button(controlsRow,'ฟังอีกครั้ง',replayAction,'gateReplayBtn')
        :document.createElement('button');
      if(typeof button!=='function'){
        replayBtn.type='button';
        replayBtn.className='gateReplayBtn';
-       replayBtn.textContent='ฟังซ้ำ';
-       if(typeof labelAction==='function')labelAction(replayBtn,'ฟังซ้ำ');
+       replayBtn.textContent='ฟังอีกครั้ง';
+       if(typeof labelAction==='function')labelAction(replayBtn,'ฟังอีกครั้ง');
        replayBtn.onclick=replayAction;
        controlsRow.append(replayBtn);
      }
      replayBtn.type='button';
-     replayBtn.setAttribute('aria-label','ฟังซ้ำ');
+     replayBtn.setAttribute('aria-label','ฟังอีกครั้ง');
    }
 
    const choicesEl=document.createElement('div');
