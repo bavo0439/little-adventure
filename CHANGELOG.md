@@ -95,3 +95,4 @@
 - Phase 1 | ลด AGENTS.md แยกประวัติรุ่นและขั้นตอนเผยแพร่ เพิ่มดัชนีระบบ ร้านค้า และการทดสอบ ตรวจลิงก์และเทียบข้อความเดิมแล้ว
 - Phase 2 | เพิ่ม tests/shop-engine.cjs และ tests/shop-ui.cjs ทดสอบสองร้าน โจทย์ หีบ และ God Mode ผ่านกฎแลกของและ Chrome 8 กรณีด้วยเซฟจำลอง
 - Phase 3 | ใช้ CurrencyManager กลางกับรางวัล ยอดแผนที่ และร้านค้า ย้าย God Mode เข้า SaveManager ทดสอบ quota, retry, เซฟไม่รองรับ, สิทธิ์ Advanced, Chrome และเส้นทางรางวัลผ่าน
+- Phase 4 | แยก ShopConfig, ShopUI, GodMode, ShopArt และ CurrencyIcons ใช้รูปปลาและขนมปังชุดเดียวกับแผนที่ Chrome ทั้งสองขนาดจอและชุดเกาะผ่าน

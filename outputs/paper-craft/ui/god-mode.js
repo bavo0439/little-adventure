@@ -1,0 +1,124 @@
+const GodMode=(()=>{
+ const {coinIconSvg,compassIconSvg,fishIconSvg,breadIconSvg}=CurrencyIcons;
+ function buildGodMode(screen){
+   screen.classList.add('godMode');
+   const topBar=document.createElement('div');
+   topBar.className='godModeTop';
+   menuBack(()=>screen.close(),topBar);
+   const title=document.createElement('h2');
+   title.className='godModeTitle';
+   title.textContent='God Mode';
+   topBar.append(title);
+
+   const panel=document.createElement('div');
+   panel.className='godModePanel';
+   const note=document.createElement('p');
+   note.className='godModeNote';
+   note.textContent='แก้ไขยอดจริงในเซฟเกมหลัก (กด Save เพื่อบันทึก)';
+
+   const status=document.createElement('div');
+   status.className='godModeStatus';
+   status.setAttribute('role','status');
+   status.setAttribute('aria-live','polite');
+
+   const list=document.createElement('div');
+   list.className='godModeList';
+
+   const saveBtn=document.createElement('button');
+   saveBtn.type='button';
+   saveBtn.className='godModeSaveBtn';
+   saveBtn.textContent='Save';
+
+   const loaded=SaveManager.readMainBalances();
+   const draft=loaded.ok
+     ?{...loaded.balances}
+     :{coins:0,compasses:0,fish:0,food:0};
+   let editable=loaded.ok;
+   const rowDefs=[
+     {key:'coins',label:'เหรียญทอง',art:coinIconSvg('เหรียญทอง')},
+     {key:'compasses',label:'เข็มทิศ',art:compassIconSvg('เข็มทิศ')},
+     {key:'fish',label:'ปลา',art:fishIconSvg('ปลา')},
+     {key:'food',label:'อาหาร',art:breadIconSvg('อาหาร')}
+   ];
+   const valueEls={};
+   const stepBtns=[];
+
+   function setStatus(kind,msg){
+     status.dataset.kind=kind;
+     status.textContent=msg;
+   }
+   function syncRow(def){
+     const val=String(draft[def.key]);
+     const el=valueEls[def.key];
+     el.textContent=val;
+     el.setAttribute('aria-label',`${def.label} ${val}`);
+   }
+   function setEditable(flag){
+     editable=flag;
+     for(const b of stepBtns)b.disabled=!flag;
+     saveBtn.disabled=!flag;
+   }
+
+   for(const def of rowDefs){
+     const row=document.createElement('div');
+     row.className='godModeRow';
+     row.dataset.currency=def.key;
+
+     const minusBtn=ShopUI.stepButton('minus',`ลด ${def.label} 1`,()=>{
+       if(!editable)return;
+       draft[def.key]=Math.max(0,draft[def.key]-1);
+       syncRow(def);
+       setStatus('dirty','ยังไม่ได้บันทึก');
+     });
+     minusBtn.classList.add('godModeStepBtn');
+
+     const icon=document.createElement('div');
+     icon.className='godModeIcon';
+     icon.innerHTML=def.art;
+
+     const plusBtn=ShopUI.stepButton('plus',`เพิ่ม ${def.label} 1`,()=>{
+       if(!editable)return;
+       draft[def.key]=Math.max(0,draft[def.key]+1);
+       syncRow(def);
+       setStatus('dirty','ยังไม่ได้บันทึก');
+     });
+     plusBtn.classList.add('godModeStepBtn');
+
+     const amount=document.createElement('span');
+     amount.className='godModeAmount';
+     amount.dataset.amount=def.key;
+     valueEls[def.key]=amount;
+     syncRow(def);
+
+     stepBtns.push(minusBtn,plusBtn);
+     row.append(minusBtn,icon,plusBtn,amount);
+     list.append(row);
+   }
+
+   saveBtn.onclick=()=>{
+     if(!editable)return;
+     const result=SaveManager.patchMainBalances(draft);
+     if(!result.ok){
+       setStatus('error',result.message);
+       if(result.reason==='missing'||result.reason==='corrupt')setEditable(false);
+       return;
+     }
+     Object.assign(draft,result.balances);
+     for(const def of rowDefs)syncRow(def);
+     setStatus('ok',result.message);
+   };
+
+   if(!loaded.ok){
+     setEditable(false);
+     setStatus('error',loaded.message);
+   }else{
+     setStatus('idle','โหลดยอดจากเซฟเกมหลักแล้ว');
+   }
+
+   panel.append(note,list,saveBtn,status);
+   screen.append(topBar,panel);
+   return {start(){},cleanup(){}};
+ }
+
+ return {build:buildGodMode}
+})();

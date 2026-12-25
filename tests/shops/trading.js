@@ -14,6 +14,8 @@ window.addEventListener('load', async () => {
       !(a.right <= b.left + pad || a.left >= b.right - pad || a.bottom <= b.top + pad || a.top >= b.bottom - pad);
     const cardinals = ['เหนือ','ออก','ใต้','ตก'];
     const wrongLine = 'กัปตันครับ เพราะเราเลี้ยวผิดทาง เราเสียเสบียง 1 ลัง';
+    expect(document.querySelectorAll('#fishBadge path').length === 4, 'Map fish geometry');
+    expect(document.querySelectorAll('#foodBadge path').length === 8, 'Map bread geometry');
     localStorage.removeItem(key);
     const spoken = [];
     let hushCount = 0;

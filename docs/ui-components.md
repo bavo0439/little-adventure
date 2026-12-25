@@ -8,9 +8,9 @@
 | ไอคอนบนปุ่ม | `art/buttons.js`, `styles.css` | `labelAction`, `lineIcon` และ `.actionIcon` ตรวจชื่อปุ่มที่มีไอคอนอยู่แล้ว เช่น ฟังอีกครั้ง |
 | หน้าต่างและข้อความ | `ui/dialog.js`, `styles.css` | `box` ใช้กับ `#gate` และแทนที่เนื้อหาเดิม ส่วน `block` ใช้เพิ่มข้อความในองค์ประกอบที่ระบุ ตรวจสไตล์ `dialog button` และ `:focus-visible` |
 | คำถามแบบรูปและเสียงอ่าน | `ui/quiz-ui.js` | `renderQuestionPicture`, `renderChoice`, `speakQuestion` ดู `chestReading` เป็นตัวอย่างปุ่มฟังซ้ำ โดยแยกสถานะการฟังของหีบออกจากหน้าอื่น |
-| ตัวเลือกที่ตอบผิด | `quiz-picture.css`, `ui/quiz-ui.js`, `gameplay/shop-engine.js` | ใช้ `disabled` คู่กับ `.missedPicture` สำหรับกากบาทแดงและป้องกันการกดซ้ำ ตรวจขอบเขตตัวเลือก CSS ของ `#gate` และ `dialog.fishShopGate` |
-| โจทย์ทิศทางและร้านค้า | `gameplay/shop-engine.js`, `gameplay/currency-trading.js`, `fish-shop.css` | ดู `ShopEngine.openDirectionGate`, `computeRelativeTurn`, `evaluateTrade` และ `buildTradeShop` ก่อนเพิ่มตรรกะหรือหน้าร้าน |
-| ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, SVG ขนมปังข้าง `#foodCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
+| ตัวเลือกที่ตอบผิด | `quiz-picture.css`, `ui/quiz-ui.js`, `ui/shop-ui.js` | ใช้ `disabled` คู่กับ `.missedPicture` สำหรับกากบาทแดงและป้องกันการกดซ้ำ ตรวจขอบเขตตัวเลือก CSS ของ `#gate` และ `dialog.fishShopGate` |
+| โจทย์ทิศทางและร้านค้า | `gameplay/shop-engine.js`, `ui/shop-ui.js`, `fish-shop.css` | ดู `ShopUI.openDirectionGate`, `computeRelativeTurn`, `evaluateTrade` และ `buildTradeShop` ก่อนเพิ่มตรรกะหรือหน้าร้าน |
+| ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, `art/currency-icons.js` สำหรับปลาและขนมปังข้าง `#foodCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
 | แอนิเมชัน | `animation.css`, `animation.js` หรือ CSS ของหน้าต้นแบบ | ค้นชื่อคลาสหรือ `@keyframes` ของเอฟเฟกต์เดิม ตรวจการหยุดเมื่อปิดหน้าและเปิดซ้ำ |
 
 ## วิธีเทียบหน้าตา
