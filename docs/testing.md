@@ -4,6 +4,7 @@
 
 | งาน | คำสั่ง |
 |---|---|
+| คลังและการบันทึกไม่สำเร็จ | node tests/currency-manager.cjs |
 | เซฟ | node tests/save-manager.cjs |
 | คำใบ้ทิศทาง | node tests/voyage-directions.cjs |
 | คำตอบเดินเรือ | node tests/direction-encounter.cjs |

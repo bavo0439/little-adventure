@@ -17,7 +17,7 @@ window.addEventListener('load', async () => {
     hush = () => { hushCount++; };
     let saveCalls = 0;
     const origWrite = SaveManager.write;
-    save = () => { saveCalls++; return origWrite(state); };
+    SaveManager.write = data => { saveCalls++; return origWrite(data); };
 
     const ship = document.getElementById('ship');
     const shipBefore = ship ? ship.getAttribute('transform') : null;
@@ -32,7 +32,7 @@ window.addEventListener('load', async () => {
       // 1. Normal mode: no replay button, cues hidden initially, 1st wrong disables + missedPicture red X + reveals cues
       state = { ...fresh('normal'), coins: 12, compasses: 2, crew: { fish: 6, food: 3, round: 1 } };
       origWrite(state);
-      ShopEngine.syncMapHud();
+      CurrencyManager.refreshHUD();
       spoken.length = 0; saveCalls = 0;
 
       document.getElementById(shop.btnId).click();
@@ -103,7 +103,7 @@ window.addEventListener('load', async () => {
       expect(spoken[spoken.length - 1] === wrongLine, shop.id + ' exact penalty line spoken');
 
       // 3. Food at 0 floor
-      state.crew.food = 0; origWrite(state); ShopEngine.syncMapHud();
+      state.crew.food = 0; origWrite(state); CurrencyManager.refreshHUD();
       spoken.length = 0;
       document.getElementById(shop.btnId).click();
       dlg = document.querySelector('dialog.fishShopGate[open]');
@@ -112,7 +112,7 @@ window.addEventListener('load', async () => {
       expect(!dlg.open && state.crew.food === 0 && spoken[spoken.length - 1] === wrongLine, shop.id + ' food floor 0 ok');
 
       // 4. Cancel after 1 wrong & reopen resets disabled/missedPicture/cues
-      state.crew.food = 4; origWrite(state); ShopEngine.syncMapHud();
+      state.crew.food = 4; origWrite(state); CurrencyManager.refreshHUD();
       document.getElementById(shop.btnId).click();
       dlg = document.querySelector('dialog.fishShopGate[open]');
       const wc = (Number(dlg.dataset.expectedDelta) + 1) % 4;

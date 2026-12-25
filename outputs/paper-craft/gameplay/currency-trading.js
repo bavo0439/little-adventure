@@ -1,11 +1,9 @@
 const CurrencyTrading=(()=>{
- const MAIN_SAVE_KEY='pirate-paper-v3';
  const shops=[
    ['Fish Shop','Fish','Coin'],
    ['Food Shop','Coin','Food'],
    ['Compass Shop','Compass','Cloth']
  ];
- const toNonNegInt=val=>ShopEngine.toNonNegInt(val);
  // Matches #fishBadge geometry and palette, with optional X eye for lying market fish.
  function fishMarkup(xEye=false){
    const eye=xEye
@@ -269,52 +267,6 @@ const CurrencyTrading=(()=>{
    b.onclick=onClick;
    return b;
  }
- function readMainSave(){
-   try{
-     const raw=localStorage.getItem(MAIN_SAVE_KEY);
-     if(raw===null)return {ok:false,reason:'missing',message:'ไม่พบเซฟเกมหลัก โปรดเริ่มการเดินทางในเกมหลักก่อนใช้ God Mode'};
-     const data=JSON.parse(raw);
-     if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.islands)||!Array.isArray(data.order)){
-       return {ok:false,reason:'corrupt',message:'อ่านเซฟเกมหลักไม่ได้ จึงไม่แก้ไขเพื่อป้องกันข้อมูลเสียหาย'};
-     }
-     return {
-       ok:true,
-       data,
-       balances:{
-         coins:toNonNegInt(data.coins),
-         compasses:toNonNegInt(data.compasses),
-         fish:toNonNegInt(data.crew?.fish),
-         food:toNonNegInt(data.crew?.food)
-       }
-     };
-   }catch(error){
-     return {ok:false,reason:'corrupt',message:'อ่านเซฟเกมหลักไม่ได้ จึงไม่แก้ไขเพื่อป้องกันข้อมูลเสียหาย',error};
-   }
- }
- function patchMainSave(nextBalances){
-   const latest=readMainSave();
-   if(!latest.ok)return latest;
-   const patched={...latest.data};
-   patched.coins=toNonNegInt(nextBalances.coins);
-   patched.compasses=toNonNegInt(nextBalances.compasses);
-   const existingCrew=latest.data.crew&&typeof latest.data.crew==='object'&&!Array.isArray(latest.data.crew)?latest.data.crew:{};
-   patched.crew={
-     ...existingCrew,
-     fish:toNonNegInt(nextBalances.fish),
-     food:toNonNegInt(nextBalances.food)
-   };
-   try{
-     localStorage.setItem(MAIN_SAVE_KEY,JSON.stringify(patched));
-     return {ok:true,message:'บันทึกยอดลงเซฟเกมหลักแล้ว',balances:{
-       coins:patched.coins,
-       compasses:patched.compasses,
-       fish:patched.crew.fish,
-       food:patched.crew.food
-     }};
-   }catch(error){
-     return {ok:false,reason:'storage',message:'บันทึกเซฟเกมหลักไม่ได้ โปรดตรวจสอบพื้นที่จัดเก็บและสิทธิ์ของเบราว์เซอร์',error};
-   }
- }
  function buildGodMode(screen){
    screen.classList.add('godMode');
    const topBar=document.createElement('div');
@@ -344,7 +296,7 @@ const CurrencyTrading=(()=>{
    saveBtn.className='godModeSaveBtn';
    saveBtn.textContent='Save';
 
-   const loaded=readMainSave();
+   const loaded=SaveManager.readMainBalances();
    const draft=loaded.ok
      ?{...loaded.balances}
      :{coins:0,compasses:0,fish:0,food:0};
@@ -412,7 +364,7 @@ const CurrencyTrading=(()=>{
 
    saveBtn.onclick=()=>{
      if(!editable)return;
-     const result=patchMainSave(draft);
+     const result=SaveManager.patchMainBalances(draft);
      if(!result.ok){
        setStatus('error',result.message);
        if(result.reason==='missing'||result.reason==='corrupt')setEditable(false);
@@ -452,22 +404,13 @@ const CurrencyTrading=(()=>{
        key:'coin',
        totalAria:'Coin total',
        invAria:'เหรียญในคลัง',
-       icon:label=>coinIconSvg(label),
-       read:()=>typeof state==='object'&&state?state.coins:0,
-       write:val=>{if(typeof state==='object'&&state)state.coins=toNonNegInt(val);}
+       icon:label=>coinIconSvg(label)
      },
      input:{
        key:'fish',
        totalAria:'Fish total',
        invAria:'ปลาในคลัง',
-       icon:label=>fishIconSvg(label),
-       read:()=>typeof state==='object'&&state?.crew?state.crew.fish:0,
-       write:val=>{
-         if(typeof state==='object'&&state){
-           state.crew=state.crew||{fish:0,food:0};
-           state.crew.fish=toNonNegInt(val);
-         }
-       }
+       icon:label=>fishIconSvg(label)
      },
      controls:[
        {id:'coin-1',slot:'left',currency:'coin',step:1,label:'1 coin',art:coinIconSvg('1 coin')},
@@ -493,22 +436,13 @@ const CurrencyTrading=(()=>{
        key:'food',
        totalAria:'Bread total',
        invAria:'ขนมปังในคลัง',
-       icon:label=>breadIconSvg(label),
-       read:()=>typeof state==='object'&&state?.crew?state.crew.food:0,
-       write:val=>{
-         if(typeof state==='object'&&state){
-           state.crew=state.crew||{fish:0,food:0};
-           state.crew.food=toNonNegInt(val);
-         }
-       }
+       icon:label=>breadIconSvg(label)
      },
      input:{
        key:'coin',
        totalAria:'Coin total',
        invAria:'เหรียญในคลัง',
-       icon:label=>coinIconSvg(label),
-       read:()=>typeof state==='object'&&state?state.coins:0,
-       write:val=>{if(typeof state==='object'&&state)state.coins=toNonNegInt(val);}
+       icon:label=>coinIconSvg(label)
      },
      controls:[
        {id:'food-1',slot:'left',currency:'food',step:1,label:'1 bread',art:breadIconSvg('1 bread')},

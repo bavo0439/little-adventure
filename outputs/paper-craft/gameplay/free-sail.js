@@ -31,7 +31,7 @@ const FreeSail=(()=>{
   if(o.open)return hint('เปิดหีบนี้แล้ว');
   const first=!hasDragonSword(state);
   o.open=true;
-  state.coins++;
+  CurrencyManager.add('coin',1,state);
   TreasureArt.setMap(nodes[i].querySelector('.chest'),true);
   save();hint();ChestSound.play();
   box('เปิดหีบสมบัติแล้ว',[]);

@@ -354,7 +354,7 @@ const FishingGame=(()=>{
   if(phase==='end')return
   phase='end'
   const reward=result==='caught'?fishStats[hooked.size].hp*fishRewardPerHP:0
-  state.crew.fish=(state.crew.fish||0)+reward
+  CurrencyManager.add('fish',reward,state)
   state.fishingArea=null
   save()
   if(!Advanced.active){

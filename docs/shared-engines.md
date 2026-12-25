@@ -5,6 +5,7 @@
 | งาน | ไฟล์ | จุดเรียกใช้ |
 |---|---|---|
 | สุ่ม | core/random.js | GameRandom.integer(n) คืน 0 ถึง n−1, pick, shuffle คืนสำเนา ใช้ reset(seed) ในการทดสอบ |
+| ยอดคลัง | core/currency-manager.js | CurrencyManager.get, add สำหรับรางวัลที่ผู้เรียกบันทึกเอง ส่วน spend และ trade บันทึกก่อนเปลี่ยนยอดและ refreshHUD ใช้ชื่อ coin, compass, fish, food |
 | เซฟ | core/save-manager.js | SaveManager.load, save() คืนผลการเขียน ห้ามเขียนทับเซฟหลักจากโหมดทดสอบทั่วไป |
 | [ร้านค้า](shops.md) | gameplay/shop-engine.js | ShopEngine.openDirectionGate, evaluateTrade, buildTradeShop |
 | ทิศทาง | gameplay/voyage-clues.js และ gameplay/shop-engine.js | VoyageClues.directionPuzzle และ ShopEngine.computeRelativeTurn |

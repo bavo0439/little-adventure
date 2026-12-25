@@ -1,4 +1,5 @@
-const key=typeof fishingDemo!=='undefined'&&fishingDemo?'pirate-fishing-demo-v1':FreeSail.active?'pirate-paper-demo-v1':'pirate-paper-v3';
+const mainSaveKey='pirate-paper-v3';
+const key=typeof fishingDemo!=='undefined'&&fishingDemo?'pirate-fishing-demo-v1':FreeSail.active?'pirate-paper-demo-v1':mainSaveKey;
 // Keep the existing storage keys, skill slots and queued questions from v0.4.
 const SaveManager=(()=>{
  const version=5;
@@ -15,10 +16,39 @@ const SaveManager=(()=>{
    }
    status.textContent=message
  }
- function migrate(data){
+ function validate(data){
    if(!data||!Array.isArray(data.islands)||![4,5].includes(data.islands.length)||
       !data.islands.every(o=>o&&typeof o==='object')||!Array.isArray(data.order)||data.order.length!==data.islands.length-1||
       !Number.isFinite(data.life)||data.saveVersion>version||data.mapVersion>4)throw Error('Unsupported save');
+ }
+ // God Mode is the only Advanced action allowed to edit the main save.
+ // Validate without running migration or replacing unrelated voyage fields.
+ function readMainBalances(){
+   if(!Advanced.active)return {ok:false,reason:'inactive'}
+   try{
+     const raw=localStorage.getItem(mainSaveKey)
+     if(raw===null)return {ok:false,reason:'missing',message:'ไม่พบเซฟเกมหลัก โปรดเริ่มการเดินทางในเกมหลักก่อนใช้ God Mode'}
+     const data=JSON.parse(raw)
+     validate(data)
+     if(data.crew!=null&&(typeof data.crew!=='object'||Array.isArray(data.crew)))throw Error('Invalid crew')
+     return {ok:true,data,balances:CurrencyManager.snapshot(data)}
+   }catch(error){
+     return {ok:false,reason:'corrupt',message:'อ่านเซฟเกมหลักไม่ได้ จึงไม่แก้ไขเพื่อป้องกันข้อมูลเสียหาย',error}
+   }
+ }
+ function patchMainBalances(values){
+   const current=readMainBalances()
+   if(!current.ok)return current
+   try{
+     const next=CurrencyManager.withBalances(current.data,values)
+     localStorage.setItem(mainSaveKey,JSON.stringify(next))
+     return {ok:true,message:'บันทึกยอดลงเซฟเกมหลักแล้ว',balances:CurrencyManager.snapshot(next)}
+   }catch(error){
+     return {ok:false,reason:'storage',message:'บันทึกเซฟเกมหลักไม่ได้ โปรดตรวจสอบพื้นที่จัดเก็บและสิทธิ์ของเบราว์เซอร์',error}
+   }
+ }
+ function migrate(data){
+   validate(data)
    if(data.mapVersion!==4){
      const map=fresh(data.order.length===3?'easy':'normal');
      Object.assign(data,{mapVersion:4,x:null,y:null,navigation:null,seen:[]});
@@ -61,6 +91,6 @@ const SaveManager=(()=>{
      return false
    }
  }
- return {load,write,migrate}
+ return {load,write,migrate,readMainBalances,patchMainBalances}
 })();
 function save(){return SaveManager.write(state)}

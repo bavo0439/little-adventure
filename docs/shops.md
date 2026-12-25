@@ -8,6 +8,7 @@
 | ตั้งค่ารายร้าน | gameplay/currency-trading.js ค้นชื่อร้าน |
 | คำถามเข้าร้าน | gameplay/shop-engine.js ค้น openDirectionGate |
 | ตรวจยอดและแสดงผล | gameplay/shop-engine.js ค้น evaluateTrade หรือ buildTradeShop |
+| ยอดจริง | core/currency-manager.js ค้น trade หรือ spend และ core/save-manager.js ค้น patchMainBalances สำหรับ God Mode |
 | God Mode | gameplay/currency-trading.js ค้น buildGodMode |
 | ปุ่มและหน้าตา | fish-shop.css และ [ดัชนี UI](ui-components.md) |
 

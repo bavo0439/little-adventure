@@ -787,3 +787,9 @@ dialog.shopScreen.godMode button:focus-visible{
  outline:3px solid #128ba3;
  outline-offset:3px;
 }
+
+.fishShop .tradeError{
+ position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);
+ background:#fff2eb;color:#8a261f;padding:10px 16px;border-radius:12px;
+ pointer-events:none;
+}

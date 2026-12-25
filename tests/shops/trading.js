@@ -21,7 +21,7 @@ window.addEventListener('load', async () => {
     hush = () => { hushCount++; };
     let saveCalls = 0;
     const origWrite = SaveManager.write;
-    save = () => { saveCalls++; return origWrite(state); };
+    SaveManager.write = data => { saveCalls++; return origWrite(data); };
 
     state = { ...fresh('normal'), coins: 12, compasses: 2, crew: { fish: 6, food: 3, round: 1 } };
     origWrite(state);
@@ -193,6 +193,20 @@ window.addEventListener('load', async () => {
       cs('food-1', 'plus', reqBread);
       cs('coin-5', 'plus', Math.floor(offCoins / 5));
       cs('coin-1', 'plus', offCoins % 5);
+      // A failed write must leave the live wallet and offer intact for a retry.
+      const before = localStorage.getItem(key);
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw Error('quota'); };
+      try {
+        sc.querySelector('.fishShopDeal').click();
+        expect(sc.open && sc.querySelector('.tradeError'), 'Failed trade reports error');
+        expect(state.coins === coinsStart && state.crew.food === foodStart, 'No partial changes on failed trade');
+        expect(localStorage.getItem(key) === before && !sc.dataset.dealLocked, 'No save or lock');
+        expect(sc.querySelector('.fishShopInventory').dataset.animState !== 'spinning', 'No success reels');
+      } finally {
+        Storage.prototype.setItem = set;
+      }
+      saveCalls = 0;
       const t0 = Date.now();
       sc.querySelector('.fishShopDeal').click();
 

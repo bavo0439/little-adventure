@@ -37,7 +37,7 @@ function directionEncounter(island,monster,disembark){
      if(!state.life){save();hint();showLoss();return}
    }
    island.directionPassed=true
-   if(ok&&!attempt.retry)state.compasses=(state.compasses??0)+1
+   if(ok&&!attempt.retry)CurrencyManager.add('compass',1,state)
    save();hint()
    if(ok&&!attempt.retry)return showCompassGift(disembark)
    disembark()

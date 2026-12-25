@@ -13,20 +13,9 @@ const ShopEngine=(()=>{
  let speechTimer=0;
  let visitToken=0;
 
- function toNonNegInt(val){
-   return Number.isFinite(val)?Math.max(0,Math.floor(val)):0;
- }
+ const toNonNegInt=CurrencyManager.amount;
  function isAdvancedMode(){
    return typeof Advanced!=='undefined'&&Advanced.active;
- }
- function syncMapHud(){
-   if(typeof state!=='object'||!state)return;
-   const coinEl=document.getElementById('coinCount');
-   const fishEl=document.getElementById('fishCount');
-   const foodEl=document.getElementById('foodCount');
-   if(coinEl)coinEl.textContent=String(state.coins??0);
-   if(fishEl)fishEl.textContent=String(state.crew?.fish??0);
-   if(foodEl)foodEl.textContent=String(state.crew?.food??0);
  }
  function sampleRate(minVal,maxVal){
    const min=Math.ceil(minVal);
@@ -278,12 +267,11 @@ const ShopEngine=(()=>{
          return;
        }
        answered=true;
+       if(!CurrencyManager.spend('food',Math.min(1,CurrencyManager.get('food')))){
+         dlg.close();
+         return;
+       }
        keepSpeech=true;
-       state.crew=state.crew||{fish:0,food:0};
-       const curFood=Number.isFinite(state.crew.food)?state.crew.food:0;
-       if(curFood>0)state.crew.food=Math.max(0,curFood-1);
-       syncMapHud();
-       if(typeof save==='function')save();
        dlg.close();
        if(typeof speak==='function')speak(WRONG_TURN_LINE);
      };
@@ -314,7 +302,7 @@ const ShopEngine=(()=>{
    screen.dataset.shopId=cfg.id;
    screen.dataset.shopMode=realMode?'map':'dummy';
    screen.dataset.conversionRate=String(rate);
-   if(realMode)screen.dataset.stockLeft=String(toNonNegInt(cfg.input.read()));
+   if(realMode)screen.dataset.stockLeft=String(CurrencyManager.get(inputKey));
    screen.addEventListener('selectstart',e=>e.preventDefault());
 
    const totals={[inputKey]:0,[outputKey]:0};
@@ -394,7 +382,7 @@ const ShopEngine=(()=>{
      invOutput.innerHTML=cfg.output.icon(cfg.output.invAria);
      invOutputVal.className='reelWindow';
      invOutputVal.dataset.invValue=outputKey;
-     setReelStatic(invOutputVal,toNonNegInt(cfg.output.read()));
+     setReelStatic(invOutputVal,CurrencyManager.get(outputKey));
      invOutput.append(invOutputVal);
 
      const invInput=document.createElement('div');
@@ -404,7 +392,7 @@ const ShopEngine=(()=>{
      invInput.innerHTML=cfg.input.icon(cfg.input.invAria);
      invInputVal.className='reelWindow';
      invInputVal.dataset.invValue=inputKey;
-     setReelStatic(invInputVal,toNonNegInt(cfg.input.read()));
+     setReelStatic(invInputVal,CurrencyManager.get(inputKey));
      invInput.append(invInputVal);
 
      invBar.append(invLabel,invOutput,invInput);
@@ -451,7 +439,7 @@ const ShopEngine=(()=>{
      dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),260);
      if(dealt)return;
 
-     const stock=realMode?toNonNegInt(cfg.input.read()):Infinity;
+     const stock=realMode?CurrencyManager.get(inputKey):Infinity;
      const outcome=evaluateTrade({
        offered:totals[inputKey],
        requested:totals[outputKey],
@@ -469,19 +457,21 @@ const ShopEngine=(()=>{
      }
 
      if(realMode){
-       const beforeOut=toNonNegInt(cfg.output.read());
+       const beforeOut=CurrencyManager.get(outputKey);
        const beforeIn=stock;
-       const afterIn=Math.max(0,beforeIn-outcome.debited);
-       const afterOut=beforeOut+outcome.netReward;
-
+       if(!CurrencyManager.trade(inputKey,outputKey,outcome)){
+         const message=screen.querySelector('.tradeError')||block(screen,'tradeError','');
+         message.setAttribute('role','alert');
+         message.textContent='บันทึกไม่ได้ ยอดยังเท่าเดิม กรุณาลองอีกครั้ง';
+         return;
+       }
+       screen.querySelector('.tradeError')?.remove();
+       const afterIn=CurrencyManager.get(inputKey);
+       const afterOut=CurrencyManager.get(outputKey);
        dealt=true;
        tradeSettled=true;
        tradeLocked=true;
        screen.dataset.dealLocked='true';
-       cfg.input.write(afterIn);
-       cfg.output.write(afterOut);
-       syncMapHud();
-       if(typeof save==='function')save();
 
        applyTilt(outcome.tilt,outcome.tiltRole);
        recordOutcome(outcome);
@@ -567,7 +557,7 @@ const ShopEngine=(()=>{
          }
          const rawNext=totals[item.currency]+item.step;
          const next=realMode&&item.currency===inputKey
-           ?Math.min(toNonNegInt(cfg.input.read()),rawNext)
+           ?Math.min(CurrencyManager.get(inputKey),rawNext)
            :rawNext;
          if(next!==totals[item.currency]){
            totals[item.currency]=next;
@@ -654,7 +644,6 @@ const ShopEngine=(()=>{
    HOLD_MS,
    toNonNegInt,
    isAdvancedMode,
-   syncMapHud,
    sampleRate,
    computeRelativeTurn,
    createDirectionQuestion,

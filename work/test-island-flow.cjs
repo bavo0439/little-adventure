@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('outputs/paper-craft/'+f,'utf8');
 const html=read('index.html');
-const ctx=vm.createContext({assert,document:{querySelectorAll:()=>[]}});
+const ctx=vm.createContext({assert,document:{getElementById:()=>null,querySelectorAll:()=>[]}});
 for(const [,file,src] of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  const code=file?read(file):src;new vm.Script(code);
  if(file && !/(buttons|elements|dialog|map-input|compass|spyglass|jumping-fish|fishing|main)\.js$/.test(file)) vm.runInContext(code,ctx);

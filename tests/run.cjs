@@ -19,7 +19,7 @@ for(const page of ['index.html','advanced.html','demo.html','boss-demo.html','..
  }
 }
 console.log('Local page dependencies OK')
-for(const file of ['tests/shop-engine','tests/chest-speech','tests/sea-camera','tests/sea-routes','tests/fishing','tests/voyage-directions','tests/direction-encounter','tests/math-engine','tests/question-engine','tests/question-settings','tests/top-view','tests/box-count','tests/shadow','tests/fold-symmetry','tests/clock','tests/analogy','tests/water-level','tests/balance','tests/equivalence','tests/save-manager',...['visual-questions','listening','fold-random','cube','island-flow','free-sail','boss','fire','sound','guardians'].map(s=>'work/test-'+s)]){
+for(const file of ['tests/currency-manager','tests/shop-engine','tests/chest-speech','tests/sea-camera','tests/sea-routes','tests/fishing','tests/voyage-directions','tests/direction-encounter','tests/math-engine','tests/question-engine','tests/question-settings','tests/top-view','tests/box-count','tests/shadow','tests/fold-symmetry','tests/clock','tests/analogy','tests/water-level','tests/balance','tests/equivalence','tests/save-manager',...['visual-questions','listening','fold-random','cube','island-flow','free-sail','boss','fire','sound','guardians'].map(s=>'work/test-'+s)]){
  const out=execFileSync(process.execPath,[file+'.cjs'],{encoding:'utf8',windowsHide:true})
  console.log(file,out.trim().split('\n').at(-1))
 }
