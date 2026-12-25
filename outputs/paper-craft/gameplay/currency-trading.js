@@ -4,8 +4,32 @@ const CurrencyTrading=(()=>{
    ['Food Shop','Coin','Food'],
    ['Compass Shop','Compass','Cloth']
  ];
+ const cardinals=['เหนือ','ออก','ใต้','ตก'];
+ const directionChoices=[
+   ['ตรงไปข้างหน้า',0],
+   ['หันเรือไปด้านหลัง',2],
+   ['หันเรือไปด้านซ้าย',3],
+   ['หันเรือไปด้านขวา',1]
+ ];
+ const wrongTurnLine='กัปตันครับ เพราะเราเลี้ยวผิดทาง เราเสียเสบียง 1 ลัง';
  let speechTimer=0;
  let visitToken=0;
+ function isAdvancedMode(){
+   return typeof Advanced!=='undefined'&&Advanced.active;
+ }
+ function readFishStock(){
+   const val=typeof state==='object'&&state?.crew?state.crew.fish:0;
+   return Number.isFinite(val)?Math.max(0,Math.floor(val)):0;
+ }
+ function syncMapHud(){
+   if(typeof state!=='object'||!state)return;
+   const coinEl=document.getElementById('coinCount');
+   const fishEl=document.getElementById('fishCount');
+   const foodEl=document.getElementById('foodCount');
+   if(coinEl)coinEl.textContent=String(state.coins??0);
+   if(fishEl)fishEl.textContent=String(state.crew?.fish??0);
+   if(foodEl)foodEl.textContent=String(state.crew?.food??0);
+ }
  function sampleConversionRate(){
    const min=Math.ceil(fish_conversion_min);
    const max=Math.floor(fish_conversion_max);
@@ -185,13 +209,16 @@ const CurrencyTrading=(()=>{
    speechTimer=0;
    if(typeof hush==='function')hush();
  }
- function buildFishShop(screen){
+ function buildFishShop(screen,mode='dummy'){
+   const realMode=mode==='map'&&!isAdvancedMode()&&typeof state==='object'&&!!state;
    cancelGreeting();
    const token=visitToken;
    const rate=sampleConversionRate();
    const greetingLine=`จะเอาปลามาขายกี่ตัวดีครับ วันนี้ ปลา ${rate} ตัวแลกได้ 1 เหรียญทอง`;
    screen.classList.add('fishShop');
+   screen.dataset.shopMode=realMode?'map':'dummy';
    screen.dataset.conversionRate=String(rate);
+   if(realMode)screen.dataset.stockLeft=String(readFishStock());
    screen.addEventListener('selectstart',e=>e.preventDefault());
    const totals={fish:0,coin:0};
 
@@ -237,15 +264,7 @@ const CurrencyTrading=(()=>{
    dealBtn.innerHTML=dealIconSvg();
    let dealPulse=0;
    let dealt=false;
-   function creditMainCoins(amount){
-     if(amount<=0||typeof state!=='object'||!state)return false;
-     const current=Number.isFinite(state.coins)?state.coins:0;
-     state.coins=current+amount;
-     const coinCountEl=document.getElementById('coinCount');
-     if(coinCountEl)coinCountEl.textContent=String(state.coins);
-     if(typeof save==='function')save();
-     return true;
-   }
+   let tradeSettled=false;
    function evaluateDeal(){
      const c=totals.coin;
      const f=totals.fish;
@@ -262,6 +281,40 @@ const CurrencyTrading=(()=>{
      dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),260);
      if(dealt)return;
      const outcome=evaluateDeal();
+     if(realMode){
+       const stock=readFishStock();
+       if(outcome.c<=0||outcome.f<=0||outcome.f>stock){
+         screen.dataset.dealResult=outcome.c===0&&outcome.f>0?'rejected-zero-coin':outcome.f===0?'rejected-zero-fish':'rejected-stock';
+         if(outcome.f>0&&outcome.c===0)balance.dataset.tilt='fish-heavy';
+         else if(outcome.c>0&&outcome.f===0)balance.dataset.tilt='coin-heavy';
+         return;
+       }
+       // Prevent free coins when fish offered is far below the penalty-adjusted coin value.
+       if(outcome.f<(outcome.c-1)*rate){
+         balance.dataset.tilt='coin-heavy';
+         screen.dataset.dealResult='rejected-insufficient';
+         screen.dataset.lastNetCoins='0';
+         screen.dataset.lastDebitedFish='0';
+         return;
+       }
+       dealt=true;
+       tradeSettled=true;
+       state.crew=state.crew||{fish:0,food:0};
+       state.crew.fish=Math.max(0,stock-outcome.f);
+       const curCoins=Number.isFinite(state.coins)?state.coins:0;
+       state.coins=curCoins+outcome.netCoins;
+       syncMapHud();
+       if(typeof save==='function')save();
+       balance.dataset.tilt=outcome.tilt;
+       screen.dataset.dealResult=outcome.tilt;
+       screen.dataset.lastNetCoins=String(outcome.netCoins);
+       screen.dataset.lastDebitedFish=String(outcome.f);
+       screen.dataset.lastAdjustedFish=String(outcome.required);
+       screen.dataset.stockLeft=String(readFishStock());
+       totals.fish=outcome.required;
+       sync('fish');
+       return;
+     }
      dealt=true;
      balance.dataset.tilt=outcome.tilt;
      screen.dataset.dealResult=outcome.tilt;
@@ -269,7 +322,6 @@ const CurrencyTrading=(()=>{
      screen.dataset.lastAdjustedFish=String(outcome.required);
      totals.fish=outcome.required;
      sync('fish');
-     creditMainCoins(outcome.netCoins);
    };
 
    totalsBar.append(coinWrap,fishWrap,dealBtn);
@@ -315,6 +367,12 @@ const CurrencyTrading=(()=>{
      btns.className='shopControlBtns';
      btns.append(
        stepButton('minus','Decrease '+item.label,()=>{
+         if(realMode&&tradeSettled){
+           totals.fish=0;totals.coin=0;tradeSettled=false;dealt=false;
+           delete balance.dataset.tilt;
+           sync();
+           return;
+         }
          const next=Math.max(0,totals[item.currency]-item.step);
          if(next!==totals[item.currency]){
            totals[item.currency]=next;
@@ -324,10 +382,19 @@ const CurrencyTrading=(()=>{
          }
        }),
        stepButton('plus','Increase '+item.label,()=>{
-         totals[item.currency]+=item.step;
-         dealt=false;
-         delete balance.dataset.tilt;
-         sync(item.currency);
+         if(realMode&&tradeSettled){
+           totals.fish=0;totals.coin=0;tradeSettled=false;dealt=false;
+           delete balance.dataset.tilt;
+           sync();
+         }
+         const rawNext=totals[item.currency]+item.step;
+         const next=realMode&&item.currency==='fish'?Math.min(readFishStock(),rawNext):rawNext;
+         if(next!==totals[item.currency]){
+           totals[item.currency]=next;
+           dealt=false;
+           delete balance.dataset.tilt;
+           sync(item.currency);
+         }
        })
      );
      card.append(art,btns);
@@ -402,11 +469,77 @@ const CurrencyTrading=(()=>{
    gate.classList.add('book');
    const list=block(gate,'levelList','');
    for(const [name] of shops){
-     button(list,name,()=>enter(name))
+     button(list,name,()=>enter(name,{mode:'dummy'}))
    }
    menuBack(back).focus()
  }
- function enter(name){
+ function openDirectionDialog(){
+   if(isAdvancedMode()||typeof state!=='object'||!state)return;
+   if(typeof hush==='function')hush();
+   const idxX=GameRandom.integer(4);
+   const idxY=GameRandom.integer(4);
+   const dirX=cardinals[idxX];
+   const dirY=cardinals[idxY];
+   const expected=(idxY-idxX+4)%4;
+   const question=`กัปตันครับ ตอนนี้หัวเรือแล่นไปทางทิศ ${dirX} ถ้าตลาดปลาอยู่ทางทิศ ${dirY} เราต้องเลี้ยวไปทางไหนครับ`;
+
+   const dlg=document.createElement('dialog');
+   dlg.className='paper fishShopGate';
+   dlg.setAttribute('aria-label','คำถามทิศทางตลาดปลา');
+   dlg.dataset.dirX=dirX;
+   dlg.dataset.dirY=dirY;
+   dlg.dataset.expectedDelta=String(expected);
+
+   let keepSpeech=false;
+   let answered=false;
+   const closeBtn=document.createElement('button');
+   closeBtn.type='button';
+   closeBtn.className='gateCloseBtn';
+   closeBtn.setAttribute('aria-label','ปิด');
+   closeBtn.textContent='×';
+   closeBtn.onclick=()=>dlg.close();
+
+   const qEl=document.createElement('p');
+   qEl.className='gateQuestion';
+   qEl.textContent=question;
+
+   const choicesEl=document.createElement('div');
+   choicesEl.className='gateChoices';
+   for(const [label,delta] of directionChoices){
+     const b=document.createElement('button');
+     b.type='button';
+     b.dataset.delta=String(delta);
+     b.textContent=label;
+     b.onclick=()=>{
+       if(answered)return;
+       answered=true;
+       if(delta===expected){
+         dlg.close();
+         enter('Fish Shop',{mode:'map'});
+         return;
+       }
+       keepSpeech=true;
+       state.crew=state.crew||{fish:0,food:0};
+       const curFood=Number.isFinite(state.crew.food)?state.crew.food:0;
+       if(curFood>0)state.crew.food=Math.max(0,curFood-1);
+       syncMapHud();
+       if(typeof save==='function')save();
+       dlg.close();
+       if(typeof speak==='function')speak(wrongTurnLine);
+     };
+     choicesEl.append(b);
+   }
+   dlg.append(closeBtn,qEl,choicesEl);
+   dlg.onclose=()=>{
+     if(!keepSpeech&&typeof hush==='function')hush();
+     dlg.remove();
+   };
+   document.body.append(dlg);
+   dlg.showModal();
+   if(typeof speak==='function')speak(question);
+ }
+ function enter(name,opts={}){
+   const mode=opts.mode==='map'?'map':'dummy';
    const screen=document.createElement('dialog');
    screen.className='shopScreen';
    screen.setAttribute('aria-label',name);
@@ -416,10 +549,14 @@ const CurrencyTrading=(()=>{
      shop?.cleanup();
      screen.remove();
    };
-   if(name==='Fish Shop')shop=buildFishShop(screen);
+   if(name==='Fish Shop')shop=buildFishShop(screen,mode);
    else menuBack(()=>screen.close(),screen);
    screen.showModal();
    shop?.start()
  }
- return {open}
+ const fishShopBtn=typeof document==='undefined'?null:document.getElementById('fishShopBtn');
+ if(fishShopBtn){
+   fishShopBtn.onclick=()=>openDirectionDialog();
+ }
+ return {open,openFromMap:openDirectionDialog}
 })();
