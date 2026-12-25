@@ -3,6 +3,10 @@ dialog.shopScreen.fishShop{
  overflow:hidden;
  background:#f5e0c8;
  color:#4a2b14;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent;
 }
 dialog.shopScreen.fishShop[open]{
  display:grid;
@@ -67,6 +71,16 @@ dialog.shopScreen.fishShop[open]{
  outline-offset:-5px;
  border-radius:26px;
  box-shadow:0 4px #c99b60,0 8px 14px #2b180a42;
+ pointer-events:none;
+ isolation:isolate;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.fishShopTotals::selection,.fishShopTotals *::selection{
+ background:transparent;
+ color:inherit;
 }
 .shopTotal{
  display:inline-flex;
@@ -76,6 +90,7 @@ dialog.shopScreen.fishShop[open]{
  font-weight:800;
  color:#5a310e;
  line-height:1;
+ background:transparent;
 }
 .shopTotal svg{
  display:block;
@@ -93,6 +108,7 @@ dialog.shopScreen.fishShop[open]{
  min-width:1.1ch;
  text-align:left;
  font-variant-numeric:tabular-nums;
+ background:transparent;
 }
 .fishShopStage{
  position:relative;
@@ -174,6 +190,9 @@ dialog.shopScreen.fishShop[open]{
  place-items:center;
  border:2.5px solid #fff8df;
  transition:transform .08s ease;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;
 }
 .shopStepBtn svg{
  width:56%;
@@ -183,6 +202,7 @@ dialog.shopScreen.fishShop[open]{
  stroke:#fff;
  stroke-width:3.4;
  stroke-linecap:round;
+ pointer-events:none;
 }
 .shopStepBtn.minus{
  background:#d65543;

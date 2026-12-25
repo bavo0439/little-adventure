@@ -115,6 +115,7 @@ const CurrencyTrading=(()=>{
  }
  function buildFishShop(screen){
    screen.classList.add('fishShop');
+   screen.addEventListener('selectstart',e=>e.preventDefault());
    const totals={fish:0,coin:0};
    const scene=document.createElement('div');
    scene.className='fishShopScene';
@@ -167,9 +168,15 @@ const CurrencyTrading=(()=>{
      {id:'fish-1',currency:'fish',step:1,label:'1 fish',art:lyingFishGroup(1)},
      {id:'fish-5',currency:'fish',step:5,label:'5 fish',art:lyingFishGroup(5)}
    ];
-   function sync(){
-     fishTotalEl.textContent=String(totals.fish);
-     coinTotalEl.textContent=String(totals.coin);
+   function sync(currency){
+     if(!currency||currency==='fish'){
+       const next=String(totals.fish);
+       if(fishTotalEl.textContent!==next)fishTotalEl.textContent=next;
+     }
+     if(!currency||currency==='coin'){
+       const next=String(totals.coin);
+       if(coinTotalEl.textContent!==next)coinTotalEl.textContent=next;
+     }
    }
    for(const item of items){
      const card=document.createElement('div');
@@ -183,11 +190,11 @@ const CurrencyTrading=(()=>{
      btns.append(
        stepButton('minus','Decrease '+item.label,()=>{
          totals[item.currency]=Math.max(0,totals[item.currency]-item.step);
-         sync();
+         sync(item.currency);
        }),
        stepButton('plus','Increase '+item.label,()=>{
          totals[item.currency]+=item.step;
-         sync();
+         sync(item.currency);
        })
      );
      card.append(art,btns);
