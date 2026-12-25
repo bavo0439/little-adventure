@@ -13,6 +13,9 @@
 !/tests/
 /tests/*
 !/tests/*.cjs
+!/tests/shops/
+/tests/shops/*
+!/tests/shops/*.js
 !/outputs/
 /outputs/*
 !/outputs/paper-craft/

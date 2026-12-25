@@ -12,3 +12,10 @@
 | เส้นทาง | node tests/sea-routes.cjs |
 | เสียงเปิดหีบ | node tests/chest-speech.cjs |
 | ตรวจทั้งระบบเมื่อได้รับคำสั่ง | node tests/run.cjs |
+| ทิศทางและกฎแลกของสองร้าน | node tests/shop-engine.cjs |
+| ตรวจหน้าร้านทั้งหมดใน Chrome | node tests/shop-ui.cjs |
+| โจทย์เข้าร้านและเปิดหีบ | node tests/shop-ui.cjs direction |
+| การซื้อขายและแยกเซฟ | node tests/shop-ui.cjs trading advanced |
+| แก้ยอดและโหลด HUD ใหม่ | node tests/shop-ui.cjs god-mode hud-reload |
+
+ชุดเบราว์เซอร์ต้องมี Chrome หรือ Chromium ระบุพาธผ่าน CHROME_BIN หากค้นหาไม่พบ ตัวรันสร้างหน้าและโปรไฟล์ใน temp/shop-ui-* แยกกันทุกครั้ง ใช้เซฟจำลองและตรวจการเรียกเสียงโดยไม่ตรวจเสียงจากลำโพง ไม่ต้องเปิดไฟล์ใน tests/shops/ เอง

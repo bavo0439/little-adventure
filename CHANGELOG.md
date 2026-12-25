@@ -93,3 +93,4 @@
 - UI | กำหนดให้ตรวจและใช้ CSS คอมโพเนนต์ ไอคอน และแอนิเมชันเดิมก่อนสร้างใหม่ใน AGENTS.md และ GAME_MASTER.md เพิ่มดัชนี docs/ui-components.md สำหรับทุกโมดูลและงาน MCP
 - Harmonized Fish Shop and Food Shop direction dialogs (`gameplay/shop-engine.js`, `fish-shop.css`) with standard `#gate` UI: switched replay label to `ฟังอีกครั้ง`, removed competing pill/border/shadow overrides so replay inherits shared flat `#14766f`/`12px`/`1.22em` icon styling, harmonized frame/spacing/close button/choices, and fixed mobile close-button clearance over question text.
 - Phase 1 | ลด AGENTS.md แยกประวัติรุ่นและขั้นตอนเผยแพร่ เพิ่มดัชนีระบบ ร้านค้า และการทดสอบ ตรวจลิงก์และเทียบข้อความเดิมแล้ว
+- Phase 2 | เพิ่ม tests/shop-engine.cjs และ tests/shop-ui.cjs ทดสอบสองร้าน โจทย์ หีบ และ God Mode ผ่านกฎแลกของและ Chrome 8 กรณีด้วยเซฟจำลอง
