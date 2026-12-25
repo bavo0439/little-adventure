@@ -34,26 +34,22 @@ const CurrencyTrading=(()=>{
  }
  function lyingFishGroup(count){
    if(count===1){
-     return `<svg viewBox="0 0 58 38" role="img" aria-label="1 fish">
-      <ellipse cx="29" cy="31" rx="20" ry="3.5" fill="#7a4c20" opacity=".18"/>
-      <g transform="translate(8 3) scale(1.04)">${fishMarkup(true)}</g>
+     return `<svg viewBox="0 0 84 50" role="img" aria-label="1 fish">
+      <ellipse cx="42" cy="40" rx="20" ry="3.5" fill="#7a4c20" opacity=".18"/>
+      <g transform="translate(22 10)">${fishMarkup(true)}</g>
      </svg>`
    }
-   if(count===2){
-     return `<svg viewBox="0 0 96 44" role="img" aria-label="2 fish">
-      <ellipse cx="27" cy="36" rx="18" ry="3.2" fill="#7a4c20" opacity=".18"/>
-      <ellipse cx="69" cy="36" rx="18" ry="3.2" fill="#7a4c20" opacity=".18"/>
-      <g transform="translate(6 8) scale(1.02)">${fishMarkup(true)}</g>
-      <g transform="translate(49 8) scale(1.02)">${fishMarkup(true)}</g>
-     </svg>`
-   }
-   return `<svg viewBox="0 0 110 56" role="img" aria-label="3 fish">
-    <ellipse cx="55" cy="26" rx="17" ry="2.8" fill="#7a4c20" opacity=".14"/>
-    <ellipse cx="30" cy="49" rx="17" ry="3" fill="#7a4c20" opacity=".18"/>
-    <ellipse cx="80" cy="49" rx="17" ry="3" fill="#7a4c20" opacity=".18"/>
-    <g transform="translate(36 1) scale(.94)">${fishMarkup(true)}</g>
-    <g transform="translate(10 23) scale(.94)">${fishMarkup(true)}</g>
-    <g transform="translate(61 23) scale(.94)">${fishMarkup(true)}</g>
+   return `<svg viewBox="0 0 132 62" role="img" aria-label="5 fish">
+    <ellipse cx="44" cy="27" rx="16" ry="2.6" fill="#7a4c20" opacity=".14"/>
+    <ellipse cx="88" cy="27" rx="16" ry="2.6" fill="#7a4c20" opacity=".14"/>
+    <ellipse cx="23" cy="56" rx="16" ry="2.8" fill="#7a4c20" opacity=".18"/>
+    <ellipse cx="66" cy="56" rx="16" ry="2.8" fill="#7a4c20" opacity=".18"/>
+    <ellipse cx="109" cy="56" rx="16" ry="2.8" fill="#7a4c20" opacity=".18"/>
+    <g transform="translate(25 2) scale(.92)">${fishMarkup(true)}</g>
+    <g transform="translate(69 2) scale(.92)">${fishMarkup(true)}</g>
+    <g transform="translate(4 31) scale(.92)">${fishMarkup(true)}</g>
+    <g transform="translate(47 31) scale(.92)">${fishMarkup(true)}</g>
+    <g transform="translate(90 31) scale(.92)">${fishMarkup(true)}</g>
    </svg>`
  }
  // Minimal cute cartoon two-pan balance viewed at a slight angle:
@@ -167,10 +163,9 @@ const CurrencyTrading=(()=>{
    const controls=document.createElement('div');
    controls.className='fishShopControls';
    const items=[
+     {id:'coin-1',currency:'coin',step:1,label:'1 coin',art:coinIconSvg('1 coin')},
      {id:'fish-1',currency:'fish',step:1,label:'1 fish',art:lyingFishGroup(1)},
-     {id:'fish-2',currency:'fish',step:2,label:'2 fish',art:lyingFishGroup(2)},
-     {id:'fish-3',currency:'fish',step:3,label:'3 fish',art:lyingFishGroup(3)},
-     {id:'coin-1',currency:'coin',step:1,label:'1 coin',art:coinIconSvg('1 coin')}
+     {id:'fish-5',currency:'fish',step:5,label:'5 fish',art:lyingFishGroup(5)}
    ];
    function sync(){
      fishTotalEl.textContent=String(totals.fish);
