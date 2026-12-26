@@ -97,3 +97,4 @@
 - Phase 3 | ใช้ CurrencyManager กลางกับรางวัล ยอดแผนที่ และร้านค้า ย้าย God Mode เข้า SaveManager ทดสอบ quota, retry, เซฟไม่รองรับ, สิทธิ์ Advanced, Chrome และเส้นทางรางวัลผ่าน
 - Phase 4 | แยก ShopConfig, ShopUI, GodMode, ShopArt และ CurrencyIcons ใช้รูปปลาและขนมปังชุดเดียวกับแผนที่ Chrome ทั้งสองขนาดจอและชุดเกาะผ่าน
 - Phase 5 | รวมสูตรหมุนของ Voyage และ Shop ตัดเงื่อนไขหลังล็อก Deal รวมการสร้างยอดกับปุ่มปรับจำนวน ผ่านโจทย์ 32 ข้อ การตอบ 12 กรณี เกาะ เรือ และ Chrome ทั้งสองร้าน
+- Phase 6 | tests/run.cjs และ Chrome โปรไฟล์จำลองผ่าน รวมตรวจสคริปต์แบบ inline และวัดปุ่ม 1,000 คลิก ไม่พบการเขียนยอดเหรียญซ้ำ ดู docs/performance.md และ docs/testing.md

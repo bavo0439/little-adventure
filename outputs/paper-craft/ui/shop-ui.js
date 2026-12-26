@@ -277,6 +277,12 @@ const ShopUI=(()=>{
    let dealPulse=0;
    let dealt=false;
    let tradeLocked=false;
+   let tradeError=null;
+   function clearTradeError(){
+     if(!tradeError)return;
+     tradeError.remove();
+     tradeError=null;
+   }
    let holdTimer=0;
    const reelTimers=[];
    function clearTradeTimers(){
@@ -312,6 +318,7 @@ const ShopUI=(()=>{
      else delete balance.dataset.tiltRole;
    }
    function clearTilt(){
+     if(!balance.hasAttribute('data-tilt'))return;
      delete balance.dataset.tilt;
      delete balance.dataset.tiltRole;
    }
@@ -357,12 +364,12 @@ const ShopUI=(()=>{
        const beforeOut=CurrencyManager.get(outputKey);
        const beforeIn=stock;
        if(!CurrencyManager.trade(inputKey,outputKey,outcome)){
-         const message=screen.querySelector('.tradeError')||block(screen,'tradeError','');
+         const message=tradeError??=block(screen,'tradeError','');
          message.setAttribute('role','alert');
          message.textContent='บันทึกไม่ได้ ยอดยังเท่าเดิม กรุณาลองอีกครั้ง';
          return;
        }
-       screen.querySelector('.tradeError')?.remove();
+       clearTradeError();
        const afterIn=CurrencyManager.get(inputKey);
        const afterOut=CurrencyManager.get(outputKey);
        tradeLocked=true;
@@ -435,7 +442,7 @@ const ShopUI=(()=>{
        totals[key]=next
        dealt=false
        clearTilt()
-       screen.querySelector('.tradeError')?.remove()
+       clearTradeError()
        sync(key)
      }
      btns.append(
