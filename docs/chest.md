@@ -11,3 +11,4 @@ gameplay/chest-flow.js, ui/quiz-ui.js, ui/feedback.js
 node tests/chest-speech.cjs หรือ node work/test-island-flow.cjs
 
 เมื่อส่งงานให้เพิ่มบรรทัดใน CHANGELOG.md ระบุ chest ไฟล์ที่แก้ ผลทดสอบ และผลต่อโมดูลอื่น ถ้าเปลี่ยนกติกาถาวรให้ปรับคู่มือนี้ด้วย
+เกาะกะโหลกมีหีบโบนัสหน้าถ้ำ ภูเขา และน้ำตก แตะหีบเพื่อเดินไปเปิด สุ่มสลับตำแหน่งครั้งแรกและเลือกเปิดได้เพียงใบเดียวต่อเกม รับรางวัลแล้วจบเกมที่หน้า Victory ทันที โหลดเซฟกลับมาที่หน้า Victory Small อาหาร 3–5, Medium อาหาร 3–5 และเหรียญทอง 3–5, Large เหรียญทอง 5–10 ดู art/big-island.js, navigation/map-input.js และ gameplay/chest-flow.js

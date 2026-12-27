@@ -86,7 +86,7 @@ window.addEventListener('load', async () => {
       expect(!document.querySelector('dialog.shopScreen[open]'), 'Wrong turn blocks shop');
       expect(spoken[spoken.length - 1] === wrongLine, `Exact wrong-turn Thai speech (got=${JSON.stringify(spoken)})`);
       expect(state.crew.food === expectedAfter, `Food floor ${expectedAfter}, got ${state.crew.food}`);
-      expect(document.getElementById('foodCount').textContent === String(expectedAfter), 'HUD food updated');
+      expect(parseFloat(document.getElementById('foodCount').textContent) === expectedAfter, 'HUD food updated');
       expect(saveCalls === 1, 'Wrong turn saved once');
       const saved = JSON.parse(localStorage.getItem(key));
       expect(saved.crew.food === expectedAfter, 'Saved food matches');
@@ -96,26 +96,26 @@ window.addEventListener('load', async () => {
     state.crew.food = 9;
     state.coins = 25;
     origWrite(state);
-    forcedX = 0; forcedY = 0; pickStep = 0; forcedRateIdx = 1; // X=3
+    forcedX = 0; forcedY = 0; pickStep = 0; forcedRateIdx = 1; // X=4
     spoken.length = 0;
     document.getElementById('foodShopBtn').click();
     document.querySelector('dialog.fishShopGate[open] .gateChoices button[data-delta="0"]').click();
     const sEarly = document.querySelector('dialog.shopScreen.foodShop[open]');
-    expect(sEarly.dataset.conversionRate === '3', 'Food rate X=3');
+    expect(sEarly.dataset.conversionRate === '4', 'Food rate X=4');
     // Immediately close before 1s greeting fires
     sEarly.querySelector('.menuBack').click();
     await waitMs(1150);
-    const greetLine3 = 'จะเอาขนมปังกี่ชิ้นดีครับ วันนี้ ขนมปัง 1 ชิ้นราคา 3 เหรียญทอง';
-    expect(!spoken.includes(greetLine3), 'Cancelled greeting must not speak after exit');
+    const greetLine = 'จะเอาขนมปังกี่ชิ้นดีครับ วันนี้ 1 เหรียญทองแลกขนมปังได้ 4 ชิ้น';
+    expect(!spoken.includes(greetLine), 'Cancelled greeting must not speak after exit');
 
-    // Reopen with X=3 and wait for 1s greeting (verify single speech)
+    // Reopen with X=4 and wait for 1s greeting (verify single speech)
     spoken.length = 0;
     forcedX = 0; forcedY = 0; pickStep = 0; forcedRateIdx = 1;
     document.getElementById('foodShopBtn').click();
     document.querySelector('dialog.fishShopGate[open] .gateChoices button[data-delta="0"]').click();
     const s = document.querySelector('dialog.shopScreen.foodShop[open]');
     await waitMs(1150);
-    const greetMatches = spoken.filter(t => t === greetLine3).length;
+    const greetMatches = spoken.filter(t => t === greetLine).length;
     expect(greetMatches === 1, `Expected 1 greeting speech, got ${greetMatches}`);
 
     // 4. Verify Gemini bakery image loaded & geometry/chalkboard/no-overlap
@@ -123,7 +123,7 @@ window.addEventListener('load', async () => {
     expect(img && img.getAttribute('src') === 'art/food-shop.png', 'Bakery image src');
     if (!img.complete) await new Promise(r => { img.onload = r; img.onerror = r; });
     expect(img.naturalWidth === 1344 && img.naturalHeight === 756, `Bakery image loaded (${img.naturalWidth}x${img.naturalHeight})`);
-    expect(s.querySelectorAll('.chalkCoinItem').length === 3, 'Chalkboard has 3 countable coins');
+    expect(s.querySelectorAll('.chalkCoin').length === 1 && s.querySelectorAll('.chalkBread').length === 4, 'Chalkboard 1 coin for 4 bread');
 
     const back = s.querySelector('.menuBack');
     const inv = s.querySelector('.fishShopInventory');
@@ -132,8 +132,12 @@ window.addEventListener('load', async () => {
     const bal = s.querySelector('.fishShopBalance');
     const ctrls = s.querySelector('.fishShopControls');
     const totalKids = [...totals.children];
-    expect(totalKids[0].dataset.currency === 'food' && totalKids[1].dataset.currency === 'coin' && totalKids[2].classList.contains('fishShopDeal'),
-      'Totals order bread -> coin -> Deal');
+    expect(totalKids[0].dataset.currency === 'coin' && totalKids[1].dataset.currency === 'food' && totalKids[2].classList.contains('fishShopDeal'),
+      'Totals order coin -> bread -> Deal');
+    expect(inv.querySelector('[data-inv]').dataset.inv === 'coin', 'Coin inventory first');
+    const cards = [...ctrls.children];
+    expect(cards.map(c=>c.dataset.shopControl).join() === 'coin-1,food-1,food-5', 'Coin and bread controls');
+    expect(cards[0].offsetLeft < cards[1].offsetLeft && cards[1].offsetLeft < cards[2].offsetLeft, 'Control positions');
     expect(!rectsOverlap(inv.getBoundingClientRect(), totals.getBoundingClientRect()), 'Inv & totals no overlap');
     expect(!rectsOverlap(inv.getBoundingClientRect(), back.getBoundingClientRect()), 'Inv & back no overlap');
     expect(!rectsOverlap(board.getBoundingClientRect(), totals.getBoundingClientRect()), 'Board & totals no overlap');
@@ -146,7 +150,7 @@ window.addEventListener('load', async () => {
     };
     const deal = s.querySelector('.fishShopDeal');
 
-    // 5. Invalid / zero / severely insufficient guards on Food Shop (X=3)
+    // 5. Invalid / zero guards on Food Shop (X=4)
     clickStep('coin-1', 'plus', 2);
     deal.click();
     expect(s.dataset.dealResult === 'rejected-zero-food', 'Reject zero food');
@@ -159,27 +163,25 @@ window.addEventListener('load', async () => {
     expect(s.dataset.dealResult === 'rejected-zero-coin', 'Reject zero coin');
     expect(bal.dataset.tilt === 'food-heavy' && bal.dataset.tiltRole === 'output-heavy', 'Zero-coin tilt food-heavy/output-heavy');
 
-    clickStep('food-1', 'plus', 3); // B=5, (5-1)*3=12
-    clickStep('coin-1', 'plus', 2); // C=2 < 12
-    deal.click();
-    expect(s.dataset.dealResult === 'rejected-insufficient', 'Reject severely insufficient coins');
-    expect(bal.dataset.tiltRole === 'output-heavy' && inv.dataset.animState === 'idle', 'No spin on insufficient');
     expect(state.coins === 25 && state.crew.food === 9, 'No state mutation on rejects');
 
     // Reset controls and verify stock cap
-    clickStep('food-1', 'minus', 5);
-    clickStep('coin-1', 'minus', 2);
-    clickStep('coin-5', 'plus', 10); // stock=25 -> caps at 25
+    clickStep('food-1', 'minus', 2);
+    clickStep('coin-1', 'plus', 30); // stock=25 -> caps at 25
     expect(s.querySelector('[data-total="coin"]').textContent === '25', 'Coin input capped at stock 25');
+    clickStep('food-5', 'plus', 21);
+    deal.click();
+    expect(s.dataset.dealResult === 'rejected-stock' && s.querySelector('.tradeError'), 'Cannot afford extra coin');
+    expect(state.coins === 25 && state.crew.food === 9 && !s.querySelector('.shopPenalty'), 'Rejected trade costs nothing');
     s.querySelector('.menuBack').click();
 
-    // 6. Real Food Shop trade cases across rates X=2,3,4 (exact, excess, short + reel carry/borrow + hold 1s + auto-return)
+    // 6. Real Food Shop trade cases across rates X=3,4,5 (exact, excess, short + reel carry/borrow + hold 1s + auto-return)
     async function runFoodTrade(rateVal, coinsStart, foodStart, reqBread, offCoins, expTilt, expRole, expCoinsAfter, expFoodAfter) {
       state.coins = coinsStart;
       state.crew.food = foodStart;
       origWrite(state);
       syncTestHud();
-      forcedRateIdx = rateVal - 2;
+      forcedRateIdx = rateVal - 3;
       forcedX = 0; forcedY = 0; pickStep = 0;
       saveCalls = 0;
       document.getElementById('foodShopBtn').click();
@@ -192,9 +194,9 @@ window.addEventListener('load', async () => {
         const b = sc.querySelector(`[data-shop-control="${id}"] .shopStepBtn.${act}`);
         for (let i = 0; i < n; i++) b.click();
       };
-      cs('food-1', 'plus', reqBread);
-      cs('coin-5', 'plus', Math.floor(offCoins / 5));
-      cs('coin-1', 'plus', offCoins % 5);
+      cs('food-5', 'plus', Math.floor(reqBread / 5));
+      cs('food-1', 'plus', reqBread % 5);
+      cs('coin-1', 'plus', offCoins);
       // A failed write must leave the live wallet and offer intact for a retry.
       const before = localStorage.getItem(key);
       const set = Storage.prototype.setItem;
@@ -202,6 +204,7 @@ window.addEventListener('load', async () => {
       try {
         sc.querySelector('.fishShopDeal').click();
         expect(sc.open && sc.querySelector('.tradeError'), 'Failed trade reports error');
+        expect(!sc.querySelector('.shopPenalty'), 'Failed write shows no penalty');
         expect(state.coins === coinsStart && state.crew.food === foodStart, 'No partial changes on failed trade');
         expect(localStorage.getItem(key) === before && !sc.dataset.dealLocked, 'No save or lock');
         expect(sc.querySelector('.fishShopInventory').dataset.animState !== 'spinning', 'No success reels');
@@ -213,10 +216,20 @@ window.addEventListener('load', async () => {
       sc.querySelector('.fishShopDeal').click();
 
       expect(saveCalls === 1, 'Trade saved once');
+      const penalty = sc.querySelector('.shopPenalty');
+      const diff = reqBread - offCoins * rateVal;
+      expect(!!penalty === (diff !== 0), 'Only mismatches show penalty');
+      if (penalty) {
+        expect(penalty.dataset.currency === (diff > 0 ? 'coin' : 'food'), 'Penalty currency');
+        expect(penalty.textContent === '−' + (diff > 0 ? 1 : -diff), 'Penalty amount');
+        const iconSize = parseFloat(getComputedStyle(penalty.querySelector('svg')).width);
+        expect(Math.abs(iconSize - Math.min(innerWidth,innerHeight)*.3)<1, 'Icon is 30vmin');
+        expect(getComputedStyle(penalty.firstElementChild).color === 'rgb(206, 36, 27)', 'Red penalty');
+      }
       const b = sc.querySelector('.fishShopBalance');
       expect(b.dataset.tilt === expTilt && b.dataset.tiltRole === expRole, `Tilt got ${b.dataset.tilt}/${b.dataset.tiltRole} expected ${expTilt}/${expRole}`);
-      // Display adjusted offered coins to reqBread * rateVal WITHOUT clearing tilt
-      expect(sc.querySelector('[data-total="coin"]').textContent === String(reqBread * rateVal), 'Adjusted coin display');
+      expect(sc.querySelector('[data-total="coin"]').textContent === String(offCoins), 'Coins unchanged');
+      expect(sc.querySelector('[data-total="food"]').textContent === String(expFoodAfter-foodStart), 'Adjusted bread display');
       const iv = sc.querySelector('.fishShopInventory');
       expect(iv.dataset.animState === 'spinning', 'Spinning started');
       const fv = sc.querySelector('[data-inv-value="food"]');
@@ -231,6 +244,7 @@ window.addEventListener('load', async () => {
 
       while (iv.dataset.animState === 'spinning' && Date.now() - t0 < 2000) await waitMs(30);
       expect(iv.dataset.animState === 'holding', 'Entered holding state');
+      expect(!sc.querySelector('.shopPenalty'), 'Penalty cleared before hold');
       expect(fv.textContent === String(expFoodAfter) && cv.textContent === String(expCoinsAfter), 'Static final values');
       sc.querySelector('.fishShopDeal').click();
       expect(saveCalls === 1, 'No dup during hold');
@@ -241,7 +255,7 @@ window.addEventListener('load', async () => {
       const saved = JSON.parse(localStorage.getItem(key));
       expect(saved.coins === expCoinsAfter && saved.crew.food === expFoodAfter, 'Saved balances match');
       expect(document.getElementById('coinCount').textContent === String(expCoinsAfter), 'HUD coins match');
-      expect(document.getElementById('foodCount').textContent === String(expFoodAfter), 'HUD food match');
+      expect(parseFloat(document.getElementById('foodCount').textContent) === expFoodAfter, 'HUD food match');
       expect(shipEl?.getAttribute('transform') === shipBefore, 'Ship preserved');
     }
     function syncTestHud() {
@@ -250,12 +264,9 @@ window.addEventListener('load', async () => {
       document.getElementById('foodCount').textContent = String(state.crew.food);
     }
 
-    // Exact X=2: coins 12->8 (-4), food 9->11 (+2 carry!)
-    await runFoodTrade(2, 12, 9, 2, 4, 'balanced', 'balanced', 8, 11);
-    // Excess X=3: coins 12->4 (-8 incl 2 discarded!), food 5->7 (+2)
-    await runFoodTrade(3, 12, 5, 2, 8, 'coin-heavy', 'input-heavy', 4, 7);
-    // Short X=4: coins 12->1 (-11, borrow 12->1), food 8->10 (+2 from 3-1 penalty!)
-    await runFoodTrade(4, 12, 8, 3, 11, 'food-heavy', 'output-heavy', 1, 10);
+    await runFoodTrade(3, 12, 9, 6, 2, 'balanced', 'balanced', 10, 15);
+    await runFoodTrade(4, 12, 5, 6, 1, 'food-heavy', 'output-heavy', 10, 9);
+    await runFoodTrade(5, 12, 8, 4, 1, 'coin-heavy', 'input-heavy', 11, 12);
 
     // 7. Quick Fish Shop real trade regression (X=2, carry coins 9->11, borrow fish 12->7)
     state.coins = 9; state.crew.fish = 12; state.crew.food = 4; origWrite(state); syncTestHud();
@@ -274,6 +285,7 @@ window.addEventListener('load', async () => {
     fs.querySelector('[data-shop-control="fish-5"] .shopStepBtn.plus').click(); // F=5 (short!)
     fs.querySelector('.fishShopDeal').click();
     expect(saveCalls === 1, 'Fish trade saved once');
+    expect(fs.querySelector('.shopPenalty[data-currency="coin"]').textContent === '−1', 'Lost one coin');
     expect(fs.querySelector('.fishShopBalance').dataset.tilt === 'coin-heavy', 'Fish short tilt coin-heavy');
     expect(fs.querySelector('.fishShopBalance').dataset.tiltRole === 'output-heavy', 'Fish short tiltRole output-heavy');
     expect(fs.querySelector('[data-inv-value="coin"]').dataset.reelDir === 'up', 'Fish shop coin reel UP');

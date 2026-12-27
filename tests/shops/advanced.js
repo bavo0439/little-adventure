@@ -24,8 +24,8 @@ window.addEventListener('load', async () => {
     if (!s || !s.open) throw Error('Food Shop did not open in Advanced');
     if (s.dataset.shopMode !== 'dummy') throw Error('Food Shop must be dummy mode');
     if (s.querySelector('.fishShopInventory')) throw Error('Dummy Food Shop must not show real inventory');
-    s.querySelector('[data-shop-control="food-1"] .shopStepBtn.plus').click();
-    s.querySelector('[data-shop-control="coin-5"] .shopStepBtn.plus').click();
+    s.querySelector('[data-shop-control="food-5"] .shopStepBtn.plus').click();
+    s.querySelector('[data-shop-control="coin-1"] .shopStepBtn.plus').click();
     s.querySelector('.fishShopDeal').click();
     if (state.coins !== 15 || state.crew.food !== 5) throw Error('Advanced Food Shop mutated state!');
     if (!s.dataset.dealResult) throw Error('Dummy Deal did not evaluate');
@@ -39,6 +39,8 @@ window.addEventListener('load', async () => {
     fs.querySelector('[data-shop-control="coin-1"] .shopStepBtn.plus').click();
     fs.querySelector('[data-shop-control="fish-5"] .shopStepBtn.plus').click();
     fs.querySelector('.fishShopDeal').click();
+    const lost=fs.querySelector('.shopPenalty[data-currency="fish"]');
+    if(lost?.textContent!=='−'+(5-Number(fs.dataset.conversionRate)))throw Error('Incorrect excess fish');
     if (state.coins !== 15 || state.crew.fish !== 10) throw Error('Advanced Fish Shop mutated state!');
     fs.querySelector('.menuBack').click();
     await waitMs(0);

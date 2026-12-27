@@ -1,0 +1,62 @@
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
+const root=fs.mkdtempSync(path.resolve('temp/naval-mobile-'))
+execFileSync('tar',['-xf','work/little-adventure-offline.zip','-C',root,'naval','art/broken-cannon.svg'])
+const page=path.join(root,'naval/index.html')
+const html=fs.readFileSync(page,'utf8')
+if(html.includes('<script src='))throw Error('Missing inline scripts')
+// Fail one decode on the narrow screen and verify that retry keeps the clock stopped.
+const instrumented=html.replace('<script>',`<script>
+let retried=false
+if(innerWidth===390){
+ const decode=Image.prototype.decode
+ Image.prototype.decode=function(){
+   if(!retried&&this.src.endsWith('cannon-left-broken.png'))return Promise.reject(Error('test decode'))
+   return decode.call(this)
+ }
+ const retry=document.querySelector('#loading button')
+ new MutationObserver(()=>{
+   if(retry.hidden)return
+   if(nextShot!==Infinity||document.querySelector('#ui [role=button]')){
+     parent.document.title='FAIL started during loading'
+     return
+   }
+   retried=true
+   retry.click()
+ }).observe(retry,{attributes:true,attributeFilter:['hidden']})
+}
+</script><script>`)
+fs.writeFileSync(page,instrumented+`<script>
+if(nextShot!==Infinity||!document.getElementById('loading'))throw Error('Early start')
+window.addEventListener('naval-ready',()=>{
+ try{
+  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+  check(!document.getElementById('loading')&&nextShot-battleTime()>6800,'clock')
+  check(document.querySelectorAll('#fleet .ready').length===6,'Navy')
+  const sprites=[...document.querySelectorAll('#cannonLayer image')]
+  check(sprites.length===3,'Pirate')
+  check(innerWidth!==390||retried,'retry')
+  check(document.querySelectorAll('#ui [aria-label*=" = "]').length===12,'choices')
+  const c=cannons[0],before=hp
+  const pick=[...document.querySelectorAll('#ui [role=button]')].find(el=>el.getAttribute('aria-label')===c.q.formula+' = '+c.q.answer)
+  pick.onclick()
+  document.querySelector('#ui [aria-label^="คบไฟ"]').onclick()
+  update(c.lit+2220);update(c.lit+3450)
+  check(hp===before-10,'damage')
+  check(!document.getElementById('victoryFood'),'early reward')
+  hp=0;finishBattle();draw()
+  check(document.querySelectorAll('#victoryFood path').length===8,'food icon')
+  parent.document.title='PASS '+innerWidth+'x'+innerHeight
+ }catch(e){parent.document.title='FAIL '+e.message}
+})
+</script>`)
+async function checkScreens(){
+for(const size of ['390,844','844,390','1366,768']){
+ const [w,h]=size.split(',')
+ const wrapper=path.join(root,'viewport.html')
+ fs.writeFileSync(wrapper,'<title>pending</title><iframe width="'+w+'" height="'+h+'" src="naval/index.html"></iframe>')
+ const title=await require('./naval-chrome.cjs')(path.join(root,size),wrapper,/^(PASS|FAIL)/,['--allow-file-access-from-files','--window-size='+size])
+ console.log(size,title)
+ if(!title?.startsWith('PASS')){process.exitCode=1;break}
+}
+}
+checkScreens().catch(e=>{console.error(e);process.exitCode=1})

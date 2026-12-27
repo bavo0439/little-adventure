@@ -33,7 +33,7 @@ button{pointer-events:auto}
 @media(max-width:650px){#hint,#hurt{padding:12px 14px;gap:6px}#hurt{font-size:13px}footer{flex-wrap:wrap;justify-content:center}#hint{font-size:16px}}
 @media(max-height:500px){#hint,#hurt{padding:9px 16px;font-size:14px}header{top:8px}footer{bottom:10px}}
 #barrel:not(.found){display:none}
-#fishLayer{position:absolute;top:0;left:0;width:300px;height:200px;transform-origin:0 0;pointer-events:none}
+#fishLayer,#secondFishLayer,#thirdFishLayer,#fourthFishLayer{position:absolute;top:0;left:0;width:300px;height:200px;transform-origin:0 0;pointer-events:none}
 #seaTools{position:absolute;right:3%;bottom:calc(max(4%,env(safe-area-inset-bottom)) + 78px);display:flex;align-items:center;gap:10px}
 #fishingRod{padding:5px 9px;color:#12455a;line-height:0;min-height:44px}
 #fishingRod svg{width:34px;height:34px}
@@ -125,7 +125,7 @@ button .actionIcon{display:inline-block;width:1.22em;height:1.22em;vertical-alig
 #gate .answers button.withMark .chosenMark{line-height:1}
 #gate .answers .withMark span{pointer-events:none}
 #gate .replayHint{font-size:.82em;background:#956036}
-#foam{opacity:0}
+#foam,.navyFoam{opacity:0}
 @media(max-height:540px) and (orientation:landscape){
  #gate.lesson:not(.guard){width:min(96vw,730px);max-height:96dvh;padding:12px;font-size:16px}
  #gate.lesson:not(.guard) .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -169,6 +169,12 @@ body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 3
 .northKey span{max-width:14em;text-align:left;text-wrap:balance}
 .northKey svg{width:clamp(80px,12vmin,104px)}
 #briefing button{font-size:clamp(16px,2.5vmin,21px);padding:10px 18px;margin:3px}
+#briefing .navyChoice{display:flex;align-items:center;justify-content:center;gap:10px;color:#125969;font-size:clamp(16px,2.5vmin,21px);cursor:pointer;min-height:44px}
+#navyNow{appearance:none;width:48px;height:28px;border:2px solid #665538;background:#88775d;border-radius:20px;padding:2px;box-sizing:border-box;cursor:pointer;margin:0}
+#navyNow::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff9e6}
+#navyNow:checked{background:#14766f;border-color:#09544f}
+#navyNow:checked::before{transform:translateX(20px)}
+#navyNow:focus-visible{outline:3px solid #ab3b1c;outline-offset:3px}
 #briefing #repeatCourse{background:#fffbeb;color:#14585b}
 @media(max-height:510px) and (orientation:landscape){
  #briefing[open]{width:min(96vw,810px);display:grid;grid-template-columns:38% 1fr;align-items:center;padding:10px 10px 14px}

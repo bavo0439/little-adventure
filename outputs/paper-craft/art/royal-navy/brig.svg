@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 280" width="340" height="280" role="img" aria-label="Royal Navy Twin-Mast Brig">
+  <title>Royal Navy Twin-Mast Brig</title>
+  <defs>
+    <linearGradient id="rn-brig-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c97730"/>
+      <stop offset="55%" stop-color="#994e19"/>
+      <stop offset="100%" stop-color="#69310e"/>
+    </linearGradient>
+    <linearGradient id="rn-brig-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c6cc9"/>
+      <stop offset="100%" stop-color="#143a78"/>
+    </linearGradient>
+    <linearGradient id="rn-brig-sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf4"/>
+      <stop offset="68%" stop-color="#f6ebd0"/>
+      <stop offset="100%" stop-color="#e0cca3"/>
+    </linearGradient>
+    <linearGradient id="rn-brig-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe98e"/>
+      <stop offset="55%" stop-color="#f6bc33"/>
+      <stop offset="100%" stop-color="#bf7e10"/>
+    </linearGradient>
+    <g id="rn-brig-emblem">
+      <circle cx="0" cy="0" r="15" fill="#1d51a0" stroke="#f6bc33" stroke-width="3.2"/>
+      <path d="M-8 5 L-9 -3 L-4 0 L0 -7 L4 0 L9 -3 L8 5 Z" fill="url(#rn-brig-gold)" stroke="#1b2b48" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="-7" y="5" width="14" height="3" rx="1.4" fill="#fff7e2" stroke="#1b2b48" stroke-width="1.3"/>
+    </g>
+  </defs>
+
+  <g id="brig-ship">
+    <!-- Rigging, masts, bowsprit & stays -->
+    <g id="brig-rigging" stroke-linecap="round" stroke-linejoin="round">
+      <g id="brig-stays" stroke="#4a2e1b" stroke-width="2.2" fill="none">
+        <path d="M220 56 L316 144"/>
+        <path d="M220 74 L286 164"/>
+        <path d="M134 32 L220 62"/>
+        <path d="M134 76 L220 112"/>
+        <path d="M134 32 L54 176"/>
+        <path d="M134 90 L76 188"/>
+        <path d="M220 100 L172 192"/>
+      </g>
+
+      <!-- Bowsprit -->
+      <g id="brig-bowsprit">
+        <path d="M254 176 L322 140" stroke="#1b2b48" stroke-width="12"/>
+        <path d="M254 176 L322 140" stroke="#b56623" stroke-width="7"/>
+        <path d="M268 168 L314 144" stroke="#e49d51" stroke-width="1.8"/>
+      </g>
+
+      <!-- Main mast (aft-center, taller) -->
+      <g id="brig-mast-main">
+        <path d="M134 210 L134 24" stroke="#1b2b48" stroke-width="14"/>
+        <path d="M134 210 L134 24" stroke="#b26323" stroke-width="8.5"/>
+        <path d="M132 204 L132 30" stroke="#de9347" stroke-width="2"/>
+        <!-- Crow's nest -->
+        <path d="M119 88 L149 88 L145 100 L123 100 Z" fill="#8b4719" stroke="#1b2b48" stroke-width="2.6"/>
+        <path d="M119 88 L149 88" stroke="url(#rn-brig-gold)" stroke-width="3.2"/>
+        <circle cx="134" cy="21" r="6.2" fill="url(#rn-brig-gold)" stroke="#1b2b48" stroke-width="2.4"/>
+      </g>
+
+      <!-- Fore mast -->
+      <g id="brig-mast-fore">
+        <path d="M220 202 L220 50" stroke="#1b2b48" stroke-width="12.5"/>
+        <path d="M220 202 L220 50" stroke="#b26323" stroke-width="7.5"/>
+        <path d="M218 196 L218 56" stroke="#de9347" stroke-width="1.8"/>
+        <path d="M208 106 L232 106 L229 116 L211 116 Z" fill="#8b4719" stroke="#1b2b48" stroke-width="2.4"/>
+        <path d="M208 106 L232 106" stroke="url(#rn-brig-gold)" stroke-width="2.8"/>
+        <circle cx="220" cy="47" r="5.4" fill="url(#rn-brig-gold)" stroke="#1b2b48" stroke-width="2.3"/>
+      </g>
+    </g>
+
+    <!-- Flags -->
+    <g id="brig-flags" stroke="#1b2b48" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Main royal pennant -->
+      <g id="brig-flag-main">
+        <path d="M134 26 Q160 15 185 26 Q204 34 220 27 L206 38 L220 48 Q200 54 178 44 Q156 34 134 45 Z" fill="url(#rn-brig-blue)"/>
+        <path d="M137 35 Q160 25 184 35 Q196 40 208 37" fill="none" stroke="url(#rn-brig-gold)" stroke-width="4.4"/>
+        <circle cx="156" cy="34" r="4.8" fill="#fff7e2" stroke="#1b2b48" stroke-width="1.8"/>
+      </g>
+      <!-- Fore mast flag -->
+      <g id="brig-flag-fore">
+        <path d="M220 52 Q238 44 256 54 L249 62 L257 70 Q238 74 220 68 Z" fill="url(#rn-brig-blue)"/>
+        <path d="M222 60 Q238 55 249 62" fill="none" stroke="#fff7e2" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- Sails -->
+    <g id="brig-sails" stroke="#1b2b48" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Aft spanker sail -->
+      <g id="brig-sail-spanker">
+        <path d="M128 118 L66 138 Q80 162 62 184 L126 179 Q135 148 128 118 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M68 137 L130 116" stroke="#7a3e16" stroke-width="6"/>
+        <path d="M60 184 L128 179" stroke="#7a3e16" stroke-width="6.5"/>
+      </g>
+
+      <!-- Main topsail -->
+      <g id="brig-sail-main-top">
+        <path d="M106 54 L168 50 Q188 70 174 96 L108 98 Q122 76 106 54 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M111 59 L164 55 Q172 64 170 70 Q146 66 115 69 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M98 54 L176 49" stroke="#1b2b48" stroke-width="8.5"/>
+        <path d="M98 54 L176 49" stroke="#a65a20" stroke-width="4.2"/>
+      </g>
+
+      <!-- Main course sail -->
+      <g id="brig-sail-main">
+        <path d="M98 110 L176 106 Q204 140 182 180 L102 184 Q124 147 98 110 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M104 115 L172 111 Q182 122 180 130 Q150 125 112 129 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M106 164 L184 159 Q182 167 179 173 L103 177 Z" fill="#235db0" stroke="none"/>
+        <path d="M106 162 L184 157" fill="none" stroke="#f2ba36" stroke-width="2.6"/>
+        <use href="#rn-brig-emblem" transform="translate(148 142) scale(1.12)"/>
+        <path d="M90 110 L184 105" stroke="#1b2b48" stroke-width="9"/>
+        <path d="M90 110 L184 105" stroke="#a65a20" stroke-width="4.5"/>
+        <path d="M94 184 L188 179" stroke="#1b2b48" stroke-width="8.5"/>
+        <path d="M94 184 L188 179" stroke="#a65a20" stroke-width="4"/>
+      </g>
+
+      <!-- Fore topsail -->
+      <g id="brig-sail-fore-top">
+        <path d="M198 76 L248 72 Q266 88 254 110 L200 112 Q212 94 198 76 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M203 81 L244 77 Q251 84 249 89 Q230 86 206 88 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M192 76 L254 71" stroke="#1b2b48" stroke-width="8"/>
+        <path d="M192 76 L254 71" stroke="#a65a20" stroke-width="3.8"/>
+      </g>
+
+      <!-- Fore course sail -->
+      <g id="brig-sail-fore">
+        <path d="M192 124 L256 120 Q278 148 260 178 L194 182 Q212 152 192 124 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M198 129 L252 125 Q260 135 258 141 Q236 137 204 140 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M198 164 L262 159 Q260 166 257 171 L195 175 Z" fill="#235db0" stroke="none"/>
+        <path d="M198 162 L262 157" fill="none" stroke="#f2ba36" stroke-width="2.2"/>
+        <path d="M185 124 L262 119" stroke="#1b2b48" stroke-width="8.5"/>
+        <path d="M185 124 L262 119" stroke="#a65a20" stroke-width="4.2"/>
+        <path d="M188 182 L265 177" stroke="#1b2b48" stroke-width="8"/>
+        <path d="M188 182 L265 177" stroke="#a65a20" stroke-width="3.8"/>
+      </g>
+
+      <!-- Forward jib sail -->
+      <g id="brig-sail-jib">
+        <path d="M226 68 Q278 96 312 138 Q284 152 260 160 Q270 118 226 68 Z" fill="url(#rn-brig-sail)"/>
+        <path d="M242 86 Q276 108 300 136 Q280 145 266 150" fill="none" stroke="#235db0" stroke-width="2.8" opacity="0.22"/>
+      </g>
+    </g>
+
+    <!-- Hull -->
+    <g id="brig-hull" stroke="#1b2b48" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Raised stern quarterdeck -->
+      <g id="brig-quarterdeck">
+        <path d="M36 168 Q68 164 106 176 L108 196 L36 196 Z" fill="url(#rn-brig-blue)"/>
+        <path d="M36 168 Q68 164 106 176" fill="none" stroke="url(#rn-brig-gold)" stroke-width="6"/>
+        <path d="M36 168 Q68 164 106 176" fill="none" stroke="#1b2b48" stroke-width="2"/>
+        <!-- Cabin windows -->
+        <rect x="47" y="176" width="11" height="10" rx="2.5" fill="#ffe88a" stroke="#1b2b48" stroke-width="2"/>
+        <rect x="64" y="177" width="11" height="10" rx="2.5" fill="#ffe88a" stroke="#1b2b48" stroke-width="2"/>
+      </g>
+
+      <!-- Main wooden hull body -->
+      <path id="brig-hull-base" d="M34 190 L108 194 Q172 204 282 178 L306 170 Q294 210 260 234 Q216 254 152 254 Q88 254 56 230 L34 212 Z" fill="url(#rn-brig-wood)"/>
+
+      <!-- Blue upper band -->
+      <path id="brig-hull-stripe-blue" d="M36 192 L108 196 Q172 206 281 180 L302 173 L294 193 Q178 225 36 212 Z" fill="url(#rn-brig-blue)" stroke="none"/>
+
+      <!-- Ivory gunport stripe -->
+      <path id="brig-hull-stripe-ivory" d="M38 206 Q168 222 295 190 L289 205 Q168 237 42 220 Z" fill="#fff7e2" stroke="none"/>
+
+      <!-- Wood planking seams -->
+      <g id="brig-hull-planks" fill="none" stroke="#5d2a0c" stroke-width="2" opacity="0.55">
+        <path d="M56 230 Q154 248 266 220"/>
+        <path d="M84 243 Q166 256 244 236"/>
+      </g>
+
+      <!-- Crisp outer contour -->
+      <path d="M34 190 L108 194 Q172 204 282 178 L306 170 Q294 210 260 234 Q216 254 152 254 Q88 254 56 230 L34 212 Z" fill="none" stroke="#1b2b48" stroke-width="3.6"/>
+
+      <!-- Gold gunwale molding -->
+      <path id="brig-hull-trim-gold" d="M33 190 L108 194 Q172 204 282 178 L307 169" fill="none" stroke="url(#rn-brig-gold)" stroke-width="7"/>
+      <path d="M33 190 L108 194 Q172 204 282 178 L307 169" fill="none" stroke="#1b2b48" stroke-width="2"/>
+
+      <!-- Stern lantern -->
+      <g id="brig-stern-lantern">
+        <rect x="26" y="150" width="14" height="17" rx="4.5" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.5"/>
+        <path d="M25 150 L33 142 L41 150 Z" fill="url(#rn-brig-gold)" stroke="#1b2b48" stroke-width="2"/>
+        <path d="M30 167 V174" stroke="#1b2b48" stroke-width="3"/>
+      </g>
+
+      <!-- Bow golden lion curl figurehead -->
+      <path id="brig-figurehead" d="M298 175 Q314 172 315 160 Q316 149 304 152 Q298 154 301 161" fill="none" stroke="url(#rn-brig-gold)" stroke-width="6"/>
+      <circle cx="306" cy="157" r="2.4" fill="#1b2b48" stroke="none"/>
+    </g>
+
+    <!-- Broadside cannons -->
+    <g id="brig-cannons" stroke="#1b2b48" stroke-width="2" stroke-linejoin="round">
+      <g id="brig-cannon-1">
+        <rect x="92" y="209" width="17" height="13" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="105" cy="215.5" r="3.6" fill="#465161"/>
+      </g>
+      <g id="brig-cannon-2">
+        <rect x="136" y="212" width="17" height="13" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="149" cy="218.5" r="3.6" fill="#465161"/>
+      </g>
+      <g id="brig-cannon-3">
+        <rect x="180" y="210" width="17" height="13" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="193" cy="216.5" r="3.6" fill="#465161"/>
+      </g>
+      <g id="brig-cannon-4">
+        <rect x="224" y="204" width="17" height="13" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="237" cy="210.5" r="3.6" fill="#465161"/>
+      </g>
+    </g>
+
+    <!-- Details -->
+    <g id="brig-details" stroke="#1b2b48" stroke-width="2" stroke-linejoin="round">
+      <circle cx="52" cy="202" r="4.8" fill="url(#rn-brig-gold)"/>
+      <circle cx="268" cy="192" r="4.2" fill="url(#rn-brig-gold)"/>
+      <!-- Bow anchor -->
+      <g id="brig-anchor" fill="none" stroke="#313d4f" stroke-width="3" stroke-linecap="round">
+        <path d="M270 205 V222"/>
+        <path d="M261 217 Q270 228 279 217"/>
+        <path d="M265 209 H275"/>
+      </g>
+    </g>
+  </g>
+</svg>

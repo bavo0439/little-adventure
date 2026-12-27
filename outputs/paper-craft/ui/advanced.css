@@ -86,3 +86,21 @@
  #gate .mixPanel label{grid-template-columns:60px 1fr;gap:3px}
  #gate .mixValues{grid-column:1/-1;font-size:13px}
 }
+
+.rewardBar,.rewardGold,.rewardQty{display:flex;align-items:center;justify-content:center;gap:6px}
+.rewardBar{flex-wrap:wrap;justify-content:space-between;font-size:16px}
+.rewardGold{color:#75401e;font-weight:bold}
+.rewardGold svg{width:1.5em;height:1.5em}
+.rewardStatus:not(:empty){margin:10px auto;color:#145e65;font-size:16px}
+#gate .rewardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gate .rewardGrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 3px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.rewardGrid img{width:min(100%,96px,12vh);aspect-ratio:1;object-fit:contain}
+.rewardGrid .rewardGold{margin-top:auto;color:inherit}
+.rewardDetail img{width:128px}
+.rewardQty{gap:12px;margin:12px auto}
+#gate .rewardQty button{padding:0;box-shadow:none}
+.rewardPanel button:disabled{opacity:.48;cursor:default}
+@media(max-width:460px){
+ #gate .rewardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rewardBar{justify-content:center}
+}

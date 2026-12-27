@@ -1,5 +1,5 @@
 const JumpingFish=(()=>{
- const canvas=document.getElementById('fishLayer')
+ function create(canvas){
  const g=canvas.getContext('2d')
  g.scale(2,2)
  let time=0,start=0,timer,frame,fish,active=false
@@ -63,4 +63,32 @@ function draw(f){
    else{clearTimeout(timer);cancelAnimationFrame(frame)}
  }
  return {show,jump}
+ }
+ const canvas=document.getElementById('fishLayer')
+ const first=create(canvas)
+ const extra=[]
+ let suspended=false,lastView
+ function suspend(value){
+   suspended=value
+   if(!lastView)return
+   if(value){
+     first.show(null,lastView[1])
+     for(const layer of extra)layer?.show(null,lastView[1])
+   }else show(...lastView)
+ }
+ function show(point,view,...others){
+   lastView=[point,view,...others]
+   if(suspended)return
+   first.show(point,view)
+   for(let i=0;i<Math.max(extra.length,others.length);i++){
+     if(others[i]&&!extra[i]){
+       const layer=canvas.cloneNode(false)
+       layer.id=['secondFishLayer','thirdFishLayer','fourthFishLayer'][i]
+       canvas.after(layer)
+       extra[i]=create(layer)
+     }
+     extra[i]?.show(others[i],view)
+   }
+ }
+ return {show,suspend,jump(){if(!suspended)first.jump()}}
 })()

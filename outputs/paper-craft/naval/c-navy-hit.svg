@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="Broken Royal Navy cannon muzzle">
+  <defs>
+    <radialGradient id="cnh-soot" cx="50%" cy="55%" r="48%">
+      <stop offset="0%" stop-color="#141822" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#222a38" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#222a38" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cnh-iron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6f89a6"/>
+      <stop offset="38%" stop-color="#3a5270"/>
+      <stop offset="82%" stop-color="#1e2f47"/>
+      <stop offset="100%" stop-color="#121d2d"/>
+    </linearGradient>
+    <linearGradient id="cnh-smoke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9ca6b3" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#566070" stop-opacity="0.7"/>
+    </linearGradient>
+    <radialGradient id="cnh-ember" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe88a"/>
+      <stop offset="55%" stop-color="#ff7a28"/>
+      <stop offset="100%" stop-color="#b52d18" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soot shadow behind broken muzzle (center 40,44) -->
+  <ellipse cx="40" cy="46" rx="33" ry="27" fill="url(#cnh-soot)"/>
+
+  <!-- Small cartoon smoke wisps rising off broken edge -->
+  <g fill="url(#cnh-smoke)" stroke="#1b2330" stroke-width="1.8" stroke-linejoin="round">
+    <circle cx="52" cy="18" r="6.5"/>
+    <circle cx="60" cy="12" r="4.8"/>
+    <circle cx="43" cy="12" r="4.2"/>
+  </g>
+
+  <!-- Broken, warped muzzle centered at (40,44), diameter ~54 (r=27) -->
+  <g transform="rotate(11 40 44)">
+    <!-- Outer broken barrel rim with missing top-right wedge -->
+    <path d="M47 18 L49 28 L61 28 L67 42 Q66 70 40 71 Q14 70 13 44 Q14 18 40 17 Z"
+          fill="url(#cnh-iron)" stroke="#131c29" stroke-width="3.4" stroke-linejoin="round"/>
+
+    <!-- Inner steel rim highlight matching preview-c.png navy muzzles -->
+    <path d="M21 36 Q27 24 41 24" fill="none" stroke="#9eb8cf" stroke-width="2.8" stroke-linecap="round" opacity="0.88"/>
+
+    <!-- Chipped bent metal lip along missing wedge -->
+    <path d="M47 18 L49 28 L61 28" fill="none" stroke="#d4e2ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Twisted dark inner bore -->
+    <path d="M44 27 L47 35 L55 36 L57 44 Q56 60 40 61 Q24 60 23 44 Q24 28 40 27 Z"
+          fill="#0d121c" stroke="#131c29" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Radiating rim fractures -->
+    <g fill="none" stroke="#0d121c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 56 L15 62"/>
+      <path d="M51 57 L57 65"/>
+      <path d="M31 28 L27 19"/>
+    </g>
+
+    <!-- Bent peel-back metal tab -->
+    <path d="M50 28 L63 20 L65 29 L55 31 Z" fill="#46607d" stroke="#131c29" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Subtle warm ember glow inside cracked bore -->
+    <ellipse cx="47" cy="36" rx="7" ry="5" fill="url(#cnh-ember)" opacity="0.9"/>
+    <circle cx="46" cy="35" r="1.6" fill="#ffeb96"/>
+  </g>
+
+  <!-- Loose flying iron shard at bottom right -->
+  <path d="M64 59 L73 63 L69 70 L61 65 Z" fill="#3a5270" stroke="#131c29" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M65 61 L71 64" stroke="#9eb8cf" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Tiny ember spark -->
+  <circle cx="65" cy="24" r="1.6" fill="#ff9436"/>
+  <circle cx="20" cy="24" r="1.3" fill="#ffcf6e"/>
+</svg>

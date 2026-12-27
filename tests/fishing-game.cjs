@@ -21,6 +21,9 @@ function advance(ms){
 }
 </script>`
 function checkGame(){
+ // This demo opens directly, without sailing to a spot.
+ state.fishingArea={x:state.x,y:state.y}
+ state.secondFishingArea=state.thirdFishingArea=state.fourthFishingArea=null
  function check(condition,msg){if(!condition)throw Error(msg)}
  function cast(){
   advance(1999)
@@ -43,6 +46,7 @@ function checkGame(){
   const level=['easy','hard'].includes(requested)?requested:'normal'
   const seconds={easy:12,normal:8,hard:7}[level]
   const before=localStorage.getItem(key)
+  ;[...gate.querySelectorAll('button')].find(b=>b.textContent.includes('Mini Games')).click()
   const enter=()=>[...gate.querySelectorAll('button')].find(b=>b.textContent.includes('Fishing')).click()
   enter()
   check($('fishingGame').open&&$('fcall'),'advanced entry')

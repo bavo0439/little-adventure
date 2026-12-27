@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="420" height="330" role="img" aria-label="Royal Navy Grand Flagship">
+  <title>Royal Navy Grand Flagship</title>
+  <defs>
+    <linearGradient id="rn-flagship-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cd7b32"/>
+      <stop offset="52%" stop-color="#9b4f1a"/>
+      <stop offset="100%" stop-color="#652e0d"/>
+    </linearGradient>
+    <linearGradient id="rn-flagship-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c6ed1"/>
+      <stop offset="100%" stop-color="#123670"/>
+    </linearGradient>
+    <linearGradient id="rn-flagship-sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffef6"/>
+      <stop offset="68%" stop-color="#f6ebd0"/>
+      <stop offset="100%" stop-color="#dfcaa0"/>
+    </linearGradient>
+    <linearGradient id="rn-flagship-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffec99"/>
+      <stop offset="52%" stop-color="#f6bc33"/>
+      <stop offset="100%" stop-color="#bc7a0e"/>
+    </linearGradient>
+    <g id="rn-flagship-royal-crest">
+      <path d="M-20 -12 H20 V2 Q20 18 0 26 Q-20 18 -20 2 Z" fill="#1b4f9e" stroke="#f6bc33" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M-20 -12 H20 V2 Q20 18 0 26 Q-20 18 -20 2 Z" fill="none" stroke="#1b2b48" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-11 8 L-12 -1 L-6 3 L0 -7 L6 3 L12 -1 L11 8 Z" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="-12" cy="-3" r="1.8" fill="#ffec99" stroke="#1b2b48" stroke-width="1.2"/>
+      <circle cx="0" cy="-9" r="2.2" fill="#ffec99" stroke="#1b2b48" stroke-width="1.2"/>
+      <circle cx="12" cy="-3" r="1.8" fill="#ffec99" stroke="#1b2b48" stroke-width="1.2"/>
+      <rect x="-10" y="9" width="20" height="3.6" rx="1.6" fill="#fff7e2" stroke="#1b2b48" stroke-width="1.4"/>
+    </g>
+  </defs>
+
+  <g id="flagship-ship">
+    <!-- Rigging, three masts, bowsprit & stays -->
+    <g id="flagship-rigging" stroke-linecap="round" stroke-linejoin="round">
+      <g id="flagship-stays" stroke="#4a2e1b" stroke-width="2.2" fill="none">
+        <path d="M294 64 L394 164"/>
+        <path d="M294 86 L360 188"/>
+        <path d="M196 30 L294 68"/>
+        <path d="M196 86 L294 128"/>
+        <path d="M104 66 L196 34"/>
+        <path d="M104 114 L196 88"/>
+        <path d="M104 66 L44 188"/>
+        <path d="M196 108 L138 220"/>
+        <path d="M294 126 L236 218"/>
+      </g>
+
+      <!-- Bowsprit -->
+      <g id="flagship-bowsprit">
+        <path d="M322 204 L398 158" stroke="#1b2b48" stroke-width="13"/>
+        <path d="M322 204 L398 158" stroke="#b56623" stroke-width="7.5"/>
+        <path d="M336 196 L390 163" stroke="#e49d51" stroke-width="2"/>
+        <!-- Decorative bowsprit jackstaff -->
+        <path d="M392 162 V136" stroke="#1b2b48" stroke-width="6"/>
+        <path d="M392 162 V136" stroke="#a65a20" stroke-width="3"/>
+      </g>
+
+      <!-- Aft mizzen mast -->
+      <g id="flagship-mast-mizzen">
+        <path d="M104 206 L104 62" stroke="#1b2b48" stroke-width="12"/>
+        <path d="M104 206 L104 62" stroke="#b26323" stroke-width="7"/>
+        <path d="M102 198 L102 68" stroke="#de9347" stroke-width="1.8"/>
+        <path d="M92 122 L116 122 L113 132 L95 132 Z" fill="#8b4719" stroke="#1b2b48" stroke-width="2.4"/>
+        <path d="M92 122 L116 122" stroke="url(#rn-flagship-gold)" stroke-width="2.8"/>
+        <circle cx="104" cy="59" r="5.2" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="2.3"/>
+      </g>
+
+      <!-- Center main mast (tallest) -->
+      <g id="flagship-mast-main">
+        <path d="M196 232 L196 22" stroke="#1b2b48" stroke-width="15.5"/>
+        <path d="M196 232 L196 22" stroke="#b26323" stroke-width="9.5"/>
+        <path d="M193 224 L193 28" stroke="#de9347" stroke-width="2.2"/>
+        <!-- Grand crow's nest -->
+        <path d="M178 96 L214 96 L209 110 L183 110 Z" fill="#8b4719" stroke="#1b2b48" stroke-width="2.8"/>
+        <path d="M178 96 L214 96" stroke="url(#rn-flagship-gold)" stroke-width="3.6"/>
+        <circle cx="196" cy="19" r="6.8" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="2.5"/>
+      </g>
+
+      <!-- Fore mast -->
+      <g id="flagship-mast-fore">
+        <path d="M294 224 L294 58" stroke="#1b2b48" stroke-width="13"/>
+        <path d="M294 224 L294 58" stroke="#b26323" stroke-width="8"/>
+        <path d="M292 216 L292 64" stroke="#de9347" stroke-width="2"/>
+        <path d="M280 120 L308 120 L304 131 L284 131 Z" fill="#8b4719" stroke="#1b2b48" stroke-width="2.5"/>
+        <path d="M280 120 L308 120" stroke="url(#rn-flagship-gold)" stroke-width="3"/>
+        <circle cx="294" cy="55" r="5.6" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="2.3"/>
+      </g>
+    </g>
+
+    <!-- Flags & Admiral Pennant -->
+    <g id="flagship-flags" stroke="#1b2b48" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Grand main admiral flag -->
+      <g id="flagship-flag-main">
+        <path d="M196 24 Q226 11 256 24 Q278 33 296 25 L280 38 L296 50 Q272 57 248 45 Q222 33 196 46 Z" fill="url(#rn-flagship-blue)"/>
+        <path d="M199 35 Q226 24 256 35 Q270 40 282 37" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="5"/>
+        <circle cx="222" cy="34" r="5.6" fill="#fff7e2" stroke="#1b2b48" stroke-width="2"/>
+      </g>
+      <!-- Fore mast flag -->
+      <g id="flagship-flag-fore">
+        <path d="M294 60 Q316 51 336 62 L328 71 L336 80 Q314 85 294 78 Z" fill="url(#rn-flagship-blue)"/>
+        <path d="M297 69 Q315 63 328 71" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="3.4"/>
+      </g>
+      <!-- Aft mizzen pennant -->
+      <g id="flagship-flag-mizzen">
+        <path d="M104 64 Q124 56 144 66 L136 74 L144 82 Q124 87 104 80 Z" fill="url(#rn-flagship-blue)"/>
+        <path d="M106 72 Q124 66 136 74" fill="none" stroke="#fff7e2" stroke-width="3"/>
+      </g>
+      <!-- Small bowsprit jack -->
+      <g id="flagship-flag-bow">
+        <path d="M392 138 Q404 134 414 140 L414 152 Q404 148 392 152 Z" fill="url(#rn-flagship-blue)"/>
+        <path d="M394 145 H412" stroke="url(#rn-flagship-gold)" stroke-width="2.4"/>
+      </g>
+    </g>
+
+    <!-- Layered billowing sails -->
+    <g id="flagship-sails" stroke="#1b2b48" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Mizzen spanker sail -->
+      <g id="flagship-sail-spanker">
+        <path d="M98 134 L46 146 Q56 168 42 184 L96 180 Q106 158 98 134 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M46 145 L100 132" stroke="#7a3e16" stroke-width="6"/>
+      </g>
+      <!-- Mizzen topsail -->
+      <g id="flagship-sail-mizzen-top">
+        <path d="M84 86 L128 82 Q144 98 132 118 L86 120 Q98 102 84 86 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M88 91 L124 87 Q131 94 129 99 Q112 96 91 98 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M78 86 L134 81" stroke="#1b2b48" stroke-width="8"/>
+        <path d="M78 86 L134 81" stroke="#a65a20" stroke-width="3.8"/>
+      </g>
+
+      <!-- Main topgallant/topsail -->
+      <g id="flagship-sail-main-top">
+        <path d="M164 56 L236 51 Q258 72 242 98 L166 101 Q182 78 164 56 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M170 62 L231 57 Q240 66 238 72 Q212 68 175 71 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M171 89 L243 85 Q241 91 239 95 L168 98 Z" fill="#235db0" stroke="none"/>
+        <path d="M156 56 L244 50" stroke="#1b2b48" stroke-width="9"/>
+        <path d="M156 56 L244 50" stroke="#a65a20" stroke-width="4.4"/>
+      </g>
+
+      <!-- Grand main course sail -->
+      <g id="flagship-sail-main">
+        <path d="M152 118 L244 113 Q276 154 252 200 L156 205 Q182 162 152 118 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M159 124 L239 119 Q251 132 249 141 Q214 135 168 140 Z" fill="#e8d8b5" stroke="none"/>
+        <!-- Blue & gold hem -->
+        <path d="M162 183 L254 177 Q251 186 248 193 L158 198 Z" fill="#235db0" stroke="none"/>
+        <path d="M162 180 L255 174" fill="none" stroke="#f2ba36" stroke-width="3"/>
+        <!-- Grand Royal Navy Shield Crest -->
+        <use href="#rn-flagship-royal-crest" transform="translate(212 154) scale(1.06)"/>
+        <path d="M144 118 L252 112" stroke="#1b2b48" stroke-width="9.5"/>
+        <path d="M144 118 L252 112" stroke="#a65a20" stroke-width="4.8"/>
+        <path d="M148 205 L258 199" stroke="#1b2b48" stroke-width="9"/>
+        <path d="M148 205 L258 199" stroke="#a65a20" stroke-width="4.4"/>
+      </g>
+
+      <!-- Fore topsail -->
+      <g id="flagship-sail-fore-top">
+        <path d="M268 86 L326 81 Q346 98 332 122 L270 124 Q284 104 268 86 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M273 91 L322 87 Q330 95 328 101 Q304 97 277 100 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M260 86 L332 80" stroke="#1b2b48" stroke-width="8.5"/>
+        <path d="M260 86 L332 80" stroke="#a65a20" stroke-width="4"/>
+      </g>
+
+      <!-- Fore course sail -->
+      <g id="flagship-sail-fore">
+        <path d="M262 136 L334 131 Q358 164 338 198 L264 202 Q284 169 262 136 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M268 142 L329 137 Q338 147 336 155 Q310 150 275 153 Z" fill="#e8d8b5" stroke="none"/>
+        <path d="M269 182 L340 176 Q338 184 335 191 L266 195 Z" fill="#235db0" stroke="none"/>
+        <path d="M269 179 L340 173" fill="none" stroke="#f2ba36" stroke-width="2.6"/>
+        <path d="M254 136 L342 130" stroke="#1b2b48" stroke-width="9"/>
+        <path d="M254 136 L342 130" stroke="#a65a20" stroke-width="4.4"/>
+        <path d="M258 202 L344 196" stroke="#1b2b48" stroke-width="8.5"/>
+        <path d="M258 202 L344 196" stroke="#a65a20" stroke-width="4"/>
+      </g>
+
+      <!-- Forward jib sail -->
+      <g id="flagship-sail-jib">
+        <path d="M300 76 Q356 108 388 156 Q360 172 338 180 Q348 134 300 76 Z" fill="url(#rn-flagship-sail)"/>
+        <path d="M316 96 Q352 122 376 154 Q358 164 344 169" fill="none" stroke="#235db0" stroke-width="3" opacity="0.22"/>
+      </g>
+    </g>
+
+    <!-- Hull & ornate stern castle -->
+    <g id="flagship-hull" stroke="#1b2b48" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Towering ornate stern castle -->
+      <g id="flagship-sterncastle">
+        <path d="M30 172 Q76 164 132 184 L134 218 L28 216 Z" fill="url(#rn-flagship-blue)"/>
+        <path d="M30 172 Q76 164 132 184" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="7"/>
+        <path d="M30 172 Q76 164 132 184" fill="none" stroke="#1b2b48" stroke-width="2"/>
+        <!-- Upper gold gallery rail -->
+        <path d="M36 184 Q78 179 124 194" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="3.2"/>
+        <!-- Three arched glowing admiral cabin windows -->
+        <path d="M40 207 V195 Q48 189 56 195 V207 Z" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.2"/>
+        <path d="M64 208 V196 Q72 190 80 196 V208 Z" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.2"/>
+        <path d="M88 210 V198 Q96 192 104 198 V210 Z" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.2"/>
+        <!-- Twin stern lanterns -->
+        <g id="flagship-lantern-left">
+          <rect x="20" y="146" width="15" height="19" rx="5" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.6"/>
+          <path d="M18 146 L27.5 137 L37 146 Z" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="2.2"/>
+          <path d="M27.5 165 V173" stroke="#1b2b48" stroke-width="3"/>
+        </g>
+        <g id="flagship-lantern-right">
+          <rect x="38" y="152" width="12" height="15" rx="4" fill="#ffe88a" stroke="#1b2b48" stroke-width="2.3"/>
+          <path d="M37 152 L44 145 L51 152 Z" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="2"/>
+        </g>
+      </g>
+
+      <!-- Main grand hull body -->
+      <path id="flagship-hull-base" d="M28 212 L134 216 Q216 226 350 196 L380 186 Q366 240 326 270 Q274 298 190 298 Q106 298 62 268 L28 238 Z" fill="url(#rn-flagship-wood)"/>
+
+      <!-- Royal Navy blue upper gun deck band -->
+      <path id="flagship-hull-stripe-blue" d="M31 214 L134 218 Q216 228 349 198 L376 189 L369 212 Q226 250 31 232 Z" fill="url(#rn-flagship-blue)" stroke="none"/>
+
+      <!-- Upper ivory gunport stripe -->
+      <path id="flagship-hull-stripe-ivory-1" d="M34 228 Q212 248 368 210 L363 226 Q212 264 38 242 Z" fill="#fff7e2" stroke="none"/>
+
+      <!-- Lower royal blue trim stripe -->
+      <path id="flagship-hull-stripe-blue-2" d="M40 244 Q212 268 361 228 L355 241 Q212 280 46 255 Z" fill="#18458f" stroke="none"/>
+
+      <!-- Lower ivory gunport stripe -->
+      <path id="flagship-hull-stripe-ivory-2" d="M48 256 Q212 281 353 243 L346 256 Q212 293 57 267 Z" fill="#fff7e2" stroke="none"/>
+
+      <!-- Wood planking seams -->
+      <g id="flagship-hull-planks" fill="none" stroke="#5b280b" stroke-width="2.1" opacity="0.55">
+        <path d="M84 278 Q194 296 318 268"/>
+        <path d="M118 290 Q206 300 288 282"/>
+      </g>
+
+      <!-- Crisp outer contour -->
+      <path d="M28 212 L134 216 Q216 226 350 196 L380 186 Q366 240 326 270 Q274 298 190 298 Q106 298 62 268 L28 238 Z" fill="none" stroke="#1b2b48" stroke-width="3.8"/>
+
+      <!-- Ornate gold gunwale molding -->
+      <path id="flagship-hull-trim-gold" d="M27 212 L134 216 Q216 226 350 196 L381 185" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="7.8"/>
+      <path d="M27 212 L134 216 Q216 226 350 196 L381 185" fill="none" stroke="#1b2b48" stroke-width="2"/>
+
+      <!-- Gilded royal crown figurehead at bow -->
+      <g id="flagship-figurehead">
+        <path d="M368 194 Q388 190 390 175 Q392 162 378 166 Q370 168 374 177" fill="none" stroke="url(#rn-flagship-gold)" stroke-width="6.8"/>
+        <path d="M372 167 L371 159 L377 162 L381 156 L385 162 L391 159 L389 167 Z" fill="url(#rn-flagship-gold)" stroke="#1b2b48" stroke-width="1.9"/>
+      </g>
+    </g>
+
+    <!-- Double-deck broadside cannons -->
+    <g id="flagship-cannons" stroke="#1b2b48" stroke-width="2" stroke-linejoin="round">
+      <!-- Upper deck (4 cannons) -->
+      <g id="flagship-cannon-u1">
+        <rect x="116" y="229" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="128" cy="235" r="3.4" fill="#465161"/>
+      </g>
+      <g id="flagship-cannon-u2">
+        <rect x="166" y="232" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="178" cy="238" r="3.4" fill="#465161"/>
+      </g>
+      <g id="flagship-cannon-u3">
+        <rect x="216" y="230" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="228" cy="236" r="3.4" fill="#465161"/>
+      </g>
+      <g id="flagship-cannon-u4">
+        <rect x="266" y="223" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="278" cy="229" r="3.4" fill="#465161"/>
+      </g>
+      <!-- Lower deck (3 cannons staggered) -->
+      <g id="flagship-cannon-l1">
+        <rect x="142" y="258" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="154" cy="264" r="3.4" fill="#465161"/>
+      </g>
+      <g id="flagship-cannon-l2">
+        <rect x="192" y="260" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="204" cy="266" r="3.4" fill="#465161"/>
+      </g>
+      <g id="flagship-cannon-l3">
+        <rect x="242" y="255" width="16" height="12" rx="3" fill="#232933" stroke="#d9a026" stroke-width="2"/>
+        <circle cx="254" cy="261" r="3.4" fill="#465161"/>
+      </g>
+    </g>
+
+    <!-- Royal medallions & anchor -->
+    <g id="flagship-details" stroke="#1b2b48" stroke-width="2" stroke-linejoin="round">
+      <circle cx="62" cy="224" r="5.5" fill="url(#rn-flagship-gold)"/>
+      <circle cx="330" cy="212" r="5.2" fill="url(#rn-flagship-gold)"/>
+      <g id="flagship-anchor" fill="none" stroke="#313d4f" stroke-width="3.2" stroke-linecap="round">
+        <path d="M332 232 V252"/>
+        <path d="M322 246 Q332 259 342 246"/>
+        <path d="M326 236 H338"/>
+      </g>
+    </g>
+  </g>
+</svg>

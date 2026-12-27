@@ -10,7 +10,7 @@
 | คำถามแบบรูปและเสียงอ่าน | `ui/quiz-ui.js` | `renderQuestionPicture`, `renderChoice`, `speakQuestion` ดู `chestReading` เป็นตัวอย่างปุ่มฟังซ้ำ โดยแยกสถานะการฟังของหีบออกจากหน้าอื่น |
 | ตัวเลือกที่ตอบผิด | `quiz-picture.css`, `ui/quiz-ui.js`, `ui/shop-ui.js` | ใช้ `disabled` คู่กับ `.missedPicture` สำหรับกากบาทแดงและป้องกันการกดซ้ำ ตรวจขอบเขตตัวเลือก CSS ของ `#gate` และ `dialog.fishShopGate` |
 | โจทย์ทิศทางและร้านค้า | `gameplay/shop-engine.js`, `ui/shop-ui.js`, `fish-shop.css` | ดู `ShopUI.openDirectionGate`, `computeRelativeTurn`, `evaluateTrade` และ `buildTradeShop` ก่อนเพิ่มตรรกะหรือหน้าร้าน |
-| ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, `art/currency-icons.js` สำหรับปลาและขนมปังข้าง `#foodCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
+| ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, `art/currency-icons.js` สำหรับปลาและขนมปังข้าง `#foodCount` และ `art/broken-cannon.svg` กับ `core/cannon-status.js` สำหรับยอดปืนพัง `#brokenCannonCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
 | แอนิเมชัน | `animation.css`, `animation.js` หรือ CSS ของหน้าต้นแบบ | ค้นชื่อคลาสหรือ `@keyframes` ของเอฟเฟกต์เดิม ตรวจการหยุดเมื่อปิดหน้าและเปิดซ้ำ |
 
 ## วิธีเทียบหน้าตา

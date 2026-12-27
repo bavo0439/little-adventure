@@ -55,6 +55,18 @@ function walk(a,b,done,track,startAt=0){
  }
  walking=requestAnimationFrame(tick)
 }
+// Advance one waypoint at a time so neither vessel cuts a corner across land.
+function advanceShip(pos,points,speed,elapsed,direction){
+ const p=points[0],dx=p.x-pos.x,dy=p.y-pos.y,d=Math.hypot(dx,dy);
+ const f=d?Math.min(1,Math.min(elapsed,100)*speed/1000/d):1;
+ pos.x+=dx*f;pos.y+=dy*f;
+ if(direction&&Math.abs(dx)>1){
+   const transform='scale('+(dx<0?-1:1)+' 1)';
+   if(direction.getAttribute?.('transform')!==transform)direction.setAttribute('transform',transform)
+ }
+ if(f===1)points.shift();
+ return d*f
+}
 function sail(dest,done){
  if(land)return;
  const points=path(dest);if(!points)return hint('แตะน้ำทะเลหรือท่าเรือไม้นะ');
@@ -62,10 +74,11 @@ function sail(dest,done){
  let last=performance.now();
  function tick(now){
  const wasInRange=scopeStatus==='ready';
- const p=points[0],dx=p.x-state.x,dy=p.y-state.y,d=Math.hypot(dx,dy),f=d?Math.min(1,Math.min(now-last,100)*.52/d):1;last=now;
- state.x+=dx*f;state.y+=dy*f;position();
- if(Math.abs(dx)>1)$('direction').setAttribute('transform','scale('+(dx<0?-1:1)+' 1)');
- if(f===1)points.shift();
+ const traveled=advanceShip(state,points,shipSpeedPerSecond,now-last,$('direction'));
+ last=now;
+ if(traveled>0&&!state.startedSailing)state.startedSailing=true;
+ CurrencyManager.travel(traveled);
+ position();
  // Pause when entering range so a child can use the binoculars before sailing past.
  if(!wasInRange&&scopeStatus==='ready'){pausePlay();hint();return}
  if(wasInRange&&scopeStatus!=='ready')hint();

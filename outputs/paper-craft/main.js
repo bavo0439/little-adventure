@@ -21,7 +21,9 @@ function init(previous){
  for(let j=state.life;j<maxLife;j++)$('lives').children[j].classList.add('lost');
  const water=$('water');
  if(!water.firstElementChild)water.innerHTML=Array.from({length:204},(_,i)=>'<use href="#wave" opacity=".48" transform="translate('+(i%17*150+65)+' '+(Math.floor(i/17)*130+65+30*Math.sin(i))+') scale(.68)"/>').join('');
- draw();save();
+ draw();RoyalNavy.start();save();
+ const prize=state.islands[skullIndex(state)].bonuses?.find(item=>item.opened);
+ if(prize)return showSkullVictory(prize);
  const pending=state.islands[state.ashore];
  if(!state.life&&pending?.finishChest){
    if(pending.count===CHEST_SIZE)chestLoss();
@@ -44,6 +46,9 @@ $('again').onclick=()=>{$('end').close();chooseLevel()};$('end').oncancel=e=>e.p
 window.onresize=()=>{if(state)camera()};
 state=fishingDemo?fresh('normal'):SaveManager.load();
 if(FreeSail.active&&!BossScene.preview)state??=fresh();
-if(Advanced.active)Advanced.home();
+if(Advanced.active){
+ if(new URLSearchParams(location.search).get('miniGames')==='1')Advanced.miniGames();
+ else Advanced.home()
+}
 else {if(state)init();else chooseLevel();Advanced.restore()}
 if(fishingDemo&&!Advanced.active&&!FreeSail.active)FishingGame.open(true)

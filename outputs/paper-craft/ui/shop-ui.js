@@ -246,10 +246,10 @@ const ShopUI=(()=>{
    const topBar=document.createElement('div');
    topBar.className='fishShopTop';
 
-   // Shared top frame ordered left to right: output total -> input total -> Deal handshake button.
+   const coinFirst=(out,into)=>inputKey==='coin'?[into,out]:[out,into];
    const totalsBar=document.createElement('div');
    totalsBar.className='fishShopTotals';
-   totalsBar.setAttribute('aria-label',`${cfg.output.totalAria}, ${cfg.input.totalAria}, and Deal`);
+   totalsBar.setAttribute('aria-label',coinFirst(cfg.output.totalAria,cfg.input.totalAria).join(', ')+', and Deal');
 
    function amountView(role,inventory){
      const currency=cfg[role]
@@ -284,6 +284,30 @@ const ShopUI=(()=>{
      tradeError=null;
    }
    let holdTimer=0;
+   let penaltyTimer=0;
+   function clearPenalty(){
+     if(!penaltyTimer)return;
+     clearTimeout(penaltyTimer);
+     penaltyTimer=0;
+     screen.querySelector('.shopPenalty')?.remove();
+   }
+   function showPenalty(outcome){
+     const amount=outcome.penalty;
+     if(!amount)return;
+     const currency=outcome.penaltyKey===inputKey?cfg.input:cfg.output;
+     const overlay=block(screen,'shopPenalty','');
+     overlay.dataset.currency=currency.key;
+     overlay.setAttribute('role','status');
+     const label=block(overlay,'penaltyAmount','−'+amount);
+     label.style.setProperty('--digits',String(amount).length);
+     overlay.insertAdjacentHTML('beforeend',currency.icon(currency.invAria));
+     return new Promise(resolve=>{
+       penaltyTimer=setTimeout(()=>{
+         clearPenalty();
+         resolve();
+       },1200);
+     });
+   }
    const reelTimers=[];
    function clearTradeTimers(){
      clearTimeout(holdTimer);
@@ -303,7 +327,7 @@ const ShopUI=(()=>{
      label.textContent='คลัง'
      invOutput=amountView('output',true)
      invInput=amountView('input',true)
-     invBar.append(label,invOutput.wrap,invInput.wrap)
+     invBar.append(label,...coinFirst(invOutput.wrap,invInput.wrap))
    }
 
    function sync(currency){
@@ -355,6 +379,11 @@ const ShopUI=(()=>{
      });
 
      if(realMode&&!outcome.ok){
+       if(outcome.reason==='rejected-stock'&&inputKey==='coin'){
+         const message=tradeError??=block(screen,'tradeError','');
+         message.setAttribute('role','alert');
+         message.textContent='เหรียญไม่พอจ่ายค่าปรับ 1 เหรียญ กรุณาปรับจำนวนขนมปัง';
+       }
        if(outcome.tilt)applyTilt(outcome.tilt,outcome.tiltRole);
        recordOutcome(outcome);
        return;
@@ -375,12 +404,12 @@ const ShopUI=(()=>{
        tradeLocked=true;
        screen.dataset.dealLocked='true';
        screen.dataset.stockLeft=String(afterIn);
-       showResult(outcome);
+       const penaltyDone=showResult(outcome);
 
        invBar.dataset.animState='spinning';
        const outDone=animateReel(invOutput.value,beforeOut,afterOut,'up',reelTimers);
        const inDone=animateReel(invInput.value,beforeIn,afterIn,'down',reelTimers);
-       Promise.all([outDone,inDone]).then(()=>{
+       Promise.all([outDone,inDone,penaltyDone]).then(()=>{
          if(token!==visitToken||!screen.open)return;
          invBar.dataset.animState='holding';
          screen.dataset.holdStartedAt=String(Date.now());
@@ -401,11 +430,13 @@ const ShopUI=(()=>{
      dealt=true;
      applyTilt(outcome.tilt,outcome.tiltRole);
      recordOutcome(outcome);
-     totals[inputKey]=outcome.adjustedInput;
-     sync(inputKey);
+     const goodsKey=inputKey==='coin'?outputKey:inputKey;
+     totals[goodsKey]=inputKey==='coin'?outcome.netReward:outcome.required;
+     sync(goodsKey);
+     return showPenalty(outcome);
    };
 
-   totalsBar.append(output.wrap,input.wrap,dealBtn);
+   totalsBar.append(...coinFirst(output.wrap,input.wrap),dealBtn);
    topBar.append(totalsBar);
    if(invBar)topBar.append(invBar);
    menuBack(()=>screen.close(),topBar);
@@ -440,6 +471,7 @@ const ShopUI=(()=>{
        const next=Math.max(0,Math.min(limit,totals[key]+delta))
        if(next===totals[key])return
        totals[key]=next
+       clearPenalty()
        dealt=false
        clearTilt()
        clearTradeError()
@@ -510,6 +542,7 @@ const ShopUI=(()=>{
    return {
      start,
      cleanup(){
+       clearPenalty();
        clearTimeout(dealPulse);
        clearTradeTimers();
        window.removeEventListener('resize',onResize);

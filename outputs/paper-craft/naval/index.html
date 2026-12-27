@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Adventure · Naval Fight</title>
+<style>
+#loading {
+  position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:14px;
+  background:radial-gradient(ellipse at 50% 80%,#146576,#10223a 85%);
+  color:#fff5d6; font:bold clamp(18px,4vmin,32px) system-ui; text-align:center
+}
+#loading::before { content:"⚓︎"; color:#ffcf64; font:64px/1 Georgia,serif }
+#loading progress { width:min(72vw,370px); height:20px; accent-color:#ffcb54 }
+#loading button { border:2px solid #6b391d; border-radius:16px; padding:8px 26px; background:#ffcf64; color:#412617; font:inherit }
+#loading + #clashStage { visibility:hidden }
+#loading + #clashStage * { animation-play-state:paused!important }
+body { margin:0; background:#10223a; display:grid; place-items:center; height:100vh; height:100dvh }
+#clashStage { position:relative; width:min(100vw,177.77778vh); width:min(100vw,177.77778dvh); overflow:hidden }
+#clashStage > svg { display:block; width:100%; user-select:none; touch-action:manipulation; overflow:hidden }
+#deckLayer { position:absolute; inset:0; height:100%; transform:translateZ(0); contain:paint }
+#washStrip { display:none; transform:translateZ(0); position:absolute; pointer-events:none; top:37.77777778%; width:100%; height:62.22222222% }
+@media (prefers-reduced-motion:no-preference) and (pointer:coarse), (prefers-reduced-motion:no-preference) and (max-width:960px) {
+  #clashStage.cachedWash #washStrip {display:block}
+  #clashStage.cachedWash :is(.hullWash,.seaBand,.depthShade) {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sailWind { animation:canvasBreeze 5.6s ease-in-out infinite; animation-delay:var(--lag) }
+  @keyframes canvasBreeze {
+    0%,100% { transform:translate(-1px,3px) }
+    50% { transform:translate(1px,-4px) }
+  }
+  @keyframes pennant {
+    0%,100% { transform:skewY(-1.6deg) scaleX(.975) }
+    50% { transform:skewY(1.6deg) }
+  }
+  .flagWind { transform-origin:102px 296px; animation:pennant 2.8s ease-in-out -.35s infinite }
+  /* Keep the PNG and its six SVG guns on one waterline pivot. */
+  svg { --swell:5.6s }
+  .navyMotion {
+    transform-origin:800px 406px;
+    animation:navyLift var(--swell) ease-in-out infinite, navyRoll var(--swell) ease-in-out -1.4s infinite;
+  }
+  @keyframes navyLift { 0%,100%{translate:0 4px} 50%{translate:0 -4px} }
+  @keyframes navyRoll { 0%,100%{rotate:-.22deg} 50%{rotate:.22deg} }
+  /* Each crest breaks as its section of the hull settles into the swell. */
+  .hullWash { display:inline; pointer-events:none }
+  .hullWash use { animation:breakOver var(--swell) ease-in-out var(--phase) infinite }
+  .hullWash .spray { animation-name:seaSpray }
+  .hullWash .froth { animation-name:foamTrail }
+  @keyframes breakOver {
+    0%,100% { transform:scale(1,1); opacity:.94 }
+    19% { transform:translate(-6px,3px) scale(1.17,.42); opacity:.55 }
+    52% { transform:translate(-10px,4px) scale(1.1,.2); opacity:.08 }
+    82% { transform:translate(5px,1px) scale(.76,.52); opacity:.52 }
+  }
+  @keyframes seaSpray {
+    0%,100% { transform:translate(0,-3px); opacity:.85 }
+    6% { transform:translate(5px,-9px); opacity:.72 }
+    15% { transform:translate(14px,13px); opacity:0 }
+    93% { transform:translate(-3px,12px); opacity:0 }
+  }
+  @keyframes foamTrail {
+    0%,100% { transform:scale(.85,1); opacity:.65 }
+    16% { transform:translate(-8px,4px) scale(1.1,.88); opacity:.9 }
+    55% { transform:translate(-24px,8px) scale(1.24,.45); opacity:.12 }
+    80% { transform:translate(4px,2px) scale(.65,.52); opacity:.28 }
+  }
+  .seaBand {
+    transform-origin:800px 530px;
+    animation:seaDrift var(--swell) ease-in-out infinite;
+  }
+  .midWater { animation-delay:-4.8s }
+  .nearWater { animation-delay:-4s; animation-duration:5s }
+  .whitecaps { animation-delay:-4.65s }
+  @keyframes seaDrift {
+    0%,100% { transform:translate(-14px,6px) scaleX(1.022) }
+    50% { transform:translate(14px,-6px) scaleX(1.022) }
+  }
+}
+/* Keep waves and combat moving without repainting the masked sails and filtered deck. */
+@media (pointer:coarse), (max-width:960px) {
+  .sailWind { display:none }
+  .flagWind,.navyMotion { animation:none }
+}
+#retreat{background:#fff1c9;color:#492718;border:4px solid #65391e;border-radius:24px;padding:clamp(16px,4vw,36px);text-align:center;font:bold clamp(19px,4vw,30px) Tahoma,system-ui}
+#retreat::backdrop{background:#07162db5}
+#retreat form{display:flex;gap:16px;margin-top:22px}
+#retreat button{flex:1;min-height:48px;border:2px solid #532e17;border-radius:16px;background:#af3924;color:white;font:inherit;box-shadow:0 4px #532e17;cursor:pointer}
+#retreat button:last-child{background:#146754}
+#retreat button:active{transform:translateY(3px);box-shadow:none}
+body:has(#retreat[open]) svg *{animation-play-state:paused!important}
+</style>
+<div id="loading">
+  <span role="status">กำลังเตรียมเรือรบ…</span>
+  <progress aria-label="ความคืบหน้าการโหลด" value="0" max="1"></progress>
+  <button hidden>ลองอีกครั้ง</button>
+</div>
+<div id="clashStage" role="group" aria-label="มุมมองจากดาดฟ้าโจรสลัดไปยังกราบเรือราชนาวี ปืนโจรสลัดสามกระบอก ปืนราชนาวีหกกระบอก">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" aria-hidden="true">
+<defs>
+  <image id="scene" href="scene.png" width="1600" height="900" preserveAspectRatio="none"/>
+  <!-- Soft edges limit motion to the free hems between the stays. -->
+  <radialGradient id="hemFade">
+    <stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <mask id="portHems" maskUnits="userSpaceOnUse" x="0" y="-12" width="650" height="145">
+    <ellipse cx="205" cy="34" rx="94" ry="34" fill="url(#hemFade)"/>
+    <ellipse cx="560" cy="63" rx="72" ry="58" fill="url(#hemFade)"/>
+  </mask>
+  <mask id="mainHem" maskUnits="userSpaceOnUse" x="640" y="-12" width="270" height="160">
+    <ellipse cx="777" cy="74" rx="130" ry="72" fill="url(#hemFade)"/>
+  </mask>
+  <mask id="forwardHems" maskUnits="userSpaceOnUse" x="940" y="-12" width="650" height="160">
+    <ellipse cx="1026" cy="66" rx="74" ry="60" fill="url(#hemFade)"/>
+    <ellipse cx="1241" cy="73" rx="65" ry="60" fill="url(#hemFade)"/>
+    <ellipse cx="1460" cy="61" rx="90" ry="55" fill="url(#hemFade)"/>
+  </mask>
+  <clipPath id="distance"><rect width="1600" height="437"/></clipPath>
+  <clipPath id="sea"><rect y="436" width="1600" height="464"/></clipPath>
+  <clipPath id="near"><rect y="679" width="1600" height="221"/></clipPath>
+  <linearGradient id="depth" x2="0" y2="1">
+    <stop stop-color="#128dad" stop-opacity="0"/><stop offset="1" stop-color="#064571" stop-opacity=".44"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#distance)"><g class="navyMotion">
+  <use id="farScene" href="#scene" transform="translate(-280 -435) scale(1.35)"/>
+  <g mask="url(#portHems)"><use class="sailWind" style="--lag:-1.6s" href="#farScene"/></g>
+  <g mask="url(#mainHem)"><use class="sailWind" style="--lag:-1.2s" href="#farScene"/></g>
+  <g mask="url(#forwardHems)"><use class="sailWind" style="--lag:-.8s" href="#farScene"/></g>
+</g></g>
+<g clip-path="url(#sea)">
+  <use href="#scene" transform="translate(-280 436) scale(1.35 3.77) translate(0 -645.2)"/>
+<linearGradient id="swell" x2="0" y2="1">
+    <stop stop-color="#45b5bd"/><stop offset="1" stop-color="#14638c"/>
+  </linearGradient>
+  <path class="seaBand" fill="url(#swell)" d="M0 496 Q120 455 230 490 T463 493 Q620 437 760 488 T1035 475 Q1110 455 1200 495 T1420 490 Q1500 460 1600 485 V900 H0Z"/>
+  <path class="seaBand midWater" fill="#2584a2" d="M0 532 Q100 477 212 520 T490 523 Q611 491 702 532 T930 541 Q1080 469 1180 508 T1390 521 Q1500 483 1600 522 V900 H0Z"/>
+  <path class="seaBand nearWater" fill="#49acb6" d="M0 590 Q120 543 250 586 T475 575 Q530 552 653 580 Q529 570 498 589 T233 610 Q120 575 0 610Z M750 617 Q900 528 1045 566 T1335 560 Q1470 515 1600 576 V618 Q1430 566 1354 589 T1040 583 Q911 558 750 617Z"/>
+  <path class="seaBand whitecaps" fill="#a3e3df" d="M238 488 Q302 511 398 503 Q329 531 238 488 M491 483 Q600 441 696 469 Q608 453 491 483 M895 550 Q1020 479 1112 499 Q1031 492 895 550 M1380 524 Q1500 481 1595 520 Q1499 496 1380 524 M382 610 Q487 551 552 570 Q493 567 382 610 M1000 557 Q1121 603 1274 574 Q1158 616 1000 557"/>
+  <rect class="depthShade" y="436" width="1600" height="464" fill="url(#depth)"/>
+</g>
+<defs>
+  <g id="hullCrest">
+    <path fill="#77c7d4" d="M-93 5Q-50 2-27-13Q-6-32 14-13Q26-19 37-8Q51 1 86 5Q36 2 20 6Q-3 12-24 3Q-40-2-93 5Z"/>
+    <path fill="#e3f8f6" d="M-86 5Q-50 0-27-14Q-6-33 14-14Q27-19 37-8Q50 0 79 4Q44 4 28-3Q20-7 17-4Q11 1 4-7Q-6-18-25-9Q-51 3-86 5Z"/>
+  </g>
+  <g id="hullSpray" fill="#ecfcfa">
+    <path d="M-8-22Q-22-29-17-33Q-12-37-8-22M17-16Q21-28 26-25Q30-21 17-16"/>
+    <circle cx="6" cy="-32" r="2.8"/><circle cx="-31" cy="-23" r="2"/>
+  </g>
+  <g id="hullFoam" fill="#d4f6f5">
+    <path d="M-98 0Q-68 7-46 3T-7 4Q10 9 40 2T96 1Q77 0 49 6T-9 9Q-22 5-45 8T-98 0"/>
+    <ellipse cx="-55" cy="13" rx="8" ry="2"/><ellipse cx="26" cy="12" rx="5" ry="2"/>
+    <circle cx="60" cy="8" r="2.6"/>
+  </g>
+</defs>
+<g class="navyMotion hullWash" display="none" aria-hidden="true">
+  <g transform="translate(347 409) scale(-.88 .82)" style="--phase:-.55s">
+    <use href="#hullCrest"/><use class="spray" href="#hullSpray"/>
+  </g>
+  <g transform="translate(650 417) scale(.78 .55)" style="--phase:-.23s">
+    <use href="#hullCrest"/>
+  </g>
+  <g transform="translate(1016 409) scale(1.06 .93)" style="--phase:-5.43s">
+    <use href="#hullCrest"/><use class="spray" href="#hullSpray"/>
+  </g>
+  <g transform="translate(1338 407) scale(.92 1.18)" style="--phase:-5.06s">
+    <use href="#hullCrest"/><use class="spray" href="#hullSpray"/>
+  </g>
+  <g transform="translate(239 414) scale(.81 1)" style="--phase:-.64s"><use class="froth" href="#hullFoam"/></g>
+  <g transform="translate(490 425)" style="--phase:-.36s"><use class="froth" href="#hullFoam"/></g>
+  <g transform="translate(806 426) scale(1.23 .86)" style="--phase:0s"><use class="froth" href="#hullFoam"/></g>
+  <g transform="translate(1166 424) scale(.92 1)" style="--phase:-5.27s"><use class="froth" href="#hullFoam"/></g>
+</g>
+</svg>
+<canvas id="washStrip" aria-hidden="true"></canvas>
+<svg id="deckLayer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs>
+  <clipPath id="flagOnly"><rect x="101" y="180" width="250" height="230"/></clipPath>
+  <clipPath id="withoutFlag"><path clip-rule="evenodd" d="M0 0H1600V1020H0Z M102 180H351V410H102Z"/></clipPath>
+  <linearGradient id="iron">
+    <stop stop-color="#192338"/><stop offset=".24" stop-color="#526782"/>
+    <stop offset=".39" stop-color="#768ca4"/><stop offset=".52" stop-color="#465770"/>
+    <stop offset=".85" stop-color="#29364d"/><stop offset="1" stop-color="#152339"/>
+  </linearGradient>
+  <linearGradient id="brass">
+    <stop stop-color="#af5923"/><stop offset=".33" stop-color="#ffed91"/>
+    <stop offset=".6" stop-color="#ffbc47"/><stop offset="1" stop-color="#be6323"/>
+  </linearGradient>
+  <g id="navy" stroke="#172132" stroke-width="4" fill="url(#iron)">
+    <ellipse cy="12" rx="30" ry="19" fill="#170d16" opacity=".38" stroke="none"/>
+    <path d="M-22 -8 H22 L26 7 H-26Z"/>
+    <ellipse cy="6" rx="26" ry="24"/>
+    <path d="M-20 -3 Q-12 -17 5 -14" fill="none" stroke="#adc4cf" stroke-linecap="round"/>
+    <ellipse cy="7" rx="16" ry="15" fill="#101524"/>
+  </g>
+  </defs><g class="navyMotion"><g id="fleet" transform="translate(-280 -435) scale(1.35)"></g></g>
+<g clip-path="url(#withoutFlag)"><image id="pirateDeck" href="pirate-deck.png" y="120" width="1600" height="900" preserveAspectRatio="none"/></g>
+<g class="flagWind"><g clip-path="url(#flagOnly)"><use href="#pirateDeck"/></g></g>
+<defs>
+  <!-- Both torch layers pivot at the top of the wrapped cloth. -->
+ <g id="stick" stroke-linejoin="round" stroke-linecap="round" transform="scale(5.25)">
+  <path d="M-9 26 L-6 148 Q-5 156 3 154 Q8 153 7 146 L10 26Z" fill="#ae592d" stroke="#4a281f" stroke-width="3.4"/>
+  <path d="M-7 42L-4 147Q-2 153 2 150L3 44Z" fill="#e69848"/>
+  <path d="M-4 52L-3 87M-2 94V99" fill="none" stroke="#ffd080" stroke-width="2.4"/>
+  <path d="M-8 43 Q0 50 8 47L8 39H-8Z" fill="#733725"/>
+  <g stroke="#4a281f" stroke-width="3">
+    <path d="M-16 6Q-18 -3 -10 -4Q5 -9 15 -3Q20 2 16 9L12 35Q11 43 0 43Q-14 44 -13 34Z" fill="#b97542"/>
+    <path d="M-14 22Q-3 29 14 28L13 37Q9 46 -10 41Q-16 40 -14 22Z" fill="#e9ad63"/>
+    <path d="M-17 13Q-11 10 15 18L15 29Q12 34 -14 26Q-17 25 -17 13Z" fill="#ffdb96"/>
+    <path d="M-16 8L16 0Q21 10 16 14L-13 21Q-19 21 -16 8Z" fill="#f9c477"/>
+    <path d="M-16 11Q-22 1 -15 -3Q-1 -9 15 -4Q20 -2 18 5Q1 5 -16 11Z" fill="#ffe3a0"/>
+  </g>
+  <path d="M-12 3L-5 1 M-11 14L-5 13 M-9 23L-3 24" fill="none" stroke="#fff4ce" stroke-width="2.7"/>
+</g>
+
+ <g id="flame">
+   <image href="torch-flame-open.png" x="-378" y="-454" width="756" height="1344"/>
+   <animateTransform attributeName="transform" type="scale" values="1 1;.9 1.12;1.06 .94;1 1" dur=".49s" repeatCount="indefinite"/>
+ </g>
+ <!-- The visible ball is 448 pixels across in a 512 pixel square. -->
+ <image id="ball" href="cannonball.png" x="-256" y="-256" width="512" height="512"/>
+ <radialGradient id="gunShadow"><stop stop-color="#301b16" stop-opacity=".67"/><stop offset="1" stop-color="#301b16" stop-opacity="0"/></radialGradient>
+</defs><g id="cannonLayer" pointer-events="none"></g><g id="deck"></g>
+<style>
+[role=button]{cursor:pointer;touch-action:manipulation}
+[role=button]:focus-visible{outline:3px solid #ffce66}
+[data-hit=false] .hit,[data-hit=true] .ready{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .smoke{animation:drift 2.6s ease-out infinite;pointer-events:none}
+ @keyframes drift{
+  0%{opacity:0;transform:translate(0,0) scale(.55)}
+  22%{opacity:.68}
+  100%{opacity:0;transform:translate(16px,-96px) scale(1.6)}
+ }
+}
+</style>
+<defs>
+ 
+ <radialGradient id="flare">
+  <stop stop-color="#fffde2"/><stop offset=".35" stop-color="#ffd348"/><stop offset=".67" stop-color="#ff7129" stop-opacity=".8"/><stop offset="1" stop-color="#ff5910" stop-opacity="0"/>
+ </radialGradient>
+</defs>
+<g id="ui"></g><g id="fx" pointer-events="none"></g>
+</svg>
+</div>
+<dialog id="retreat" aria-labelledby="retreatTitle">
+  <div id="retreatTitle">จะหนีจริงๆ เหรอกัปตัน</div>
+  <form method="dialog"><button value="flee">หนี</button><button value="resume" autofocus>สู้ต่อ</button></form>
+</dialog>
+<script src="../core/config.js"></script><script src="../core/cannon-status.js"></script><script src="../art/currency-icons.js"></script><script src="math.js"></script><script src="../ui/fps-monitor.js"></script><script src="fight.js"></script><script src="loading.js"></script></html>
+
+
+
+
+

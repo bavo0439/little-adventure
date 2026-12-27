@@ -63,6 +63,7 @@ const FoldGenerator=(()=>{
    ]
  }
  function describe(folds,shape,p,turn){
+   if(cornerNames[shape])return cornerNames[shape]+' กลางแผ่น'
    const i=shapes.indexOf(shape);
    const crease=p.kind==='right'||p.kind==='bottomFold'||p.kind==='corner';
    const name=(crease?joined:p.kind==='inside'?names:halves)[i];
@@ -70,25 +71,30 @@ const FoldGenerator=(()=>{
    const rotated={left:'ริมบนและล่าง',top:'ริมซ้ายและขวา',right:'แนวกึ่งกลางตามขวาง',bottomFold:'แนวกลางตามยาว'}
    return name+' '+count+' รูป '+(turn%2 && rotated[p.kind] || p.location)
  }
- function create(base,shape,p,offset){
+ const range=(min,max)=>pick(Array.from({length:max-min+1},(_,i)=>min+i))
+ const cornerNames={step:'กากบาท',chamfer:'แปดเหลี่ยม'}
+ function create(base,shape,p,fixedX){
    const folds=base.fold===1?1:2;
-   const other=pick(places(folds).filter(v=>v.kind!==p.kind));
-   const second=pick(shapes.filter(v=>v!==shape));
-   // Vary the distance along an edge, never across it or out of bounds.
+   const h=folds===1?100:50
+   const second=pick(shapes.filter(v=>v!==shape))
+   // Pair each shape with both positions so neither alone reveals the answer.
+   const x=fixedX??range(15,35),y=fixedX===undefined?range(15,h-15):h/2
    function place(point){
-     const {x,y,kind}=point;
-     if(kind==='corner')return point;
-     if(kind==='left'||kind==='right')return {...point,y:y+offset};
-     return {...point,x:x+offset}
+     return {...point,x:point.x===25?x:point.x,y:point.y===h/2?y:point.y}
    }
-   const third=shapes.find(s=>s!==shape&&s!==second);
-   const far=pick(places(folds).filter(v=>v.kind!==p.kind&&v.kind!==other.kind));
-   const variants=shuffle([[shape,p],[second,p],[third,other],[second,far]]);
-   const k=variants.findIndex(([s,pos])=>s===shape&&pos===p);
-   const a=variants.map(([s,pos])=>describe(folds,s,pos,base.turn));
+   const target=place(p)
+   const radius=p.kind==='corner'?range(12,24):null
+   const axis=['left','right'].includes(p.kind)?'y':p.kind==='inside'?pick(['x','y']):'x'
+   const limit=axis==='x'?50:h
+   const other=radius
+     ?place(pick(places(folds).filter(v=>['right','bottomFold'].includes(v.kind))))
+     :{...target,[axis]:target[axis]+(target[axis]<=limit/2?1:-1)*range(7,10)}
+   const variants=shuffle([[shape,target],[second,target],[cornerNames[shape]?pick(shapes.filter(s=>s!==second)):shape,other],[second,other]])
+   const k=variants.findIndex(([s,pos])=>s===shape&&pos===target);
+   const a=variants.map(([s,pos],i)=>'ภาพที่ '+(i+1)+' '+describe(folds,s,pos,base.turn));
    const paper=variants.map(([s,pos])=>{
-     const {x,y,kind}=place(pos);
-     return {shape:s,x,y,kind}
+     const {x,y,kind}=pos;
+     return kind==='corner'?{shape:s,x,y,kind,radius}:{shape:s,x,y,kind}
    });
    return {...base,paper,a,k,q:'กระดาษพับซ้อนกัน '+(2**folds)+' ชั้น ตัดส่วนสีส้มออกทุกชั้น เมื่อคลี่ออกจนหมดจะเป็นรูปใด'}
  }
@@ -97,7 +103,11 @@ const FoldGenerator=(()=>{
    bevel:[[0,0],[.2,1],[.57,1],[1,0]],
    stair:[[0,0],[.16,.6],[.43,.6],[.43,1],[.87,1],[.87,0]],
    hook:[[0,0],[.35,.85],[.35,.32],[.59,.32],[.59,1],[1,1],[1,0]],
-   zigzag:[[0,0],[.29,1],[.55,.42],[.78,.92],[1,0]]
+   zigzag:[[0,0],[.22,1],[.52,.3],[.78,.62],[1,0]],
+   wedge:[[0,0],[.3,1],[1,0]],
+   tower:[[0,0],[0,.45],[.18,.45],[.18,1],[.55,1],[.55,.45],[1,.45],[1,0]],
+   crown:[[0,0],[.18,.58],[.34,.28],[.51,1],[.7,.28],[.86,.88],[1,0]],
+   ramp:[[0,0],[0,1],[.38,1],[.65,.48],[1,.48],[1,0]]
  }
  function complex(base,session){
    const height=base.fold===1?100:50
@@ -105,27 +115,35 @@ const FoldGenerator=(()=>{
    const opposite={left:'right',right:'left',top:height===50?'bottomFold':'bottomEdge',bottomFold:'top',bottomEdge:'top'}
    const vertical=edge==='left'||edge==='right'
    const length=vertical?height:50
-   const span=length*pick([.52,.62,.72])
-   const start=(length-span)*pick([.25,.5,.75])
-   const depth=pick([16,19,21])
    const shape=pick(Object.keys(profiles).filter(s=>s!==session.lastFold?.shape))
-   const [other,extra,secondary]=shuffle(Object.keys(profiles).filter(s=>s!==shape))
    const double=base.fold===3||pick([true,false])
-   function polygon(name,kind,flip){
+   function cut(name,kind){
+     const span=range(24,Math.floor(length*.6))
+     return {name,kind,span,start:range(3,length-span-3),depth:range(13,21),flip:pick([true,false])}
+   }
+   function polygon({name,kind,start,span,depth,flip}){
      return profiles[name].map(([t,d])=>{
        const u=start+span*(flip?1-t:t),v=d*depth
        if(vertical)return [kind==='left'?v:50-v,u]
        return [u,kind==='top'?v:height-v]
      })
    }
-   const flip=pick([true,false])
-   const variants=shuffle([[shape,edge,flip],[shape,edge,!flip],[other,opposite[edge],flip],[extra,edge,flip]])
-   const k=variants.findIndex(([name,,rev])=>name===shape&&rev===flip)
-   const paper=variants.map(([name,kind,rev])=>{
-     const polygons=[polygon(name,kind,rev)]
-     if(double)polygons.push(polygon(secondary,opposite[kind],!flip))
-     return {shape:name,kind,polygons}
-   })
+   // Opposing cuts leave at least 8 units of paper between them.
+   const cuts=[cut(shape,edge)]
+   if(double)cuts.push(cut(pick(Object.keys(profiles).filter(s=>s!==shape)),opposite[edge]))
+   function shift(c){
+     const delta=c.start<=(length-c.span)/2?7:-7
+     return {...c,start:c.start+delta}
+   }
+   function reshape(c){
+     return pick([true,false])?{...c,flip:!c.flip}:{...c,depth:c.depth<=16?c.depth+5:c.depth-5}
+   }
+   const moved=shift(cuts[0])
+   const changed=reshape(cuts.at(-1))
+   const variants=shuffle([cuts,[moved,...cuts.slice(1)],[...cuts.slice(0,-1),changed],
+     double?[moved,changed]:[shift(changed)]])
+   const k=variants.indexOf(cuts)
+   const paper=variants.map(parts=>({shape,kind:edge,polygons:parts.map(polygon)}))
    session.lastFold={shape,kind:edge}
    return {...base,paper,k,a:paper.map((_,i)=>'ภาพที่ '+(i+1)),
      why:'รอยตัดที่เส้นประจะต่อกันเมื่อคลี่ออก ส่วนรอยตัดที่ขอบนอกจะสะท้อนไปอยู่ที่ขอบอีกด้าน'}
@@ -134,25 +152,65 @@ const FoldGenerator=(()=>{
    if(pick([true,false,base.fold>=2]))return complex(base,session)
    const folds=base.fold===1?1:2;
    const prev=session.lastFold;
-   const shape=pick(shapes.filter(s=>s!==prev?.shape));
    const pos=pick(places(folds).filter(p=>p.kind!==prev?.kind));
+   const pool=pos.kind==='corner'?[...shapes,...Object.keys(cornerNames)]:shapes
+   const shape=pick(pool.filter(s=>s!==prev?.shape))
    session.lastFold={shape,kind:pos.kind};
-   return create(base,shape,pos,pick([-8,0,8]))
+   return create(base,shape,pos)
  }
  // Index directions clockwise from the original right crease.
- function draw(base,session={}){
+ function candidate(base,session,fallback){
    const half=base.fold===1
    const turn=pick(half?[0,2]:[0,1,2,3])
    const sides=['ขวา','ล่าง','ซ้าย','บน']
    const edges=half&&turn?['ซ้าย','ล่าง','ขวา','บน']:sides.map((_,i)=>sides[(turn+i)%4])
-   const q=generate({...base,turn,edges},session)
+   const oriented={...base,turn,edges}
+   const q=fallback?create(oriented,fallback.shape,fallback.pos,fallback.x):generate(oriented,session)
    const steps=half?[edges[0]]:[edges[1],edges[0]]
    return {...q,why:steps.map(side=>'คลี่ไปทางด้าน'+side).join(' แล้ว')+' รอยตัดจะสะท้อนข้ามเส้นประ ถ้าตัดชิดรอยพับ รอยตัดจะต่อกัน'}
+ }
+ // Folding back into the original quadrant removes reflection and turn
+ // symmetries. Quarter turns of four layers can also exchange the axes.
+ function imageKey(q){
+   const p=q.paper[q.k],half=q.fold===1
+   function geometry(swap){
+     const point=([x,y])=>swap?[y,x]:[x,y]
+     if(!p.polygons)return JSON.stringify([p.shape,point([p.x,p.y]),p.radius])
+     return JSON.stringify(p.polygons.map(poly=>poly.map(point).sort()).sort())
+   }
+   const exact=(half?'2:':'4:')+(half?geometry(false):[geometry(false),geometry(true)].sort()[0])
+   const region=({left:'outer',top:'outer',right:'crease',bottomFold:'crease'}[p.kind]||p.kind)
+   return {exact,pattern:p.kind==='corner'?'corner':p.shape+':'+region}
+ }
+ function draw(base,session={}){
+   const history=session.foldHistory??=[]
+   const recent=history.slice(-5)
+   for(let attempt=0;attempt<45;attempt++){
+     const trial={lastFold:session.lastFold}
+     let fallback
+     // Six shape/region pairs guarantee one outside the last five.
+     // Its 21 distinct positions cannot all be in the last twenty.
+     if(attempt>=24){
+       const pool=places(base.fold===1?1:2).filter(p=>p.kind==='top'||p.kind==='inside')
+       const pairs=pool.flatMap(pos=>shapes.map(shape=>({shape,pos})))
+       fallback=pairs.find(({shape,pos})=>!recent.some(h=>h.pattern===shape+':'+(pos.kind==='top'?'outer':'inside')))
+       fallback.x=15+attempt-24
+       trial.lastFold={shape:fallback.shape,kind:fallback.pos.kind}
+     }
+     const q=candidate(base,trial,fallback)
+     const key=imageKey(q)
+     if(history.some(h=>h.exact===key.exact))continue
+     if(recent.some(h=>h.pattern===key.pattern))continue
+     session.lastFold=trial.lastFold
+     session.foldHistory=[...history.slice(-19),key]
+     return q
+   }
+   throw Error('No unique fold position')
  }
  function reverse(q){
    const [right,bottom,left,top]=q.edges||['ขวา','ล่าง','ซ้าย','บน']
    const edge={inside:'ด้านใน',corner:'มุมรอยพับ',left:'ขอบ'+left,right:'ขอบ'+right,top:'ขอบ'+top,bottomFold:'ขอบ'+bottom,bottomEdge:'ขอบ'+bottom};
-   const a=q.paper[0].polygons?q.a:q.paper.map(p=>'ตัดรูป'+names[shapes.indexOf(p.shape)]+'ที่'+edge[p.kind]);
+   const a=q.paper[0].polygons?q.a:q.paper.map((p,i)=>'ภาพที่ '+(i+1)+' ตัดรูป'+(cornerNames[p.shape]||names[shapes.indexOf(p.shape)])+'ที่'+edge[p.kind]);
    return {...q,a,reverse:true,q:'ก่อนคลี่กระดาษออกเป็นภาพนี้ กระดาษที่พับ '+(q.fold===1?2:4)+' ชั้น ต้องตัดส่วนสีส้มตามข้อใด',
      why:'พับด้าน'+right+'ไปด้าน'+left+(q.fold===1?'':' แล้วพับด้าน'+bottom+'ไปด้าน'+top)+' รอยตัดจะซ้อนกันพอดี'}
  }

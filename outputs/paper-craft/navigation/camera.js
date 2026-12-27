@@ -19,7 +19,7 @@ function camera(cx=state.x,cy=state.y,w=innerWidth,h=innerHeight){
     cam.w===w&&cam.h===h&&cam.follow===follow&&cam.ashore===!!land)return;
  cam={cx,cy,width,height,w,h,follow,ashore:!!land};
  SeaFog.align(cam);
- if(typeof JumpingFish!=='undefined')JumpingFish.show(land?null:state.fishingArea,cam);
+ if(typeof JumpingFish!=='undefined')JumpingFish.show(land?null:state.fishingArea,cam,land?null:state.secondFishingArea,land?null:state.thirdFishingArea,land?null:state.fourthFishingArea);
  if(!follow){
    if(seaLayer){
      seaLayer=null;

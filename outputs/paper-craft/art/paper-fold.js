@@ -12,14 +12,22 @@ function pattern(question,option=question.k){
    const cut=polygons.map(poly=>'M'+poly.map(([u,v])=>u+' '+v).join('L')+'Z').join('')
    return {folds,cut}
  }
- const r=kind==='corner'?18:11
+ const r=kind==='corner'?(question.paper[option].radius??18):11
  const square='M'+(x-r)+' '+(y-r)+'h'+2*r+'v'+2*r+'h-'+2*r+'Z'
  let cut
  if(kind==='inside'){
    cut=shape==='circle'?'M'+(x-r)+' '+y+'a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z':
        shape==='square'?square:'M'+(x-r)+' '+(y-r)+'l22 11 -22 11Z'
  }else if(kind==='corner'){
-   cut='M50 50V32'+(shape==='circle'?'A18 18 0 0 0 32 50':shape==='square'?'H32V50':'L32 50')+'Z'
+   const end=50-r,mid=50-r/2
+   const cuts={
+     circle:`A${r} ${r} 0 0 0 ${end} 50`,
+     square:`H${end}V50`,
+     triangle:`L${end} 50`,
+     step:`H${mid}V${mid}H${end}V50`,
+     chamfer:`H${mid}L${end} ${mid}V50`
+   }
+   cut='M50 50V'+end+cuts[shape]+'Z'
  }else{
    // Coordinates along the boundary and inward from it, respectively.
    const horizontal=kind==='top'||kind.startsWith('bottom')

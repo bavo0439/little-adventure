@@ -1,7 +1,7 @@
 # Little Adventure • Game Master
 
 ราก C:\Users\bavo0\Documents\Codex\2026-12-14\little-adventure
-เกมอยู่ใน outputs/paper-craft/ ฐานส่งต่อ v0.91 เก็บ v0.9, v0.81 และ v0.8 ไว้ย้อนกลับ ตรวจรุ่นจริงจาก core/config.js ทุกครั้งที่รับช่วงใหม่
+เกมอยู่ใน outputs/paper-craft/ ฐานส่งต่อ v0.10 เก็บ v0.91, v0.9, v0.81 และ v0.8 ไว้ย้อนกลับ ตรวจรุ่นจริงจาก core/config.js ทุกครั้งที่รับช่วงใหม่
 
 ## วิธีทำงาน
 - งาน UI ทุกครั้ง รวมถึงงานส่งต่อผ่าน MCP ให้ใช้กติกา “การใช้ CSS และคอมโพเนนต์ UI ร่วมกัน” ใน [AGENTS.md](AGENTS.md) ระบุหน้าต้นแบบและชี้รายการที่เกี่ยวข้องใน [ดัชนี UI](docs/ui-components.md) เพื่อใช้ของเดิมก่อนสร้างใหม่

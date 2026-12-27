@@ -30,7 +30,130 @@ const Advanced=(()=>{
    if(page==='levels')chooseLevel(true)
  }
  function fromBoss(){
-   location.replace('index.html?advanced=1'+origin(from,demo))
+   location.replace('index.html?advanced=1&miniGames=1'+origin(from,demo))
+ }
+ function miniGames(){
+   box('Mini Games',[]);
+   gate.classList.add('book');
+   const list=block(gate,'levelList','');
+   button(list,'⚔ Boss Fight Demo',()=>{location.href='index.html?demo=1&boss=1'+origin(from,demo)});
+   button(list,'🎣 Fishing',()=>{
+     gate.close()
+     state=fresh(fishingLevel);crewInit()
+     FishingGame.open()
+   });
+   button(list,'⚓ Royal Navy Clash',()=>{
+     location.href='naval/index.html?advanced=1&miniGames=1'+origin(from,demo)
+   });
+   menuBack(home)
+ }
+ const rewards=[
+   ['chocolate-cone','ไอศกรีมช็อกโกแลต',10],
+   ['corn','ข้าวโพด',15],
+   ['chocolate-donut','โดนัทช็อกโกแลต',20],
+   ['excavator','รถตักสีเหลือง',30],
+   ['toy-target','ปืนของเล่น / Kidzoona',50],
+   ['monster-truck-box','กล่องรถบิ๊กฟุต',100],
+   ['robot-kit-box','กล่องหุ่นยนต์กันดั้ม',150],
+   ['water-slide','สไลเดอร์น้ำ',200],
+   ['passenger-jet','เครื่องบิน',1000]
+ ];
+ // Keep the Advanced wallet and unclaimed items in one isolated write.
+ const rewardKey='little-adventure.advanced.rewards.v1';
+ function rewardExchange(chest=false,selected=null,message=''){
+   box(chest?'หีบสมบัติ':'แลกรางวัล',[]);
+   gate.classList.add('book');
+   const back=selected?()=>rewardExchange(chest):chest?()=>rewardExchange():home;
+   menuBack(back);
+   let wallet,previous;
+   try{
+     previous=localStorage.getItem(rewardKey);
+     wallet=previous===null?{gold:2000,items:{}}:JSON.parse(previous);
+     const valid=n=>Number.isSafeInteger(n)&&n>=0;
+     if(!valid(wallet.gold)||!wallet.items||wallet.items.constructor!==Object||
+        !Object.values(wallet.items).every(valid))throw Error();
+   }catch{
+     block(gate,'total','อ่านข้อมูลรางวัลไม่ได้ กรุณาลองใหม่');
+     return
+   }
+   const {gold,items}=wallet;
+   const count=rewards.reduce((sum,[id])=>sum+(items[id]||0),0);
+   const panel=block(gate,'rewardPanel','');
+   const bar=block(panel,'rewardBar','');
+   const balance=block(bar,'rewardGold','');
+   balance.innerHTML=CurrencyIcons.coinIconSvg();
+   balance.append('ทองทดสอบ '+gold.toLocaleString('en-US'));
+   if(chest||selected)block(bar,'','ในหีบ '+count+' ชิ้น');
+   else button(bar,'🎁 หีบสมบัติ · '+count,()=>rewardExchange(true));
+   const status=block(panel,'rewardStatus',message);
+   status.setAttribute('role','status');
+   function picture(parent,id){
+     const img=document.createElement('img');
+     const version=id==='robot-kit-box'?'?v=ee0230e2':'';
+     img.src='art/redeem/'+id+'.png'+version;
+     img.alt='';
+     parent.append(img)
+   }
+   if(!selected){
+     if(chest&&!count){
+       block(panel,'total','ยังไม่มีของในหีบ');
+       return
+     }
+     const grid=block(panel,'levelList rewardGrid','');
+     for(const item of rewards){
+       const [id,name,price]=item;
+       if(chest&&!items[id])continue;
+       const tile=button(grid,'',()=>rewardExchange(chest,item));
+       picture(tile,id);
+       block(tile,'',name);
+       const value=block(tile,'rewardGold','');
+       if(!chest)value.innerHTML=CurrencyIcons.coinIconSvg();
+       value.append(chest?items[id]+' ชิ้น':price.toLocaleString('en-US'))
+     }
+     return
+   }
+   const [id,name,price]=selected;
+   const available=items[id]||0;
+   const limit=chest?available:Math.floor(gold/price);
+   const detail=block(panel,'total rewardDetail','');
+   picture(detail,id);
+   block(detail,'',name);
+   block(detail,'',chest?'ในหีบ '+available+' ชิ้น':price+' ทอง / ชิ้น');
+   let qty=1;
+   const row=block(detail,'rewardQty','');
+   const minus=ShopUI.stepButton('minus','ลดจำนวน',()=>update(qty-1));
+   const plus=ShopUI.stepButton('plus','เพิ่มจำนวน',()=>update(qty+1));
+   const amount=document.createElement('output');
+   row.append(minus,amount,plus);
+   const summary=block(detail,'','');
+   summary.setAttribute('aria-live','polite');
+   const confirm=button(panel,'',()=>{
+     if(qty<1||qty>limit)return;
+     const next={gold:chest?gold:gold-price*qty,items:{...items,[id]:available+(chest?-qty:qty)}};
+     try{
+       if(localStorage.getItem(rewardKey)!==previous){
+         rewardExchange(chest,null,'ยอดเปลี่ยนแล้ว กรุณาเลือกใหม่');
+         return
+       }
+       localStorage.setItem(rewardKey,JSON.stringify(next))
+     }catch{
+       status.textContent='บันทึกไม่ได้ ยังไม่ได้เปลี่ยนยอด';
+       return
+     }
+     rewardExchange(chest,null,(chest?'รับแล้ว · ':'เพิ่มเข้าหีบแล้ว · ')+name+' × '+qty)
+   });
+   function update(n){
+     qty=Math.max(1,Math.min(limit,n));
+     amount.value=qty+' ชิ้น';
+     minus.disabled=qty<=1;
+     plus.disabled=qty>=limit;
+     confirm.disabled=qty>limit;
+     confirm.textContent=chest?'ได้รับรางวัลแล้ว '+qty+' ชิ้น':'ยืนยันแลก '+qty+' ชิ้น';
+     const cost=price*qty;
+     summary.textContent=chest?'จะเหลือในหีบ '+(available-qty)+' ชิ้น':
+       cost>gold?'ขาดอีก '+(cost-gold)+' ทอง':'ใช้ '+cost+' ทอง · เหลือ '+(gold-cost)+' ทอง'
+   }
+   update(1)
  }
  function home(){
    clearTimeout(memoryTimer);
@@ -38,16 +161,18 @@ const Advanced=(()=>{
    gate.classList.add('book');
    block(gate,'total','โหมดทดสอบแยกจากเซฟเกมหลัก');
    const list=block(gate,'levelList','');
-   button(list,'⚔ Boss Fight Demo',()=>{location.href='index.html?demo=1&boss=1'+origin(from,demo)});
+   button(list,'Mini Games',miniGames);
    button(list,'Shops',()=>CurrencyTrading.open(home));
-   button(list,'🎣 Fishing',()=>{
-     gate.close()
-     state=fresh(fishingLevel);crewInit()
-     FishingGame.open()
-   });
+   button(list,'🎁 แลกรางวัล',()=>rewardExchange());
    button(list,'สุ่มคละทุกหมวด · 10 ข้อ',()=>gallery(null));
    button(list,'เลือกหมวดโจทย์ · 10 ข้อ',categories);
    button(list,'⚙ Settings · ตั้งค่าโจทย์',()=>overview());
+   const fps=button(list,'',()=>{FpsMonitor.toggle();refreshFps()});
+   function refreshFps(){
+     fps.textContent='FPS Monitor · '+(FpsMonitor.enabled?'เปิด':'ปิด');
+     fps.setAttribute('aria-pressed',String(FpsMonitor.enabled))
+   }
+   refreshFps();
    button(list,'ทดสอบเปิดหีบสมบัติ',chestMenu);
    menuBack(close)
  }
@@ -122,6 +247,12 @@ const Advanced=(()=>{
    block(tools,'testTitle','Settings · '+activeSkillIds.length+' หมวดโจทย์');
    const syncMix=mixPanel();
    const status=block(tools,'settingsNotice','');
+   for(const [label,value] of [['เปิดทั้งหมด',true],['ปิดทั้งหมด',false]]){
+     button(tools,label,()=>{
+       status.textContent=QuestionSettings.setAllMasters(value)?'':'บันทึกไม่ได้ ใช้ได้เฉพาะหน้านี้';
+       populate()
+     })
+   }
    const table=document.createElement('table');
    table.className='skillSummary';
    table.setAttribute('aria-label','การรองรับและการตั้งค่าโจทย์ในเครื่องนี้');
@@ -310,5 +441,5 @@ const Advanced=(()=>{
    init();
    chestRun(chestMenu)
  }
- return {active,home,open,shortcut,restore,fromBoss}
+ return {active,home,miniGames,open,shortcut,restore,fromBoss}
 })();

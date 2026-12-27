@@ -1,3 +1,40 @@
+function rollSkullBonuses(){
+ const amount=()=>3+GameRandom.integer(3);
+ return GameRandom.shuffle([
+  {name:'Small Bonus',food:amount(),coin:0},
+  {name:'Medium Bonus',food:amount(),coin:amount()},
+  {name:'Large Bonus',food:0,coin:5+GameRandom.integer(6)}
+ ])
+}
+
+function openSkullBonus(index,slot){
+ if(land?.i!==skullIndex(state)||!nodes[land.i].contains(slot))return;
+ const island=state.islands[land.i];
+ island.bonuses??=rollSkullBonuses();
+ if(island.bonuses.some(item=>item.opened))return;
+ const reward=island.bonuses[index];
+ reward.opened=true;
+ if(reward.food)CurrencyManager.add('food',reward.food);
+ if(reward.coin)CurrencyManager.add('coin',reward.coin);
+ pausePlay();
+ TreasureArt.setMap(slot,true);
+ showSkullVictory(reward);
+ GameSound.result('victory')
+}
+
+function showSkullVictory(reward){
+ CurrencyManager.refreshHUD();
+ const end=$('end'),title=document.createElement('strong');
+ title.textContent='🏆 Victory!';
+ const items=[];
+ if(reward.food)items.push('อาหาร +'+reward.food);
+ if(reward.coin)items.push('เหรียญทอง +'+reward.coin);
+ end.querySelector('div').replaceChildren(title,document.createElement('br'),
+  'ยินดีด้วย กัปตันน้อย!',document.createElement('br'),
+  reward.name,document.createElement('br'),items.join(' • '));
+ end.showModal()
+}
+
 function chestLoss(onDone){
  const message='เสียใจด้วยกัปตัน, เธอตอบปริศนาไม่ผ่าน, พยายามใหม่นะ';
  if(onDone){

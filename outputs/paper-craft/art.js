@@ -39,6 +39,7 @@ const artwork = {
 </g>
 </g>
 </defs>
+<g id="shallows" fill="#83e9de" stroke="#83e9de" stroke-linejoin="round" opacity=".34" pointer-events="none" aria-hidden="true"></g>
 <g id="water"></g><g id="world"></g>
 <g id="island" class="lift">
 <use href="#islandCoast"/>
@@ -106,7 +107,14 @@ for (const slot of document.querySelectorAll('template[data-art]')) {
 }
 
 const nodes=[];
+function drawShallows(islands){
+ // A centered stroke extends half its width beyond the scaled shoreline.
+ $('shallows').innerHTML=islands.map(({x,y,s})=>
+  '<use href="#shore" transform="translate('+x+' '+y+') scale('+s+')" stroke-width="'+(2*shallowWaterDistance/s)+'"/>'
+ ).join('');
+}
 function draw(){
+ drawShallows(state.islands);
  $('world').replaceChildren();nodes.length=0;
  state.islands.forEach((o,i)=>{
  const el=template.cloneNode(true);el.dataset.idx=i;nodes.push(el);

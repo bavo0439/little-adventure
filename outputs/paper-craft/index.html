@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>โจรสลัดน้อย • เกาะขุมทรัพย์ v0.91</title>
+<title>โจรสลัดน้อย • เกาะขุมทรัพย์ v1.0</title>
 <meta name="theme-color" content="#14766f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="โจรสลัดน้อย">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" as="image" href="./art/royal-navy/brig.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="art/icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="art/icon-192.png">
@@ -38,14 +39,15 @@
  <h2 id="courseTitle">ตามหาถังสมบัติ</h2>
  <p id="course"><strong id="courseClue"></strong></p>
  <div class="northKey"><template data-art="dialPreview"></template><span id="scopeGuide"></span></div>
- <div><button id="repeatCourse">ฟังอีกครั้ง</button><button id="setSail" autofocus>ออกเรือ</button></div>
+ <div><label class="navyChoice"><input type="checkbox" role="switch" id="navyNow">ให้เรือราชนาวีออกทันที</label>
+ <button id="repeatCourse">ฟังอีกครั้ง</button><button id="setSail" autofocus>ออกเรือ</button></div>
 </dialog>
 <dialog id="coinGift" class="paper" aria-labelledby="coinTitle"></dialog>
 <dialog id="swordGift" class="paper" aria-label="รางวัลจากหีบใบสุดท้าย"></dialog>
 <dialog id="gate" class="paper"></dialog><header><div id="healthBar"><div id="lives" role="img"></div><span id="heldSword" hidden></span></div>
-<div id="wallet" aria-label="เหรียญทอง เข็มทิศ ปลา และอาหาร"><span id="coinCount"></span><span id="compassBadge" aria-hidden="true"></span><span id="compassCount"></span>
+<div id="wallet" aria-label="เหรียญทอง เข็มทิศ ปลา อาหาร และปืนใหญ่พัง"><span id="coinCount"></span><span id="compassBadge" aria-hidden="true"></span><span id="compassCount"></span>
 <button type="button" id="fishShopBtn" class="walletIconBtn" aria-label="ตลาดปลา"><svg id="fishBadge" viewBox="0 0 40 30" width="1.75em" height="1.32em" role="img" aria-label="ปลาสะสม" fill="#27baff" stroke="#004572" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="fishCount"></span>
-<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span></div>
+<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span><img src="./art/broken-cannon.svg" style="width:1.8em" alt="ปืนใหญ่พัง" title="ปืนใหญ่ที่ต้องซ่อม"><span id="brokenCannonCount">0</span></div>
 <button id="route" class="paper" aria-label="กระเป๋าคำใบ้" hidden></button>
 <button id="advancedMenu" class="paper" aria-label="Advanced · ทดสอบเกม" title="Advanced"></button><button class="paper" id="reset" aria-label="เริ่มใหม่"></button></header>
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
@@ -82,6 +84,11 @@
 <script src="./questions/math/math-generator.js"></script>
 <script src="./questions/math/math-engine.js"></script>
 <script src="./core/config.js"></script>
+<script src="./core/cannon-status.js"></script>
+<script>
+CannonStatus.refresh()
+for(const event of ['storage','pageshow','focus'])window.addEventListener(event,CannonStatus.refresh)
+</script>
 <script src="./core/difficulty.js"></script>
 <script src="./sound-art.js"></script>
 <script src="./sound-effects.js"></script>
@@ -199,6 +206,7 @@
 <script src="./gameplay/monster-flow.js"></script>
 <script src="./gameplay/chest-flow.js"></script>
 <script src="./navigation/pathfinding.js"></script>
+<script src="./navigation/royal-navy.js"></script>
 <script src="./navigation/exploration.js"></script>
 <script src="./navigation/compass.js"></script>
 <script src="./art/jumping-fish.js"></script>
@@ -215,6 +223,7 @@
 <script src="./ui/shop-ui.js"></script>
 <script src="./ui/god-mode.js"></script>
 <script src="./gameplay/currency-trading.js"></script>
+<script src="./ui/fps-monitor.js"></script>
 <script src="./ui/advanced.js"></script>
 <script src="./ui/offline.js"></script>
 <script src="./main.js"></script>

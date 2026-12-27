@@ -1,6 +1,7 @@
 const ShopConfig=(()=>{
  const {coinIconSvg,fishIconSvg,breadIconSvg}=CurrencyIcons;
- const {fishChalkboardSvg,foodChalkboardSvg,fishBalanceSvg,foodBalanceSvg,lyingFishGroup,coinGroupSvg}=ShopArt;
+ const {fishChalkboardSvg,foodChalkboardSvg,fishBalanceSvg,foodBalanceSvg,lyingFishGroup,breadGroupSvg}=ShopArt;
+ const coinControl={id:'coin-1',slot:'left',currency:'coin',step:1,label:'1 coin',art:coinIconSvg('1 coin')};
  return {
    'Fish Shop':{
      id:'fish',
@@ -27,7 +28,7 @@ const ShopConfig=(()=>{
        icon:fishIconSvg
      },
      controls:[
-       {id:'coin-1',slot:'left',currency:'coin',step:1,label:'1 coin',art:coinIconSvg('1 coin')},
+       coinControl,
        {id:'fish-1',slot:'right-1',currency:'fish',step:1,label:'1 fish',art:lyingFishGroup(1)},
        {id:'fish-5',slot:'right-2',currency:'fish',step:5,label:'5 fish',art:lyingFishGroup(5)}
      ],
@@ -41,10 +42,10 @@ const ShopConfig=(()=>{
      gateLabel:'คำถามทิศทางร้านขายขนมปัง',
      backdrop:'art/food-shop.png',
      backdropAlt:'Cartoon bakery stall with a smiling baker and trays of bread',
-     inventoryAria:'คลังขนมปังและเหรียญทองปัจจุบัน',
+     inventoryAria:'คลังเหรียญทองและขนมปังปัจจุบัน',
      rateMin:()=>food_conversion_min,
      rateMax:()=>food_conversion_max,
-     greetingLine:rate=>`จะเอาขนมปังกี่ชิ้นดีครับ วันนี้ ขนมปัง 1 ชิ้นราคา ${rate} เหรียญทอง`,
+     greetingLine:rate=>`จะเอาขนมปังกี่ชิ้นดีครับ วันนี้ 1 เหรียญทองแลกขนมปังได้ ${rate} ชิ้น`,
      datasetKeys:{net:'lastNetFood',debited:'lastDebitedCoins',adjusted:'lastAdjustedCoins'},
      output:{
        key:'food',
@@ -59,9 +60,9 @@ const ShopConfig=(()=>{
        icon:coinIconSvg
      },
      controls:[
-       {id:'food-1',slot:'left',currency:'food',step:1,label:'1 bread',art:breadIconSvg('1 bread')},
-       {id:'coin-1',slot:'right-1',currency:'coin',step:1,label:'1 coin',art:coinGroupSvg(1)},
-       {id:'coin-5',slot:'right-2',currency:'coin',step:5,label:'5 coins',art:coinGroupSvg(5)}
+       coinControl,
+       {id:'food-1',slot:'right-1',currency:'food',step:1,label:'1 bread',art:breadIconSvg('1 bread')},
+       {id:'food-5',slot:'right-2',currency:'food',step:5,label:'5 bread',art:breadGroupSvg()}
      ],
      chalkboardSvg:foodChalkboardSvg,
      balanceSvg:foodBalanceSvg

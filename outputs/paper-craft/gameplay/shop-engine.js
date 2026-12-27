@@ -25,16 +25,25 @@ const ShopEngine=(()=>{
    const cOut=toNonNegInt(requested);
    const cIn=toNonNegInt(offered);
    const r=Math.max(1,toNonNegInt(rate));
-   const required=cOut*r;
+   // Both boards quote goods per coin. Purchases reverse the inventory flow.
+   const buying=inputKey==='coin';
+   const required=(buying?cIn:cOut)*r;
+   const goods=buying?cOut:cIn;
+   const diff=goods-required;
+   const adjustedInput=buying?cIn:required;
    const inputHeavy=`${inputKey}-heavy`;
    const outputHeavy=`${outputKey}-heavy`;
-   const tiltRole=cIn===required?'balanced':cIn>required?'input-heavy':'output-heavy';
-   const tilt=tiltRole==='balanced'?'balanced':tiltRole==='input-heavy'?inputHeavy:outputHeavy;
-   const netReward=cIn<required?Math.max(0,cOut-1):cOut;
+   const inputHeavySide=buying?diff<0:diff>0;
+   const tiltRole=diff===0?'balanced':inputHeavySide?'input-heavy':'output-heavy';
+   const tilt=diff===0?'balanced':inputHeavySide?inputHeavy:outputHeavy;
+   const penalty=diff===0?0:inputHeavySide?Math.abs(diff):1;
+   const penaltyKey=diff>0?inputKey:outputKey;
+   const netReward=buying?Math.min(cOut,required):Math.max(0,cOut-(diff<0?1:0));
+   const debited=cIn+(buying&&diff>0?1:0);
 
    if(realMode){
      const safeStock=toNonNegInt(stock);
-     if(cOut<=0||cIn<=0||cIn>safeStock){
+     if(cOut<=0||cIn<=0||debited>safeStock){
        const reason=cOut===0&&cIn>0
          ?`rejected-zero-${outputKey}`
          :cIn===0
@@ -44,21 +53,21 @@ const ShopEngine=(()=>{
        const rejTilt=rejRole==='input-heavy'?inputHeavy:rejRole==='output-heavy'?outputHeavy:'';
        return {
          ok:false,reason,tilt:rejTilt,tiltRole:rejRole,
-         offered:cIn,requested:cOut,required,netReward:0,debited:0,adjustedInput:required
+         offered:cIn,requested:cOut,required,netReward:0,debited:0,adjustedInput
        };
      }
      // Prevent free output rewards when offered currency is far below the penalty-adjusted threshold.
-     if(cIn<(cOut-1)*r){
+     if(!buying&&cIn<(cOut-1)*r){
        return {
          ok:false,reason:'rejected-insufficient',tilt:outputHeavy,tiltRole:'output-heavy',
-         offered:cIn,requested:cOut,required,netReward:0,debited:0,adjustedInput:required
+         offered:cIn,requested:cOut,required,netReward:0,debited:0,adjustedInput
        };
      }
    }
 
    return {
      ok:true,tilt,tiltRole,offered:cIn,requested:cOut,required,
-     netReward,debited:cIn,adjustedInput:required
+     netReward,debited,adjustedInput,penalty,penaltyKey
    };
  }
  return {sampleRate,computeRelativeTurn,createDirectionQuestion,evaluateTrade}

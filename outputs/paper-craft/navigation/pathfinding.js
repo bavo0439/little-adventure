@@ -2,15 +2,16 @@
 function safe(x,y){
  return x>=60&&x<=W-60&&y>=100&&y<=H-40&&Coast.water(x,y)
 }
-function clearLine(a,b){
+function clearLine(a,b,passable=safe){
  const steps=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/2));
- for(let j=1;j<=steps;j++)if(!safe(a.x+(b.x-a.x)*j/steps,a.y+(b.y-a.y)*j/steps))return false;
+ for(let j=1;j<=steps;j++)if(!passable(a.x+(b.x-a.x)*j/steps,a.y+(b.y-a.y)*j/steps))return false;
  return true
 }
 
 // Rebuild once after Coast.prepare. Edges are checked against the same hull
 // clearance as a direct tap, including diagonal passages between islands.
-const SeaRoutes=(()=>{
+function createSeaRoutes(safe){
+ const visible=(a,b)=>clearLine(a,b,safe);
  const step=20,cols=Math.floor(W/step)+1,rows=Math.floor(H/step)+1;
  const size=cols*rows,water=new Uint8Array(size),edges=new Uint8Array(size);
  const offsets=[-1,1,-cols,cols,-cols-1,cols+1,-cols+1,cols-1];
@@ -26,7 +27,7 @@ const SeaRoutes=(()=>{
      // Each pair shares a link. The outer grid rows and columns are dry.
      for(let k=0;k<8;k+=2){
        const other=i+offsets[k];
-       if(water[other]&&clearLine(p,point(other))){
+       if(water[other]&&visible(p,point(other))){
          edges[i]|=1<<k;
          edges[other]|=1<<(k+1)
        }
@@ -66,7 +67,7 @@ const SeaRoutes=(()=>{
    let anchor=start;
    while(reverse.length){
      let j=0;
-     while(j<reverse.length-1&&!clearLine(anchor,reverse[j]))j++;
+     while(j<reverse.length-1&&!visible(anchor,reverse[j]))j++;
      anchor=reverse[j];route.push(anchor);reverse.length=j
    }
    return route
@@ -74,7 +75,7 @@ const SeaRoutes=(()=>{
 
  function find(start,dest){
    if(!safe(dest.x,dest.y))return;
-   if(clearLine(start,dest))return [dest];
+   if(visible(start,dest))return [dest];
    const heap=[];
    closed.fill(0);cost.fill(Infinity);
    function offer(id,g,from){
@@ -91,20 +92,21 @@ const SeaRoutes=(()=>{
      const id=base+offset;
      if(!water[id])continue;
      const p=point(id);
-     if(clearLine(start,p))offer(id,distance(start,p),-1)
+     if(visible(start,p))offer(id,distance(start,p),-1)
    }
    while(heap.length){
      const {id,h}=pop(heap);
      if(closed[id])continue;
      closed[id]=1;
-     if(h<45&&clearLine(point(id),dest))return smooth(start,id,dest);
+     if(h<45&&visible(point(id),dest))return smooth(start,id,dest);
      for(let k=0;k<8;k++){
        if(edges[id]&(1<<k))offer(id+offsets[k],cost[id]+(k<4?step:step*Math.SQRT2),id)
      }
    }
  }
- return {prepare,find}
-})();
+ return {prepare,find,visible}
+}
+const SeaRoutes=createSeaRoutes(safe);
 function path(dest,start={x:state.x,y:state.y}){
  return SeaRoutes.find(start,dest)
 }

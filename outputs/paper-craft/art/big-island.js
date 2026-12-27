@@ -38,6 +38,16 @@ const BigIsland = (() => {
   el.insertAdjacentHTML('beforeend',trails+props('palm',trees)+props('bush',shrubs)+
     props('flower',[[-112,-85],[102,95],[233,190],[-118,245]])+
     landmarks.map((svg,i)=>'<g role="button" aria-label="'+names[i]+'" data-place="'+i+'" transform="translate('+points[i][0]+' '+(points[i][1]-28)+')'+(i===1?' scale(1.4)':'')+'">'+svg+'</g>').join(''));
+  points.slice(0,3).forEach(([x,y],i)=>{
+   const slot=document.createElementNS('http://www.w3.org/2000/svg','g');
+   slot.setAttribute('data-bonus',i);
+   slot.setAttribute('role','button');
+   slot.setAttribute('aria-label','หีบสมบัติหน้า'+names[i]);
+   slot.setAttribute('transform','translate('+(x-64)+' '+(y+20)+') scale(.62)');
+   slot.style.cursor='pointer';
+   TreasureArt.setMap(slot,!!o.bonuses?.[i]?.opened);
+   el.append(slot)
+  });
   el.append(dock);
   dock.insertAdjacentHTML('beforeend','<g transform="translate('+Pier.foot.x+' '+(Pier.foot.y-54)+')">'+DockDragon+'</g>');
  }

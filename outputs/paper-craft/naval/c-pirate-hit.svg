@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Pirate cannon barrel burst damage">
+  <defs>
+    <radialGradient id="cph-soot" cx="50%" cy="60%" r="44%">
+      <stop offset="0%" stop-color="#1a1210" stop-opacity="0.82"/>
+      <stop offset="56%" stop-color="#33231d" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#33231d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cph-cavity" cx="48%" cy="56%" r="54%">
+      <stop offset="0%" stop-color="#0b0809"/>
+      <stop offset="68%" stop-color="#1f1515"/>
+      <stop offset="100%" stop-color="#40241d"/>
+    </radialGradient>
+    <linearGradient id="cph-iron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b8787"/>
+      <stop offset="48%" stop-color="#5d5757"/>
+      <stop offset="100%" stop-color="#322d2e"/>
+    </linearGradient>
+    <linearGradient id="cph-iron-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#696261"/>
+      <stop offset="100%" stop-color="#2e292b"/>
+    </linearGradient>
+    <radialGradient id="cph-ember" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff09a"/>
+      <stop offset="48%" stop-color="#ff832b"/>
+      <stop offset="100%" stop-color="#b82b18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cph-smoke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8d9096" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#4f5258" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft rising cartoon smoke wisps -->
+  <g fill="url(#cph-smoke)" stroke="#232024" stroke-width="2" stroke-linejoin="round">
+    <circle cx="48" cy="36" r="10"/>
+    <circle cx="58" cy="25" r="8.5"/>
+    <circle cx="42" cy="21" r="6.5"/>
+    <circle cx="66" cy="15" r="5"/>
+  </g>
+  <path d="M44 31 Q48 25 53 28" fill="none" stroke="#bfc2c8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Soot scorch halo centered at 50,60 -->
+  <ellipse cx="50" cy="60" rx="40" ry="30" fill="url(#cph-soot)"/>
+
+  <!-- Radiating metal fracture cracks -->
+  <g fill="none" stroke="#1e1513" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 57 L14 54 L9 58"/>
+    <path d="M31 73 L18 82"/>
+    <path d="M72 56 L86 52 L92 56"/>
+    <path d="M68 74 L82 83"/>
+    <path d="M51 82 L49 93"/>
+  </g>
+
+  <!-- Twisted iron petals bent outward around 50,60 -->
+  <g stroke="#1c1514" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M36 47 L28 33 L42 40 L48 45 Z" fill="url(#cph-iron)"/>
+    <path d="M55 44 L66 31 L71 42 L61 49 Z" fill="url(#cph-iron)"/>
+    <path d="M30 56 L15 51 L22 65 L32 63 Z" fill="url(#cph-iron-dark)"/>
+    <path d="M68 55 L85 50 L79 66 L67 63 Z" fill="url(#cph-iron-dark)"/>
+    <path d="M35 72 L24 85 L41 79 L44 73 Z" fill="url(#cph-iron)"/>
+    <path d="M57 73 L74 86 L67 69 L58 69 Z" fill="url(#cph-iron)"/>
+    <path d="M46 76 L49 90 L57 76 Z" fill="url(#cph-iron-dark)"/>
+  </g>
+
+  <!-- Bright inner sheared steel edges -->
+  <g fill="none" stroke="#d4d2d1" stroke-width="1.3" stroke-linecap="round" opacity="0.8">
+    <path d="M31 36 L41 42"/>
+    <path d="M64 34 L57 44"/>
+    <path d="M77 63 L69 61"/>
+    <path d="M26 82 L39 77"/>
+  </g>
+
+  <!-- Jagged dark rupture cavity centered at (50,60) -->
+  <path d="M38 48 L47 44 L55 46 L63 49 L68 58 L66 67 L58 74 L48 76 L38 72 L32 63 L33 54 Z"
+        fill="url(#cph-cavity)" stroke="#181212" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Glowing red-orange embers inside the burst -->
+  <ellipse cx="50" cy="60" rx="14" ry="11" fill="url(#cph-ember)" opacity="0.88"/>
+  <g fill="#ffdf7d">
+    <ellipse cx="45" cy="56" rx="3" ry="1.8" transform="rotate(-18 45 56)"/>
+    <ellipse cx="56" cy="65" rx="3.4" ry="1.7" transform="rotate(14 56 65)"/>
+    <circle cx="52" cy="53" r="1.6"/>
+  </g>
+  <g fill="#ff7d2c">
+    <circle cx="40" cy="64" r="2.2"/>
+    <circle cx="60" cy="56" r="1.9"/>
+    <circle cx="34" cy="40" r="1.5"/>
+    <circle cx="71" cy="43" r="1.4"/>
+  </g>
+
+  <!-- Flying twisted iron shard -->
+  <path d="M77 35 L85 38 L81 44 L74 40 Z" fill="#5e5959" stroke="#1c1514" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

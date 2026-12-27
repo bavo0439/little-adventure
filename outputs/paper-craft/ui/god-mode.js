@@ -66,7 +66,7 @@ const GodMode=(()=>{
 
      const minusBtn=ShopUI.stepButton('minus',`ลด ${def.label} 1`,()=>{
        if(!editable)return;
-       draft[def.key]=Math.max(0,draft[def.key]-1);
+       draft[def.key]=Math.max(0,CurrencyManager.adjust(def.key,draft[def.key],-1));
        syncRow(def);
        setStatus('dirty','ยังไม่ได้บันทึก');
      });
@@ -78,7 +78,7 @@ const GodMode=(()=>{
 
      const plusBtn=ShopUI.stepButton('plus',`เพิ่ม ${def.label} 1`,()=>{
        if(!editable)return;
-       draft[def.key]=Math.max(0,draft[def.key]+1);
+       draft[def.key]=CurrencyManager.adjust(def.key,draft[def.key],1);
        syncRow(def);
        setStatus('dirty','ยังไม่ได้บันทึก');
      });

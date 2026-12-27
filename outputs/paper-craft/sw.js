@@ -3,6 +3,7 @@ const root=self.registration.scope;
 const prefix='little-adventure:'+root;
 const address=file=>new URL(file,root).href;
 const index=address('index.html');
+const naval=address('naval/index.html');
 const meta=address('.offline-state');
 const extras=['demo.html','advanced.html','boss-demo.html',
  'captain','captain-down','captain-sword','guardians','guardians-stop',
@@ -35,7 +36,7 @@ async function download(){
      const type=response.headers.get('Content-Type')||'';
      if(!response.ok||response.status===204||(!url.endsWith('.html')&&type.includes('text/html')))
        throw Error('Invalid game resource '+url);
-     const html=url===index?await response.clone().text():null;
+     const html=url===index||url===naval?await response.clone().text():null;
      await cache.put(url,response);
      return html
    }
@@ -47,6 +48,18 @@ async function download(){
      const url=address(file);
      if(url.startsWith(root))files.add(url)
    }
+   // Clash is a separate page. Its scripts may be inlined in the ZIP.
+   const clash=await store(naval)
+   const navalFiles=new Set()
+   for(const [,file] of clash.matchAll(/<(?:script|image)\b[^>]*?\b(?:src|href)="([^"#]+)"/gi)){
+     const url=new URL(file,naval).href
+     if(url.startsWith(root))navalFiles.add(url)
+   }
+   for(const file of ['../art/broken-cannon.svg','c-navy-hit.svg',
+     ...['left','center','right'].flatMap(side=>['normal','broken'].map(state=>'cannon-'+side+'-'+state+'.png'))]){
+     navalFiles.add(new URL(file,naval).href)
+   }
+   for(const url of navalFiles)files.add(url)
    const next={slot,files:[...files]};
    for(let i=1;i<next.files.length;i+=6){
      const batch=await Promise.allSettled(next.files.slice(i,i+6).map(store));
@@ -54,6 +67,7 @@ async function download(){
      const progress={done:Math.min(i+6,files.size),total:files.size};
      for(const page of await self.clients.matchAll())page.postMessage({offlineProgress:progress})
    }
+   next.files.push(naval);
    await (await caches.open(prefix)).put(meta,Response.json(next));
    current=next
  }catch(error){
@@ -69,7 +83,7 @@ self.addEventListener('message',event=>{
  if(!port||!['prepare','update'].includes(event.data))return;
  event.waitUntil((async()=>{
    try{
-     if(event.data==='update'||!await complete()){
+     if(event.data==='update'||!await complete()||!current.files.includes(naval)){
        downloading??=download().finally(()=>{downloading=null});
        await downloading
      }

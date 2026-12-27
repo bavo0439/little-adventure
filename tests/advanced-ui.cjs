@@ -102,6 +102,19 @@ try{
  back()
  click('Settings')
  const rows=()=>gate.querySelectorAll('.skillSummary tbody tr')
+ const sampleId=activeSkillIds[0]
+ const selected=QuestionSettings.get(sampleId).levels.slice()
+ for(const n of selected)QuestionSettings.toggle(sampleId,n)
+ const levelsBefore=JSON.stringify(activeSkillIds.map(id=>QuestionSettings.get(id).levels))
+ for(const [label,value] of [['ปิดทั้งหมด',false],['เปิดทั้งหมด',true]]){
+   Array.from(gate.querySelectorAll('.testTools button')).find(b=>b.textContent===label).click()
+   const saved=JSON.parse(localStorage.getItem(prefsKey))
+   expect(activeSkillIds.every(id=>saved[id].master===value),'bulk master saved')
+   expect(JSON.stringify(activeSkillIds.map(id=>saved[id].levels))===levelsBefore,'bulk preserves levels')
+   expect([...rows()].every(row=>row.querySelector('.categoryMaster').textContent===(value?'เปิด':'ปิด')),'bulk labels')
+   expect(!QuestionSettings.enabled(sampleId),'empty category stays inactive')
+ }
+ for(const n of selected)QuestionSettings.toggle(sampleId,n)
  expect(rows().length===activeSkillIds.length,'settings rows')
  for(const [index,id] of activeSkillIds.entries()){
    const row=rows()[index]
@@ -182,7 +195,12 @@ try{
  back()
  expect(gate.textContent.includes('Easy'),'chest levels')
  back()
- expect(gate.textContent.includes('Boss Fight Demo'),'home')
+ const games=['Boss Fight Demo','Fishing','Royal Navy Clash']
+ expect(games.every(name=>!gate.textContent.includes(name)),'games only in submenu')
+ click('Mini Games')
+ expect(games.every(name=>gate.textContent.includes(name)),'all mini games')
+ back()
+ expect(gate.textContent.includes('Mini Games'),'home')
  expect(!testErrors.length,testErrors.join())
  gate.close()
  document.body.innerHTML='<h2>PASS all 28 categories, mixed sets, grading, chest and save isolation</h2>'

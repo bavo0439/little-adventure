@@ -98,3 +98,68 @@
 - Phase 4 | แยก ShopConfig, ShopUI, GodMode, ShopArt และ CurrencyIcons ใช้รูปปลาและขนมปังชุดเดียวกับแผนที่ Chrome ทั้งสองขนาดจอและชุดเกาะผ่าน
 - Phase 5 | รวมสูตรหมุนของ Voyage และ Shop ตัดเงื่อนไขหลังล็อก Deal รวมการสร้างยอดกับปุ่มปรับจำนวน ผ่านโจทย์ 32 ข้อ การตอบ 12 กรณี เกาะ เรือ และ Chrome ทั้งสองร้าน
 - Phase 6 | tests/run.cjs และ Chrome โปรไฟล์จำลองผ่าน รวมตรวจสคริปต์แบบ inline และวัดปุ่ม 1,000 คลิก ไม่พบการเขียนยอดเหรียญซ้ำ ดู docs/performance.md และ docs/testing.md
+- pirate-map | core/config.js, animation.js | Configurable ship speed, default 520 map units/s. Simulated 260/520/780 and sea-camera, sea-routes passed. No other module changes.
+- pirate-map | core/config.js | Default ship speed reduced to 200 map units/s. One-second sailing simulation passed. No other modules changed.
+- Game Master | กำหนด with mcp และ local_mcp ให้ส่งงานไป implement ผ่าน local_mcp ทุกโมดูล คงขอบเขตและกติกาเดิม
+- pirate-map | navigation/fishing.js, navigation/camera.js, art/jumping-fish.js, styles.css, gameplay/fishing-game.js, tests/fishing.cjs | 60/40 single/pair, 700 minimum spacing, consume each independently. Fishing and camera tests passed. Existing single spots preserved.
+- royal-navy-demo | art/royal-navy/cutter.svg, brig.svg, flagship.svg | Added 3 standalone transparent Royal Navy wooden ship SVGs (paper-craft, blue/gold/ivory, right-facing, unique animation IDs). XML & ID uniqueness validated.
+- pirate-map | core/config.js, navigation/royal-navy.js, main.js, animation.js, animation.css, styles.css, index.html, package-game.cjs, tests/royal-navy.cjs | Three navy profiles, one random brig patrol sharing routing, movement and waves. SVG packaging enabled. Chrome patrol, sea-routes and sea-camera passed. No combat or save changes.
+- pirate-map | animation.js, core/currency-manager.js, ui/god-mode.js, tests/travel-food.cjs, tests/currency-manager.cjs | Player sailing costs 0.1 food per 300 actual units with saved remainder and one-decimal bread HUD. Travel, currency, save, route and shop-engine tests passed.
+- Shops | Fish และ Food แสดงเครื่องหมายลบสีแดง จำนวน และไอคอนโทษ 30vmin เมื่อ Deal ไม่ตรงอัตรา รอภาพจบก่อนค้างยอด ทดสอบ Chrome จอกว้าง จอแคบ และ Advanced ผ่าน
+- Pirate Map | Shared fleet frame, staggered patrol path searches, offscreen culling, cached facing and distant 30 Hz transforms. Two-flagship logic, routes and travel food passed. Chrome rendering unverified.
+ - chest | art/big-island.js, navigation/map-input.js, gameplay/chest-flow.js, docs/chest.md เพิ่มหีบโบนัสเกาะกะโหลก 3 จุด บันทึกรางวัลในเซฟเดิม ไม่แก้การต่อสู้หรือหีบโจทย์ ผ่าน chest-speech และจำลอง 1,000 เกม
+- chest | gameplay/chest-flow.js, main.js, docs/chest.md เปิดหีบเกาะกะโหลกใบเดียวจบเกมทันที โหลดเซฟแสดง Victory ผ่านทดสอบจำลอง 3 จุด เปิดซ้ำ โหลดเซฟ และ chest-speech ไม่เปลี่ยนหีบโจทย์
+- Shops | Food Shop สุ่ม 1 เหรียญต่อขนมปัง 6–8 ชิ้น วางทองซ้าย ขนมปังขวา ปรับปุ่ม 1/5 กระดาน ตาชั่ง บทพูด และ Deal ทดสอบ shop-engine และ Chrome จอกว้าง จอแคบ และ Advanced ผ่าน
+- Shops | Food Shop เลือกขาดได้เท่าที่เลือก แสดงขนมปังที่ขาด เลือกเกินได้ตามอัตราและเสียทองเพิ่ม 1 เหรียญ หากทองไม่พอจะไม่ทำรายการ ผ่าน shop-engine, trading และ advanced
+- mini-games | docs/mini-games.md, docs/naval-art.md | Compact handoff for Fishing and Naval Fight, removed obsolete temp test outputs and browser profiles. Passed node tests/naval-fight.cjs and node tests/fishing.cjs.
+- Mini Games | Advanced → Mini Games groups Boss Fight Demo, Fishing and Royal Navy Clash with submenu returns and isolated Advanced cannon saves. Chrome Advanced UI and Fishing Easy passed, naval-fight.cjs passed.
+- Shops | Food Shop สุ่มขนมปัง 3–5 ชิ้นต่อ 1 เหรียญทอง คงค่าปรับเดิม ผ่าน shop-engine, trading และ advanced
+- settings — questions/question-settings.js, ui/advanced.js, tests/advanced-ui.cjs เพิ่มเปิดทั้งหมดและปิดทั้งหมดเฉพาะ master คงระดับเดิมทุกหมวด ผ่าน question-settings และ Advanced UI ใน Chrome 28 หมวด
+- pirate-map — navigation/royal-navy.js, coast.js, pathfinding.js, tests/royal-navy.cjs และ docs/pirate-map.md เพิ่มระยะห่างจากชายฝั่ง 300 และไล่ตามในระยะ 700 กลับลาดตระเวนเมื่อผู้เล่นปลอดภัย ผ่าน royal-navy ใน Chrome, sea-routes และ travel-food เส้นทางและค่าอาหารผู้เล่นคงเดิม
+- pirate-map — navigation/royal-navy.js, navigation/coast.js, tests/royal-navy.cjs และ docs/pirate-map.md ปรับระยะไล่ตามเป็น 800 เขตปลอดภัยผู้เล่น 200 ราชนาวีเว้นฝั่ง 300 ตามเดิม ผ่าน royal-navy ใน Chrome ไม่เปลี่ยนเส้นทางผู้เล่น
+- pirate-map — navigation/royal-navy.js, tests/royal-navy.cjs และ docs/pirate-map.md ลดระยะเว้นชายฝั่งราชนาวีเหลือ 200 หน่วย ผ่าน royal-navy ใน Chrome คงระยะไล่ตามและเขตปลอดภัยผู้เล่นเดิม
+- pirate-map — core/config.js, navigation/royal-navy.js, naval/fight.js, tests/royal-navy.cjs, tests/naval-fight.cjs และ docs/pirate-map.md ปรับความเร็ว สุ่มเรือหลังเกาะสอง เชื่อม Clash ระยะ 10 และบันทึกอาหารหรือทองครั้งเดียว ผ่าน royal-navy, naval-fight, save-manager และ currency-manager คงโหมด Mini Games แยกไว้
+- Game Master — บันทึก v0.10 ต่อจาก v0.91 ตามชื่อที่กำหนด ชุดทดสอบผ่าน 30/31 รายการ ค้างตัวจำลองเบราว์เซอร์ใน work/test-island-flow.cjs
+- Advanced — เพิ่มหน้าแลกรางวัลพร้อมไอคอนกล่องของขวัญแบบเส้นและปุ่มกลับ
+- art | naval/index.html ฉาก C เพิ่มคลื่นหลายระยะและให้ Royal Navy ลอยเอียงพร้อมปืน 6 กระบอก ตรวจ Edge 640×360 และ 960×540 ผ่าน ไม่แก้ fight.js
+- art | naval/index.html ธงซ้ายพลิ้วรอบ 2.8 วินาที ชายใบเรือรับลมเหลื่อมกันรอบ 5.6 วินาที ตรวจ Edge 640×360 และ 960×540 เทียบสองจังหวะผ่าน คงกล้อง C และระบบต่อสู้
+- art | naval/index.html เพิ่มคลื่นปะทะกราบ Royal Navy 4 จุด ละอองและฟองตามแนวท้องเรือรอบ 5.6 วินาที ตรวจ Edge 640×360 และ 960×540 เทียบช่วงเรือขึ้นลงผ่าน คงกล้อง C ไม่แก้ระบบต่อสู้
+- Naval Fight | naval/fight.js เริ่มจับเวลา Royal Navy เมื่อเข้าฉาก ทดสอบ tests/naval-fight.cjs ผ่าน รวมกรณีไม่แตะหน้าจอ ยิงวินาที 7 และ 14
+- Naval Fight | naval/fight.js คบไฟจางใน 300 ms หลังชนวนติด 500 ms ไม่แสดงซ้ำตอนยิง ตรวจเวลา 3 กระบอกและ tests/naval-fight.cjs ผ่าน
+- docs | mini-games.md และ naval-art.md บันทึกจังหวะคบไฟและแก้ข้อมูลเริ่มจับเวลาราชนาวีในคู่มือ Mini Games ตรวจตรงกับ fight.js แล้ว ไม่มีการแก้เกม
+- art | naval/fight.js เพิ่มแรงถอย แสงวาบและควันปากกระบอก Pirate และ Royal Navy ตรวจภาพ Edge 640×360/960×540 และแรงถอยครบ 9 กระบอกพร้อม tests/naval-fight.cjs ผ่าน คงกล้อง C พิกัดกระสุน และกติกาต่อสู้
+- art | art/redeem/ เพิ่ม chocolate-cone.png, corn.png, excavator.png และ toy-target.png ตรวจภาพและ alpha ครบ 4 ไฟล์ 128×128 px ยังไม่เชื่อมระบบแลกทอง
+- art | art/redeem/toy-target.png ปรับปืนของเล่นลำกล้องยาวและไกสีเหลือง ตรวจ PNG โปร่งใส 128×128 px ไม่แก้ระบบแลกรางวัล
+- art | docs/art.md บันทึกภาพแลกทองที่ยืนยันครบ 4 รายการ ตรวจพบไฟล์ครบและส่ง toy-target.png รุ่นลำกล้องยาวให้ 12 Reward แล้ว ไม่แก้ระบบเกม
+- art | art/redeem/ และ docs/art.md เพิ่มภาพรางวัลชุด 2 จำนวน 5 ไฟล์ ตรวจ PNG โปร่งใส 128×128 px และส่ง 12 Reward แล้ว กล่องหุ่นยนต์ใช้แบบ A ดัดแปลง ไม่แก้ระบบเกม
+- Advanced — แลกรางวัล 9 รายการด้วยทองทดสอบ 2,000 เหรียญ คำนวณตามจำนวน บันทึกยอดและหีบแยกจากเกมหลัก รับของบางส่วนได้
+- art | art/redeem/robot-kit-box.png เปลี่ยนหุ่นหมวกกลมเป็นหุ่นเกราะเหลี่ยมแบบ A ดัดแปลง ตรวจภาพ 128×128 และปรับ docs/art.md ส่งให้ 12 Reward ตรวจหน้าแลกรางวัล
+- Reward — ระบุเวอร์ชันภาพ robot-kit-box.png ให้โหลดหุ่นเกราะเหลี่ยมใหม่ทั้งหน้าร้านและหีบ คงราคา 150 ทอง ตรวจภาพและการแลกครบ 9 รายการ
+- pirate-map — navigation/fishing.js, navigation/camera.js, art/jumping-fish.js, gameplay/fishing-game.js, styles.css, tests/fishing.cjs, tests/fishing-game.cjs, docs/pirate-map.md เพิ่มจุดที่สาม สุ่ม 30/55/15% ห่าง 500 ผ่าน fishing, fishing-game และ 500 แผนที่ใน Chrome คงรางวัลและจุดเดิมในเซฟ
+- questions | questions/generators/paper-fold.js, tests/paper-fold.cjs | เพิ่มรอยตัดเป็น 11 แบบ สุ่มตำแหน่งและความลึก ตัวหลอกเปลี่ยนรูปหรือเลื่อนรอยตัด ผ่าน node tests/paper-fold.cjs 3,000 คู่ปกติและย้อนกลับ ไม่แก้โมดูลอื่น
+- questions | questions/generators/paper-fold.js, art/paper-fold.js, tests/paper-fold.cjs | กันภาพซ้ำ 20 ข้อและลายใกล้เคียง 5 ข้อ เพิ่มมุม 5 รูปทรง 13 ขนาด ผ่าน node tests/paper-fold.cjs 30,000 ข้อและตรวจคำตอบ 3,000 คู่ ไม่แก้หมวดอื่น
+- pirate-map — navigation/fishing.js, navigation/camera.js, art/jumping-fish.js, gameplay/fishing-game.js, styles.css, tests/fishing.cjs, tests/fishing-game.cjs, docs/pirate-map.md สุ่มปลา 1–4 จุด 15/30/40/15% เว้น 200 หน่วย เลือกจุดใกล้สุดเมื่อระยะทับกัน ผ่าน fishing, fishing-game และ 500 แผนที่ใน Chrome คงรางวัลเดิม
+- pirate-map — navigation/royal-navy.js, tests/royal-navy.cjs, docs/pirate-map.md ปรับเรือเกิด 100% สุ่มช่วงออกจากเกาะแรกถึงช่วงไปเกาะกะโหลก คงผล Clash เดิม ผ่าน royal-navy --logic-only และ Chrome 200 แผนที่ ไม่เปลี่ยนรางวัล
+- Mini Games | Royal Navy Clash ปุ่มหนีพร้อมไอคอนวิ่ง บันทึกปืนพัง กลับแผนที่โดยไม่เปลี่ยนทองหรืออาหาร หรือกลับ Mini Games ในโหมดทดสอบ ผ่าน naval-fight.cjs, royal-navy.cjs และ Chrome 844×390 / 1366×768
+- Mini Games | ยืนยันหนี Royal Navy Clash หยุดเวลาและแอนิเมชัน สู้ต่อจากจังหวะเดิม หนีแล้ว Navy รอห่าง 250 จนผู้เล่นขยับ ผ่าน naval-fight, royal-navy และ Chrome จอแคบ/กว้าง
+- Mini Games | Royal Navy Clash เก็บ HP เรือและปืนทั้งสามเมื่อหนี กลับมาสู้ลำเดิมด้วย HP ล่าสุด ล้างเมื่อจบศึก ผ่าน tests/naval-fight.cjs และ tests/royal-navy.cjs
+- performance | naval/fight.js, tests/naval-fight.cjs | Reused SVG effects and shared particle geometry. Naval tests passed, mobile emulation 4x CPU slowdown impact 46.8 to 56.4 FPS. No gameplay changes.
+- pirate-map — index.html, styles.css, navigation/compass.js, navigation/royal-navy.js, docs/pirate-map.md เพิ่มสวิตช์ออกเรือราชนาวี 02 ทันที ผ่าน royal-navy --logic-only และ Chrome ตรวจเปิด ปิด โหลดเซฟ และสามขนาดจอ คงระบบ Clash เดิม
+- Royal Navy Clash ปรับระยะหลังหนีบน Pirate Map เป็น 300 หน่วย เข้าไฟต์ที่ 75 หน่วย ตรวจการกลับแผนที่และเมนูทดสอบ ผ่าน naval-fight และ royal-navy รวม Chrome
+- pirate-map — navigation/compass.js, docs/pirate-map.md แก้สวิตช์เรือราชนาวีล็อกหลังเปิด ปิดแล้วกลับไปสุ่มตามปกติ ตรวจคลิกปิด โหลดใหม่ เปิดซ้ำสองรอบใน Chrome ผ่าน คงผล Clash ที่จบแล้ว
+- pirate-map — navigation/royal-navy.js, animation.js, tests/royal-navy.cjs, docs/pirate-map.md กำหนดระยะเกิดขั้นต่ำ 1,000 และรอผู้เล่นแล่นครั้งแรก ผ่าน royal-navy, travel-food, Chrome 200 แผนที่และสวิตช์ออกเรือ ไม่กระทบระยะหนี Clash
+- แก้หนีจาก Royal Navy Clash บน Pirate Map ที่เปิดผ่านไฟล์แล้วหลุดไป Mini Games ทดสอบ Chrome naval-return, naval-fight และ royal-navy --logic-only ผ่าน
+- art | art.js เพิ่มน้ำตื้นสีฟ้าอ่อน 200 หน่วยจากชายฝั่งทุกเกาะ ตรวจระยะและวาดซ้ำผ่าน ตรวจ SVG ใน Edge 560×350 และ 960×600 ไม่แก้ระบบเดินเรือ
+- art | art.js ลดน้ำตื้นจาก 200 เป็น 100 หน่วย ตรวจระยะครบ 5 เกาะและภาพสองขนาดผ่าน ไม่กระทบการเดินเรือ
+- pirate-map — core/config.js, art.js, navigation/royal-navy.js, tests/royal-navy.cjs, docs/pirate-map.md ใช้ shallowWaterDistance 100 หน่วยร่วมกันในการวาดน้ำตื้น เดินเรือราชนาวี และหยุดไล่ ป้องกันจุดถอยลงน้ำตื้น ผ่าน sea-routes และ royal-navy ใน Chrome ไม่เปลี่ยนเส้นทางเรือผู้เล่น
+- Royal Navy Clash แก้ ZIP ขาดสคริปต์ 4 ตัว เปลี่ยน Canvas เป็น PNG ใน SVG ลดงานวาดซ้ำบนมือถือ ตรวจ naval-fight, naval-return และ naval-mobile จาก ZIP ที่ 390×844, 844×390, 1366×768 ผ่าน
+- Royal Navy Clash เพิ่มหน้า Loading พร้อมเปอร์เซ็นต์และลองอีกครั้ง เริ่มนับเวลายิงหลังภาพครบ ผ่าน naval-fight, naval-return และ naval-mobile รวมจำลองโหลดภาพล้มเหลวและลองใหม่
+- Royal Navy Clash เพิ่มไอคอนอาหารจาก CurrencyIcons.breadSvgInner() เหนือข้อความชนะทั้งเกมจริงและหน้าทดสอบ ผ่าน naval-fight และ naval-mobile จาก ZIP ทั้งสามขนาดจอ
+- performance | naval/fight.js, tests/naval-fight.cjs | Canvas bursts, staggered setup and batched UI. Naval tests and 340 sampled frames passed. Mobile 8x actual impact 23.8 to 38.9 FPS. No gameplay changes.
+- performance | naval/fight.js, tests/naval-fight.cjs | Reused HUD and Canvas effects, cached hull wash and burst frames. Naval tests and visual checks passed. iPad 1024x768 DPR 2 CPU 10x impact 22.4 to 40.5 FPS across 3 pairs. No gameplay changes.
+- performance | ui/fps-monitor.js, ui/advanced.js, index.html, naval/index.html, sw.js, tests/fps-monitor.cjs | Optional FPS/AVG/MIN across scenes, off by default. Node monitor and naval tests plus simulated offline cache passed. Browser and device verification pending. No save or gameplay changes.
+- performance | naval/{index.html,fight.js,loading.js,pirate-deck.png}, navigation/royal-navy.js, art/jumping-fish.js, tests/naval-{fight,return}.cjs | Cached viewport and sound, separated water canvas, baked deck alpha, suspended map. Chrome 11x audio 3 pairs: idle 34.2 to 33.6, crossfire 19.4 to 24.2 FPS. Visual, map return, logic and offline checks passed. Real iPad pending.
+- v1.0 | index.html, core/config.js | Updated browser title and GAME_VERSION to v1.0.
+- v1.0 | package-game.cjs | Resize four staged captain PNGs during Windows builds only. Verified source hashes, ZIP dimensions, transparency and DropHTML title/version.
+- package-game.cjs | Reuse four resized PNGs in work/deploy-assets by source SHA-256 and target size. Verified identical output without resizing.
+- Royal Navy Clash จาก Advanced เริ่ม HP เต็มทุกครั้ง โดยไม่อ่านหรือบันทึกปืนพังในรอบฝึก ทดสอบเข้าใหม่สองรอบและสถานะเกมจริงผ่าน tests/naval-fight.cjs

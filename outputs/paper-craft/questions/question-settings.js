@@ -118,6 +118,10 @@ const QuestionSettings=(()=>{
  function setNegation(id,value){
    if(supports(id,'negation')){options.get(id).negation=!!value;save()}
  }
+ function setAllMasters(value){
+   for(const config of options.values())config.master=value
+   return save()
+ }
  function toggleMaster(id){
    const config=options.get(id)
    config.master=!config.master
@@ -154,5 +158,5 @@ const QuestionSettings=(()=>{
      return {category:skills[id],...global[id],master,reversible,negation,levels:levels.slice().sort().join(',')}
    })
  }
- return {global,report,weights,setMix,mixStep,mixedLevel,get:id=>options.get(id),get persisted(){return persisted},supports,enabled,enabledSkills,previewCategory,toggleMaster,toggle,setReverse,setNegation,nearest,randomDifficulty,save,refresh}
+ return {global,report,weights,setMix,mixStep,mixedLevel,get:id=>options.get(id),get persisted(){return persisted},supports,enabled,enabledSkills,previewCategory,setAllMasters,toggleMaster,toggle,setReverse,setNegation,nearest,randomDifficulty,save,refresh}
 })()

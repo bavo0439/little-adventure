@@ -1,5 +1,5 @@
 const ShopArt=(()=>{
- const {fishMarkup,breadSvgInner,coinSvgInner,coinIconSvg}=CurrencyIcons;
+ const {fishMarkup,breadSvgInner}=CurrencyIcons;
  // Adapted from #fishBadge silhouette in bright white chalk over opaque slate so staggered fish stay countable.
  function chalkFishMarkup(){
    return '<g fill="#2f353b" stroke="#f5f3ea" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
@@ -20,24 +20,23 @@ const ShopArt=(()=>{
      +'<path d="M9 19Q18 18 25 29L21 31 8 23ZM2 27 10 24Q17 25 21 32L13 35Q6 33 2 27Z" fill="#f6f4eb" fill-opacity=".14"/>'
      +'</g>';
  }
- function chalkCoinMarkup(){
-   return '<g stroke="#f6f4eb" stroke-linejoin="round" stroke-linecap="round">'
-     +'<circle cy="3.5" r="21" fill="#f6f4eb" fill-opacity=".08" stroke-width="2" opacity=".78"/>'
-     +'<circle r="21" fill="#2e343a" stroke-width="2.6"/>'
-     +'<circle r="16.5" fill="none" stroke-width="1.4" stroke-dasharray="5 3.5" opacity=".82"/>'
-     +'<circle r="12.5" fill="#f6f4eb" fill-opacity=".1" stroke-width="1.8"/>'
-     +'<path d="M-9 6L3-11M-2 10L8-7" stroke-width="2" opacity=".78"/>'
-     +'<path d="M-12-8Q-8-14-1-16" fill="none" stroke-width="2.1" opacity=".9"/>'
-     +'</g>';
- }
- function chalkboardFrame(ariaLabel,leftSvg,rightSvg){
+ function chalkboardFrame(ariaLabel,rightSvg){
+   const leftCoin=`<g class="chalkCoin" transform="translate(64 78)" stroke="#f6f4eb" stroke-linejoin="round" stroke-linecap="round">
+     <circle cy="5" r="30" fill="#f6f4eb" fill-opacity=".08" stroke-width="2.4" opacity=".75"/>
+     <path d="M-17 28v4M-9 32v4M0 33.5v4M9 32v4M17 28v4" stroke-width="2" opacity=".75"/>
+     <circle r="30" fill="#2e343a" stroke-width="3"/>
+     <circle r="24.5" fill="none" stroke-width="1.6" stroke-dasharray="6 4" opacity=".82"/>
+     <circle r="19" fill="#f6f4eb" fill-opacity=".1" stroke-width="2.2"/>
+     <path d="M-13 9L4-16M-4 14L12-11" stroke-width="2.4" opacity=".78"/>
+     <path d="M-17-12Q-12-21-2-23" fill="none" stroke-width="2.6" opacity=".9"/>
+    </g>`;
    return `<svg viewBox="0 0 340 156" role="img" aria-label="${ariaLabel}">
     <rect x="6" y="6" width="328" height="144" rx="14" fill="#c9894b" stroke="#7d4a1e" stroke-width="3.5"/>
     <rect x="17" y="16" width="306" height="122" rx="8" fill="#2e343a" stroke="#533115" stroke-width="2.5"/>
     <circle cx="24" cy="12" r="3" fill="#6b3d17"/>
     <circle cx="316" cy="12" r="3" fill="#6b3d17"/>
     <path d="M25 25Q90 21 155 26M220 128Q275 131 312 124" stroke="#ffffff" stroke-width="2" opacity=".08" fill="none" stroke-linecap="round"/>
-    ${leftSvg}
+    ${leftCoin}
     <g class="chalkEquals" stroke="#f7f5ed" stroke-width="6.5" stroke-linecap="round">
      <path d="M108 68H132"/>
      <path d="M108 86H132"/>
@@ -58,48 +57,24 @@ const ShopArt=(()=>{
      const y=layout.y0+i*layout.dy;
      return `<g class="chalkFish" data-chalk-fish="${i+1}" transform="translate(${x} ${y}) scale(${layout.scale})">${chalkFishMarkup()}</g>`;
    }).join('');
-   const leftCoin=`<g class="chalkCoin" transform="translate(64 78)" stroke="#f6f4eb" stroke-linejoin="round" stroke-linecap="round">
-     <circle cy="5" r="30" fill="#f6f4eb" fill-opacity=".08" stroke-width="2.4" opacity=".75"/>
-     <path d="M-17 28v4M-9 32v4M0 33.5v4M9 32v4M17 28v4" stroke-width="2" opacity=".75"/>
-     <circle r="30" fill="#2e343a" stroke-width="3"/>
-     <circle r="24.5" fill="none" stroke-width="1.6" stroke-dasharray="6 4" opacity=".82"/>
-     <circle r="19" fill="#f6f4eb" fill-opacity=".1" stroke-width="2.2"/>
-     <path d="M-13 9L4-16M-4 14L12-11" stroke-width="2.4" opacity=".78"/>
-     <path d="M-17-12Q-12-21-2-23" fill="none" stroke-width="2.6" opacity=".9"/>
-    </g>`;
    const rightFish=`<g class="chalkFishGroup" data-fish-count="${count}">${fishItems}</g>`;
-   return chalkboardFrame(`1 เหรียญทอง เท่ากับ ปลา ${count} ตัว`,leftCoin,rightFish);
+   return chalkboardFrame(`1 เหรียญทอง เท่ากับ ปลา ${count} ตัว`,rightFish);
  }
- // Wall-mounted chalkboard showing 1 bread = X coins in chalk artwork, with X coins staggered diagonally.
  function foodChalkboardSvg(count){
-   const layout=count<=2
-     ?{scale:1.12,x0:182,y0:62,dx:74,dy:24}
-     :count===3
-     ?{scale:1.02,x0:172,y0:52,dx:54,dy:22}
-     :{scale:.94,x0:166,y0:48,dx:42,dy:19};
-   const coinItems=Array.from({length:count},(_,i)=>{
-     const x=layout.x0+i*layout.dx;
-     const y=layout.y0+i*layout.dy;
-     return `<g class="chalkCoinItem" data-chalk-coin="${i+1}" transform="translate(${x} ${y}) scale(${layout.scale})">${chalkCoinMarkup()}</g>`;
+   const top=Math.floor(count/2);
+   const items=Array.from({length:count},(_,i)=>{
+     const row=i<top?0:1;
+     const n=row?count-top:top;
+     const x=231+(i-row*top-n/2)*42;
+     return `<g class="chalkBread" transform="translate(${x} ${37+row*46}) scale(.87)">${chalkBreadMarkup()}</g>`;
    }).join('');
-   const leftBread=`<g class="chalkBread" transform="translate(30 47) scale(1.52)">${chalkBreadMarkup()}</g>`;
-   const rightCoins=`<g class="chalkCoinGroup" data-coin-count="${count}">${coinItems}</g>`;
-   return chalkboardFrame(`ขนมปัง 1 ชิ้น เท่ากับ ${count} เหรียญทอง`,leftBread,rightCoins);
+   return chalkboardFrame(`1 เหรียญทอง เท่ากับ ขนมปัง ${count} ชิ้น`,items);
  }
- function coinGroupSvg(count){
-   if(count===1)return coinIconSvg('1 coin');
-   return `<svg viewBox="0 0 132 64" role="img" aria-label="5 coins" stroke-linejoin="round" stroke-linecap="round">
-    <ellipse cx="44" cy="27" rx="14" ry="2.6" fill="#7a4c20" opacity=".16"/>
-    <ellipse cx="88" cy="27" rx="14" ry="2.6" fill="#7a4c20" opacity=".16"/>
-    <ellipse cx="22" cy="58" rx="14" ry="2.8" fill="#7a4c20" opacity=".18"/>
-    <ellipse cx="66" cy="58" rx="14" ry="2.8" fill="#7a4c20" opacity=".18"/>
-    <ellipse cx="110" cy="58" rx="14" ry="2.8" fill="#7a4c20" opacity=".18"/>
-    <g transform="translate(29 -1) scale(.165)">${coinSvgInner()}</g>
-    <g transform="translate(73 -1) scale(.165)">${coinSvgInner()}</g>
-    <g transform="translate(7 29) scale(.165)">${coinSvgInner()}</g>
-    <g transform="translate(51 29) scale(.165)">${coinSvgInner()}</g>
-    <g transform="translate(95 29) scale(.165)">${coinSvgInner()}</g>
-   </svg>`;
+ function breadGroupSvg(){
+   const bread=breadSvgInner();
+   const items=[[24,0],[72,0],[0,38],[48,38],[96,38]].map(([x,y])=>
+     `<g transform="translate(${x} ${y})">${bread}</g>`).join('');
+   return `<svg viewBox="0 0 144 76" role="img" aria-label="5 bread" stroke="#682821" stroke-width="1.6" stroke-linejoin="round">${items}</svg>`;
  }
  // Cute cartoon two-hands-shaking icon for Deal button (icon only, no circular frame or visible text).
  function dealIconSvg(){
@@ -171,17 +146,11 @@ const ShopArt=(()=>{
    return balanceFrameSvg('ตราชั่งสองถาด ฝั่งซ้ายเหรียญทอง ฝั่งขวาปลา',flatCoinPanArt(100,84),rightFish);
  }
  function foodBalanceSvg(){
-   const leftBread=`<g aria-label="bread on left pan">
+   const rightBread=`<g transform="translate(188 0)" aria-label="bread on right pan">
       <ellipse cx="100" cy="92" rx="40" ry="10" fill="#5e4012" opacity=".24" stroke="none"/>
       <g transform="translate(60 50) scale(1.68)" stroke="#682821" stroke-width="1.5" stroke-linejoin="round">${breadSvgInner()}</g>
      </g>`;
-   const rightCoins=`<g aria-label="coins on right pan">
-      <ellipse cx="288" cy="87" rx="46" ry="9" fill="#466075" opacity=".24" stroke="none"/>
-      <g transform="translate(270 76) scale(.68 .48)">${flatCoinPanArt(0,0)}</g>
-      <g transform="translate(306 72) scale(.68 .48)">${flatCoinPanArt(0,0)}</g>
-      <g transform="translate(288 83) scale(.68 .48)">${flatCoinPanArt(0,0)}</g>
-     </g>`;
-   return balanceFrameSvg('ตราชั่งสองถาด ฝั่งซ้ายขนมปัง ฝั่งขวาเหรียญทอง',leftBread,rightCoins);
+   return balanceFrameSvg('ตราชั่งสองถาด ฝั่งซ้ายเหรียญทอง ฝั่งขวาขนมปัง',flatCoinPanArt(100,84),rightBread);
  }
  function lyingFishGroup(count){
    if(count===1){
@@ -222,5 +191,5 @@ const ShopArt=(()=>{
        `<circle cx="0" cy="1" r="1.6" fill="#4f2d11"/>`+
      `</g></svg>`;
  }
- return {fishChalkboardSvg,foodChalkboardSvg,fishBalanceSvg,foodBalanceSvg,lyingFishGroup,coinGroupSvg,dealIconSvg,directionCueSvg}
+ return {fishChalkboardSvg,foodChalkboardSvg,fishBalanceSvg,foodBalanceSvg,lyingFishGroup,breadGroupSvg,dealIconSvg,directionCueSvg}
 })();

@@ -355,10 +355,10 @@ const FishingGame=(()=>{
   phase='end'
   const reward=result==='caught'?fishStats[hooked.size].hp*fishRewardPerHP:0
   CurrencyManager.add('fish',reward,state)
-  state.fishingArea=null
+  Fishing.consume(state)
   save()
   if(!Advanced.active){
-   JumpingFish.show(null,cam)
+   JumpingFish.show(state.fishingArea,cam,state.secondFishingArea,state.thirdFishingArea,state.fourthFishingArea)
    Fishing.update()
   }
   if(result==='empty'){
@@ -454,7 +454,7 @@ const FishingGame=(()=>{
   cancelAnimationFrame(animation)
   panel.close();panel.remove();panel=null;phase=null;fish=[];hooked=null
   hush()
-  if(Advanced.active)return Advanced.home()
+  if(Advanced.active)return Advanced.miniGames()
   Fishing.update();hint()
  }
  function open(demo=false){

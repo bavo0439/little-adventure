@@ -8,17 +8,24 @@ const CurrencyManager=(()=>{
  function amount(value){
    return Number.isFinite(value)?Math.max(0,Math.floor(value)):0
  }
+ function valid(id,value){
+   return Number.isFinite(value)&&value>=0&&Number.isSafeInteger(id==='food'?value*10:value)
+ }
+ function adjust(id,value,delta){
+   return id==='food'?(Math.round(value*10)+Math.round(delta*10))/10:value+delta
+ }
  function get(id,data=state){
    const {name,crew}=fields[id]
-   return amount((crew?data.crew:data)?.[name])
+   const value=(crew?data.crew:data)?.[name]
+   return id==='food'&&valid(id,value)?value:amount(value)
  }
  function snapshot(data){
    return Object.fromEntries(ids.map(id=>[fields[id].name,get(id,data)]))
  }
  // Rewards are part of the caller's gameplay checkpoint, not separate saves.
  function add(id,count,data=state){
-   const total=get(id,data)+count
-   if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(total))throw Error('Invalid reward')
+   const total=adjust(id,get(id,data),count)
+   if(!Number.isSafeInteger(count)||count<0||!valid(id,total))throw Error('Invalid reward')
    const {name,crew}=fields[id]
    const target=crew?(data.crew??={}):data
    target[name]=total
@@ -27,7 +34,7 @@ const CurrencyManager=(()=>{
  function refreshHUD(){
    for(const id of ids){
      const el=document.getElementById(id+'Count')
-     const text=String(get(id))
+     const text=id==='food'?get(id).toFixed(1):String(get(id))
      if(el&&el.textContent!==text)el.textContent=text
    }
  }
@@ -37,7 +44,7 @@ const CurrencyManager=(()=>{
    for(const id of ids){
      const {name,crew}=fields[id]
      if(!Object.hasOwn(values,name))continue
-     if(!Number.isSafeInteger(values[name])||values[name]<0)throw Error('Invalid '+name)
+     if(!valid(id,values[name]))throw Error('Invalid '+name)
      if(crew&&next.crew===data.crew)next.crew={...data.crew}
      const target=crew?next.crew:next
      target[name]=values[name]
@@ -60,14 +67,28 @@ const CurrencyManager=(()=>{
    const {ok,debited,netReward}=deal
    if(!ok||input===output||!Number.isSafeInteger(debited)||debited<=0||
       !Number.isSafeInteger(netReward)||netReward<0)return false
-   const left=get(input)-debited,earned=get(output)+netReward
-   return left>=0&&Number.isSafeInteger(earned)&&commit({
+   const left=adjust(input,get(input),-debited),earned=adjust(output,get(output),netReward)
+   return left>=0&&valid(output,earned)&&commit({
      [fields[input].name]:left,[fields[output].name]:earned
    })
  }
  function spend(id,count){
-   const left=get(id)-count
-   return Number.isSafeInteger(count)&&count>=0&&left>=0&&commit({[fields[id].name]:left})
+   const left=adjust(id,get(id),-count)
+   return valid(id,count)&&left>=0&&commit({[fields[id].name]:left})
  }
- return {amount,get,add,snapshot,withBalances,trade,spend,refreshHUD}
+ // The movement loop already measured the actual step, including partial legs.
+ // Keep unfinished distance with the crew through reroutes and save checkpoints.
+ function travel(distance){
+   const crew=state.crew
+   const total=(crew.travelRemainder??0)+distance
+   const step=300
+   if(total<step-1e-8){crew.travelRemainder=total;return}
+   const ticks=Math.floor((total+1e-8)/step)
+   crew.travelRemainder=Math.max(0,total-ticks*step)
+   const food=get('food')
+   if(!food)return
+   crew.food=Math.max(0,adjust('food',food,-ticks/10))
+   refreshHUD()
+ }
+ return {travel,adjust,amount,get,add,snapshot,withBalances,trade,spend,refreshHUD}
 })()

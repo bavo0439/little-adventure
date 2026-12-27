@@ -26,6 +26,12 @@ sea.onclick=e=>{
  if(el!==nodes[land.i])return hint('แตะเรือเพื่อกลับทะเล');
  if(!FreeSail.active&&e.target.closest('.mentor'))return guardianLesson(state.teacher[land.i]);
  if(e.target.closest('.chest'))return followTrail();
+ const bonus=e.target.closest('[data-bonus]');
+ if(bonus){
+   if(BossScene.firstMove())return;
+   const j=Number(bonus.dataset.bonus);
+   return walkTrailTo(j,()=>openSkullBonus(j,bonus))
+ }
  const site=e.target.closest('[data-place]');
  if(site){
  if(BossScene.firstMove())return;

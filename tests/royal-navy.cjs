@@ -1,0 +1,198 @@
+const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process')
+function checkFleet(){
+ const assert=require('node:assert/strict'),vm=require('vm')
+ const read=f=>fs.readFileSync('outputs/paper-craft/'+f+'.js','utf8')
+ const frames=new Map(),boats=new Set()
+ let id=0,now=0,paths=0,moves=0,turns=0
+ function element(){
+   return {dataset:{},style:{},classList:{add(){},toggle(){}},append(){},removeAttribute(){},
+     cloneNode:element,querySelector:element,querySelectorAll:()=>[],remove(){boats.delete(this)},
+     insertAdjacentHTML(_,html){assert.match(html,/(flagship|brig|cutter).svg/)},
+     setAttribute(k){if(k==='transform')turns++}}
+ }
+ const ctx=vm.createContext({
+   state:{x:1000,y:700},land:null,cam:null,performance:{now:()=>now},
+   document:{hidden:false,createElementNS:element},$:element,ship:{...element(),before:b=>boats.add(b)},
+   requestAnimationFrame:fn=>{frames.set(++id,fn);return id},cancelAnimationFrame:i=>frames.delete(i),
+   safe:()=>true,Coast:{offshore:(_,clearance)=>(assert.equal(clearance,100),{clear:()=>true,sheltered:(x,y,r)=>{assert.equal(r,100);return ctx.inShelter}})},
+   createSeaRoutes:()=>({prepare(){},visible:()=>true,find:(p,q)=>{paths++;ctx.lastBoat=p;return [q]}}),
+   at:(b,x,y)=>{moves++;b.x=x;b.y=y}
+ })
+ const start=vm.runInContext([read('core/config').split('\n').filter(l=>l.includes('_royal_navy=')||l.startsWith('const shallowWaterDistance=')).join('\n'),
+   'const W=2450,H=1470; Math.random=(()=>{let n=777;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)})();',
+   read('core/currency-manager'),read('animation'),read('navigation/royal-navy'),'()=>RoyalNavy.start([large_royal_navy,large_royal_navy])'].join('\n'),ctx)
+ function step(n=1){
+   while(n--){
+     assert.equal(frames.size,1)
+     const fn=frames.get(id),before=paths
+     frames.delete(id);fn(now+=1000/60)
+     assert.ok(paths-before<=1)
+   }
+ }
+ start();start();assert.equal(boats.size,2)
+ step()
+ const [a,b]=boats
+ const positions=()=>[a.x,a.y,b.x,b.y]
+ const initial=positions()
+ for(const boat of boats)assert.ok(Math.hypot(boat.x-1000,boat.y-700)>=1000)
+ step(120);assert.deepEqual(positions(),initial);assert.equal(paths,0)
+ assert.equal(turns,2)
+ ctx.state.startedSailing=true
+ ctx.state.x=-2000;ctx.state.y=0
+ step(2);assert.notDeepEqual(positions(),initial)
+ moves=0;step(60);assert.equal(moves,60)
+ ctx.cam={cx:-3000,cy:0,width:500,height:500}
+ step();const x=a.x,y=a.y
+ moves=0;step(60);assert.equal(moves,0)
+ assert.ok(a.style.display&&b.style.display)
+ ctx.cam=null;step();assert.equal(moves,2)
+ assert.ok(Math.abs(Math.hypot(a.x-x,a.y-y)-165.333)<2.68)
+ ctx.state={startedSailing:true,x:a.x+400,y:a.y};const near=a.x
+ step(3);assert.ok(Math.abs(a.x-near-8)<.001)
+ ctx.inShelter=true;ctx.state.x++
+ const before=paths
+ step(30);assert.equal(paths,before)
+ assert.ok(Math.abs(a.y-ctx.state.y)>1,'random patrol after entering shelter')
+ ctx.inShelter=false;ctx.state={startedSailing:true,x:a.x+200,y:a.y}
+ step(3);assert.ok(paths>before,'pursuit resumes')
+ ctx.state={x:1000,y:700}
+ vm.runInContext('RoyalNavy.start([large_royal_navy])',ctx)
+ step()
+ const [single]=boats
+ ctx.state={startedSailing:true,x:single.x-300,y:single.y};step()
+ const count=paths,position=ctx.lastBoat
+ ctx.state={startedSailing:true,x:position.x+810,y:position.y}
+ step(2);assert.equal(paths,count,'outside detection range')
+ ctx.state={startedSailing:true,x:position.x-800,y:position.y}
+ step();assert.equal(paths,count+1,'back in range')
+ ctx.land={};step();assert.equal(single.style.display,'none')
+ ctx.land=null;step();assert.equal(single.style.display,'')
+ let scene
+ Object.assign(ctx,{window:{addEventListener(){},removeEventListener(){}},pausePlay(){},save(){},Advanced:{active:false},CannonStatus:{refresh(){}}})
+ Object.assign(ctx.document,{querySelector:()=>null,getElementById:()=>null,body:element(),
+   createElement:tag=>tag==='iframe'?(scene=element()):{...element(),showModal(){}}})
+ const auto=vm.runInContext('()=>RoyalNavy.start()',ctx)
+ for(const [roll,index,won] of [[0,0,true],[.5,1,true],[.8,2,true],[.999,2,false],[.2,0,false],[.5,1,'flee']]){
+   ctx.state={x:1000,y:700,n:0,order:[0,1,2,3],islands:[{open:true},{},{},{}],coins:index===0?3:8,crew:{food:1.2}}
+   ctx.roll=roll;vm.runInContext('Math.random=()=>roll',ctx)
+   auto();step();assert.equal(ctx.state.navy,undefined)
+   if(roll===.2)ctx.state.navy={done:true}
+   ctx.state.n=1;step()
+   const leg=1+Math.floor(roll*4)
+   assert.equal(ctx.state.navy.index,index)
+   assert.equal(ctx.state.navy.leg,leg)
+   ctx.roll=.8;auto()
+   for(let i=1;i<leg;i++){
+     step();assert.equal(boats.size,0)
+     ctx.state.islands[i].open=true;ctx.state.n++
+   }
+   step()
+   if(leg<4){
+     assert.equal(boats.size,0)
+     assert.ok(ctx.state.navy.at)
+     if(roll===.5)ctx.state.n=4
+     else ctx.state.navy.at=0
+   }
+   if(!boats.size)step()
+   step()
+   assert.equal(boats.size,1)
+   const [spawned]=boats
+   assert.ok(Math.hypot(spawned.x-ctx.state.x,spawned.y-ctx.state.y)>=1000)
+   ctx.state.x=spawned.x-350;ctx.state.y=spawned.y
+   assert.equal([...boats][0].dataset.type,'0'+(index+1))
+   for(let i=0;i<200&&frames.size;i++)step()
+   assert.equal(frames.size,0,'clash')
+   assert.ok(scene.src.endsWith(['small','medium','large'][index]))
+   const remaining={navy:135,cannons:[0,75,90]}
+   scene.settle(won,remaining);scene.settle(won)
+   assert.equal(ctx.state.crew.food,won===true?1.2+5*(index+1):1.2)
+   assert.equal(ctx.state.coins,won?(index===0?3:8):index===0?0:3)
+   if(won==='flee'){
+     const [navy]=boats
+     const gap=()=>Math.hypot(navy.x-ctx.state.x,navy.y-ctx.state.y)
+     assert.ok(Math.abs(gap()-300)<1e-6)
+     step(120);assert.ok(Math.abs(gap()-300)<1e-6)
+     ctx.state.x++;const before=gap();step(3);assert.ok(gap()<before)
+     const previous=scene
+     for(let i=0;i<200&&frames.size;i++)step()
+     assert.notEqual(scene,previous)
+     assert.ok(gap()<=75 && gap()>50, "contact near 75 units")
+     assert.deepEqual(scene.remainingHp,remaining)
+     scene.settle(true)
+     assert.equal(ctx.state.navy.remainingHp,undefined)
+     continue
+   }
+   auto();step();assert.equal(boats.size,0);assert.equal(frames.size,0)
+ }
+ console.log('Spawn, reload, contact and settlement passed')
+ console.log('Two flagships: shared frame, staggered paths, facing, 30 Hz, offscreen travel, near and resume passed')
+}
+checkFleet()
+function checkShore(){
+ const assert=require('node:assert/strict'),vm=require('vm')
+ const coast=vm.runInNewContext(fs.readFileSync('outputs/paper-craft/navigation/coast.js','utf8')+';Coast')
+ const island={x:800,y:700,s:1}
+ coast.prepare({getTotalLength:()=>200*Math.PI,getPointAtLength:d=>({x:100*Math.cos(d/100),y:100*Math.sin(d/100)})},[island],1470)
+ const zone=coast.offshore([island],100,1470)
+ assert.equal(zone.sheltered(1000,700,100),true)
+ assert.equal(zone.sheltered(1001,700,100),false)
+ assert.equal(zone.clear(999,700),false)
+ assert.equal(zone.clear(1005,700),true)
+ console.log('100 shelter, 100 navy clearance passed')
+}
+checkShore()
+if(process.argv.includes('--logic-only'))return
+const folder=fs.mkdtempSync(path.resolve('temp/navy-')),file=path.join(folder,'test.html')
+const html=require('./browser-fixture.cjs')().replace('<title>','<base href="../../outputs/paper-craft/"><title>')
+fs.writeFileSync(file,html.replace('if(state)init();else chooseLevel();',`
+try{
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+ GameRandom.reset(777)
+ state=fresh('normal');state.ready=true;state.x=1100;state.y=720;init()
+ cam=null; // Test the full map independently of viewport culling.
+ const frames=new Map();let n=0
+ window.requestAnimationFrame=fn=>{frames.set(++n,fn);return n}
+ window.cancelAnimationFrame=id=>frames.delete(id)
+ RoyalNavy.start([medium_royal_navy]);RoyalNavy.start([medium_royal_navy])
+ const bands=$('shallows').children
+ check(bands.length===state.islands.length,'shallow bands')
+ state.islands.forEach((o,i)=>check(Math.abs(Number(bands[i].getAttribute('stroke-width'))*o.s/2-shallowWaterDistance)<1e-6,'shallow width'))
+ const shore=$('shore'),samples=[]
+ for(const island of state.islands)for(let d=0;d<shore.getTotalLength();d+=3){
+   const p=shore.getPointAtLength(d)
+   samples.push({x:island.x+p.x*island.s,y:island.y+p.y*island.s})
+ }
+ Object.assign(state,Coast.dock(state.islands[0]))
+ const boat=$('royalNavy'),orig=JSON.stringify(state)
+ check(document.querySelectorAll('#royalNavy').length===1&&frames.size===1,'duplicate')
+ let now=performance.now(),prev,full=0
+ function step(){
+   const fn=frames.get(n);frames.delete(n);fn(now+=50)
+ }
+ for(let i=0;i<1500;i++){
+   step()
+   const {e:x,f:y}=boat.transform.baseVal.getItem(0).matrix
+   if(!i)check(Math.hypot(x-state.x,y-state.y)>=1000,'spawn distance')
+   check(safe(x,y),'grounding')
+   check(samples.every(p=>(p.x-x)**2+(p.y-y)**2>=shallowWaterDistance**2),'too close')
+   if(prev){
+     const d=Math.hypot(x-prev.x,y-prev.y)
+     check(d<=9.501,'speed')
+     if(d>9.49)full++
+   }
+   prev={x,y}
+ }
+ check(full>1350,'travel '+full)
+ check(orig===JSON.stringify(state),'player changed')
+ check(getComputedStyle(boat.querySelector('.bowWash > g')).animationName==='bowBreak','bow')
+ check(getComputedStyle(boat.querySelector('.navyFoam > *')).animationName==='sternFoam','stern')
+ check(boat.querySelectorAll('use').length===2,'waves')
+ land={};step();check(boat.style.display==='none','ashore')
+ land=null;step();check(!boat.style.display,'resume')
+ document.title='Navy PASS '+full
+}catch(e){document.title=e.stack}
+`))
+const output=execFileSync(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--user-data-dir='+path.join(folder,'profile'),'--dump-dom',require('url').pathToFileURL(file).href],{encoding:'utf8',windowsHide:true,maxBuffer:2e7,timeout:30000,stdio:['ignore','pipe','ignore']})
+const title=output.match(/<title>([\s\S]*?)<\/title>/)?.[1]
+console.log(title)
+if(!title?.startsWith('Navy PASS'))process.exitCode=1

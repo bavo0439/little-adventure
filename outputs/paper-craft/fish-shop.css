@@ -423,19 +423,17 @@ dialog.shopScreen.fishShop[open]{
  transform:rotate(0deg);
 }
 .fishShopBalance[data-tilt="fish-heavy"] .balanceBeam,
-.fishShopBalance[data-tilt-role="input-heavy"] .balanceBeam{
+.fishShopBalance[data-tilt="food-heavy"] .balanceBeam{
  transform:rotate(9deg);
 }
 .fishShopBalance[data-tilt="fish-heavy"] .balanceNeedle,
-.fishShopBalance[data-tilt-role="input-heavy"] .balanceNeedle{
+.fishShopBalance[data-tilt="food-heavy"] .balanceNeedle{
  transform:rotate(22deg);
 }
-.fishShopBalance[data-tilt="coin-heavy"]:not([data-tilt-role="input-heavy"]) .balanceBeam,
-.fishShopBalance[data-tilt-role="output-heavy"] .balanceBeam{
+.fishShopBalance[data-tilt="coin-heavy"] .balanceBeam{
  transform:rotate(-9deg);
 }
-.fishShopBalance[data-tilt="coin-heavy"]:not([data-tilt-role="input-heavy"]) .balanceNeedle,
-.fishShopBalance[data-tilt-role="output-heavy"] .balanceNeedle{
+.fishShopBalance[data-tilt="coin-heavy"] .balanceNeedle{
  transform:rotate(-22deg);
 }
 .fishShopControls{
@@ -457,7 +455,6 @@ dialog.shopScreen.fishShop[open]{
 .shopControl[data-shop-control="fish-1"]{grid-column:3}
 .shopControl[data-control-slot="right-2"],
 .shopControl[data-shop-control="fish-5"]{grid-column:4}
-dialog.shopScreen.foodShop .shopControl[data-shop-control="coin-1"]{grid-column:3}
 .shopControl{
  display:flex;
  flex-direction:column;
@@ -529,6 +526,39 @@ dialog.shopScreen.foodShop .shopControl[data-shop-control="coin-1"]{grid-column:
 dialog.shopScreen.fishShop button:focus-visible{
  outline:3px solid #128ba3;
  outline-offset:3px;
+}
+.fishShop .shopPenalty{
+ position:absolute;
+ inset:0;
+ z-index:6;
+ pointer-events:none;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:2vmin;
+ background:radial-gradient(ellipse closest-side,#33190899,transparent);
+}
+.shopPenalty .penaltyAmount{
+ color:#ce241b;
+ font:bold min(20vmin,calc(55vmin / (var(--digits) + 1))) / 1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ -webkit-text-stroke:.95vmin #fff9df;
+ paint-order:stroke fill;
+ text-shadow:0 .7vmin 1vmin #482516;
+}
+.fishShop .shopPenalty svg{
+ width:30vmin;
+ height:30vmin;
+ filter:drop-shadow(0 .7vmin .6vmin #43291499);
+}
+@media(prefers-reduced-motion:no-preference){
+ .shopPenalty>*{animation:penaltyPop 1.2s ease-out both}
+}
+@keyframes penaltyPop{
+ 0%{opacity:0;transform:translateY(3vmin) scale(.7)}
+ 16%{opacity:1;transform:scale(1.08)}
+ 27%,80%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:translateY(-4vmin)}
 }
 @keyframes dealPop{
  40%{transform:scale(1.1)}
