@@ -17,7 +17,7 @@
 | ตกปลา อุปกรณ์ อัตราเกิด พลัง รางวัลและเวลา | gameplay/fishing-config.js | fishStats, fishingEquipment, FishingConfig.missDamageRatio |
 | ตำแหน่งจุดตกปลา ความเร็วปลา ปลากระโดดและฟองคำตอบ | gameplay/fishing-config.js | FishingConfig.spots, swim, jump, quiz |
 | ร้านค้าและอัตราแลก | gameplay/shop-config.js | fish_conversion, food_conversion, ShopConfig |
-| เรือสินค้า เวลารอเชื่อมกับแผนที่และแอนิเมชันปล้นเรือ | minigames/merchant-raid/config.js | MAP.handshakeMs, PULSE, DEFAULT_CONFIG.animation และ DEFAULT_CONFIG สำหรับกติกา |
+| เรือสินค้า ไล่จับ เวลารอเชื่อมกับแผนที่และแอนิเมชันปล้นเรือ | minigames/merchant-raid/config.js | CHASE, MAP.handshakeMs, PULSE, DEFAULT_CONFIG.animation และ DEFAULT_CONFIG สำหรับกติกา |
 | ค่าเริ่มต้น Settings และการรองรับรายหมวด | questions/question-settings.js | QuestionDefaults.mix, mixStep, levels, master, shipped |
 | สุ่มโจทย์ เลื่อนระดับ ชุดต่อเนื่องและจำนวนข้อ Advanced | questions/config.js | QuestionConfig.progress, storySizes, practiceSizes, listeningPracticeMin, previewCount, previewAttempts |
 | เวลาจำภาพ การเลี่ยงโจทย์ซ้ำ พับกระดาษ ระดับน้ำและค่ารายหมวด | questions/config.js | QuestionConfig.memory, visual, paperFold, waterLevel |

@@ -5,6 +5,14 @@ const file=path.join(folder,'map.html')
 const base='../../outputs/paper-craft/'
 const fight=read('naval/index.html').replace('<title>', '<base href="'+base+'naval/"><script>onerror=m=>parent.postMessage(String(m),"*")</script><title>')
 fs.writeFileSync(path.join(folder,'fight.html'),fight+`<script>
+const startButton=document.getElementById('startClash')
+const observer=new MutationObserver(()=>{
+ if(startButton.hidden)return
+ observer.disconnect()
+ if(nextShot!==Infinity)throw Error('Clock started before ready click')
+ startButton.click()
+})
+observer.observe(startButton,{attributes:true,attributeFilter:['hidden']})
 window.addEventListener('naval-ready',()=>{
 document.querySelector('#ui [role=button]').onclick()
 document.querySelector('button[value=flee]').click()

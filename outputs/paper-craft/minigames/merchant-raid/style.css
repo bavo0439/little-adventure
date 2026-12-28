@@ -39,6 +39,7 @@ html, body {
 }
 
 .mrApp {
+  --cargo-gap: clamp(3px, 1vmin, 8px);
   width: 100%;
   height: 100dvh;
   max-width: 1120px;
@@ -46,7 +47,7 @@ html, body {
   padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(44px, auto) minmax(0, 44fr) auto minmax(0, 26fr) auto;
+  grid-template-rows: minmax(44px, auto) minmax(0, 1fr) auto minmax(0, 1fr) auto;
   grid-template-areas:
     "header"
     "deck"
@@ -123,6 +124,10 @@ html, body {
 /* Deck stage */
 .mrDeckStage {
   grid-area: deck;
+  background: #0e6e84;
+  outline: 2px solid rgba(190, 240, 250, 0.25);
+  outline-offset: -2px;
+  container-type: size;
   position: relative;
   min-height: 0;
   width: 100%;
@@ -135,6 +140,7 @@ html, body {
 
 .mrDeckFrame {
   position: relative;
+  z-index: 2;
   width: 100%;
   max-width: min(100%, 720px);
   max-height: 100%;
@@ -157,34 +163,36 @@ html, body {
 
 .mrCargoGrid {
   position: absolute;
-  left: 17.5%;
-  right: 17.5%;
-  top: 32%;
-  bottom: 27%;
+  /* Keep the larger cards even when the deck artwork is height-limited. */
+  width: min(86%, 69cqw);
+  height: clamp(50%, max(41cqh, 38cqw), 60%);
+  top: 52%;
+  translate: 0 -50%;
   display: grid;
-  grid-template-columns: repeat(var(--mr-cols, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(4px, 1vmin, 9px);
+  gap: var(--cargo-gap);
   align-items: center;
   justify-items: center;
 }
 
-.mrCargoGrid.cols-4 {
-  left: 15%;
-  right: 15%;
-  top: 33%;
-  bottom: 27%;
-  gap: clamp(3px, 0.7vmin, 7px);
+.mrCargoGrid:has(> :nth-child(7)) {
+  height: 65%;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 
-.mrCargoGrid.cols-2 {
-  left: 23%;
-  right: 23%;
-  top: 30%;
-  bottom: 25%;
-  gap: clamp(8px, 1.6vmin, 14px);
+/* Reserve vertical room for the last row only when it is actually occupied. */
+.mrApp:has(.mrBoatCargo > :nth-child(5)) .mrCargoGrid {
+  max-height: calc(44cqh - 5px);
+}
+.mrApp:has(.mrBoatCargo > :nth-child(5)) .mrCargoGrid:has(> :nth-child(7)) {
+  max-height: calc(64cqh - 5px);
+}
+.mrApp:has(.mrBoatCargo > :nth-child(7)) .mrCargoGrid:has(> :nth-child(7)) {
+  max-height: calc(47cqh - 6px);
 }
 
+.mrBoatItem,
 .mrItemCard {
   position: relative;
   width: 100%;
@@ -193,13 +201,14 @@ html, body {
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 49%;
   align-items: center;
   justify-items: center;
-  padding: clamp(2px, 0.5vmin, 5px);
+  padding: 1px 2px 2px;
   border: 2px solid rgba(93, 45, 18, 0.48);
   border-radius: clamp(8px, 1.8vmin, 14px);
-  background: rgba(255, 245, 212, 0.56);
+  background: rgba(255, 245, 212, 0.94);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 0 rgba(93, 45, 18, 0.2);
   color: inherit;
   font: inherit;
@@ -208,8 +217,9 @@ html, body {
   transition: transform 120ms ease, opacity 150ms ease, background 150ms ease;
 }
 
+.mrBoatItem:hover:not(:disabled),
 .mrItemCard:hover:not(:disabled) {
-  background: rgba(255, 249, 224, 0.8);
+  background: #fff9e0;
   border-color: #65391e;
 }
 
@@ -235,49 +245,27 @@ html, body {
   filter: grayscale(0.55);
 }
 
-.mrItemIcon {
+.mrItemIcon,
+.mrBoatItemIcon {
   width: 100%;
   height: 100%;
+  min-height: 0;
   max-width: 74px;
   max-height: 74px;
-  min-height: 22px;
   display: block;
   filter: drop-shadow(0 2px 2px rgba(73, 39, 24, 0.28));
 }
 
+.mrBadges, .mrBadges svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
 .mrBadges {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(2px, 0.5vmin, 4px);
-  max-width: 100%;
-  flex-wrap: nowrap;
-}
-
-.mrWeightPill,
-.mrPriceBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 1px clamp(3px, 0.7vmin, 6px);
-  border-radius: 999px;
-  font-size: clamp(8.5px, 2vmin, 13px);
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.mrWeightPill {
-  background: #fff9e5;
-  color: var(--mr-ink);
-  border: 1.5px solid #8a562c;
-}
-
-.mrPriceBadge {
-  background: #ffe072;
-  color: #5a3109;
-  border: 1.5px solid #b87312;
+  max-height: 50px;
+  font: bold 21px Arial, sans-serif;
 }
 
 .mrCoinIcon {
@@ -367,96 +355,31 @@ html, body {
   color: #0e7a52;
 }
 
-/* Boat cargo tray nestled inside dinghy-b hull between rear & front gunwales */
+/* Wrap upwards so a partial row stays centered even after returning an item. */
 .mrBoatCargo {
   position: absolute;
-  left: 22%;
-  right: 20%;
-  top: 39%;
-  bottom: 39%;
-  z-index: 4;
+  z-index: 1;
+  inset: auto auto 31% 50%;
+  transform: translateX(-50%);
+  width: calc(2 * var(--card-width) + var(--cargo-gap));
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
+  flex-flow: row wrap-reverse;
   justify-content: center;
-  gap: clamp(3px, 1vmin, 8px);
-  pointer-events: auto;
-}
-
-.mrBoatCargo.isTwoRows {
-  left: 21%;
-  right: 19%;
-  top: 36%;
-  bottom: 38%;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  align-items: center;
-  justify-items: center;
+  align-content: flex-start;
+  gap: var(--cargo-gap);
 }
 
 .mrBoatItem {
-  position: relative;
-  width: clamp(34px, 12%, 56px);
-  height: 92%;
-  min-width: 30px;
-  min-height: 30px;
-  max-width: 58px;
-  max-height: 54px;
-  padding: 2px 2px 1px;
-  border: 1.5px solid rgba(255, 240, 180, 0.85);
-  border-radius: 10px;
-  background: rgba(255, 246, 214, 0.82);
-  box-shadow: 0 2px 0 rgba(73, 39, 24, 0.35);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  touch-action: manipulation;
-  color: var(--mr-ink);
-  font: 700 clamp(8px, 1.5vmin, 10px)/1 var(--mr-font);
-  flex: 0 1 56px;
-}
-
-.mrBoatCargo.isTwoRows .mrBoatItem {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  min-width: 0;
-  min-height: 0;
-  padding: 1px;
-  border-radius: 8px;
+  flex: 0 0 var(--card-width);
+  height: var(--card-height);
 }
 
 .mrBoatItem[hidden] {
   display: none;
 }
 
-.mrBoatItem:hover:not(:disabled) {
-  background: rgba(255, 246, 214, 0.56);
-}
-
 .mrBoatItem:active:not(:disabled) {
   transform: scale(0.92);
-}
-
-.mrBoatItemIcon {
-  width: 100%;
-  height: 78%;
-  display: block;
-  filter: drop-shadow(0 1px 1px rgba(45, 20, 8, 0.55));
-}
-
-.mrBoatTag {
-  padding: 0 3px;
-  border-radius: 999px;
-  background: rgba(73, 39, 24, 0.85);
-  color: #fff5d6;
-  line-height: 1.15;
-  white-space: nowrap;
 }
 
 /* Modal confirmation / Phase 7 rich result dialog (scrollable on narrow & landscape screens) */
@@ -807,7 +730,7 @@ html, body {
   justify-content: center;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(24, 166, 196, 0.14) 0%, rgba(10, 108, 148, 0.56) 62%, rgba(7, 68, 106, 0.85) 100%);
+  background: linear-gradient(#8bd8dc, #0a7186 50%, #075781);
   border: 2px solid rgba(190, 240, 250, 0.25);
 }
 
@@ -829,6 +752,7 @@ html, body {
 }
 
 .mrBoatSink {
+  container-type: size;
   width: 100%;
   height: 100%;
   display: flex;
@@ -839,14 +763,42 @@ html, body {
 }
 
 .mrBoatFrame {
+  --lift: clamp(0px, 100cqh - 56cqw - 12px, 10cqh);
+  --mast-top: max(-36.875%, calc(100% - 100cqh + var(--lift) + 10px));
+  bottom: var(--lift);
   position: relative;
   z-index: 2;
-  width: min(92%, 440px);
-  max-height: 94%;
+  /* Let the transparent SVG margins extend beyond the water, keeping the hull visible. */
+  flex: none;
+  width: min(105%, 185cqh);
+  left: 1.3%;
   aspect-ratio: 600 / 320;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+}
+
+/* Mast rises 238 SVG units from y=130. Reserve room for the bob on short screens. */
+.mrBoatFrame::before {
+  content: "";
+  position: absolute;
+  left: 10.33%;
+  bottom: 59.375%;
+  width: 1.67%;
+  top: calc(var(--mast-top) + 3.125%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6d3310 26%, #a9521a 26% 74%, #6d3310 74%);
+}
+
+.mrBoatFrame::after {
+  content: "";
+  position: absolute;
+  left: 9.5%;
+  top: var(--mast-top);
+  width: 21%;
+  aspect-ratio: 126 / 84;
+  background: url("art/variants/dinghy-flag.svg") center / contain no-repeat;
+  pointer-events: none;
 }
 
 .mrBoatArt {
@@ -858,29 +810,48 @@ html, body {
   filter: drop-shadow(0 6px 8px rgba(3, 32, 52, 0.45));
 }
 
+.mrMerchantSide {
+  position: absolute;
+  inset: -3% -2% 33%;
+  background: url("art/merchant-side.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.mrDinghyWash {
+  position: absolute;
+  inset: 77% 0 2%;
+  background: url("art/dinghy-wash.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
 .mrWaveLayer {
   position: absolute;
-  left: -4%;
-  right: -4%;
-  bottom: 0;
-  height: 30%;
+  inset: 54% -6% -3%;
   pointer-events: none;
+  background: url("art/raid-water.svg") center / 100% 100% no-repeat;
   z-index: 1;
+}
+
+.mrDeckStage .mrWaveLayer.back {
+  top: -14%;
 }
 
 .mrWaveLayer.front {
   z-index: 3;
-  height: 14%;
-  opacity: 0.78;
-}
-
-.mrWaveLayer svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+  top: 91%;
+  opacity: .58;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .mrMerchantSide {
+    animation: mrMerchantRoll 7.6s ease-in-out infinite;
+  }
+  .mrDinghyWash {
+    animation: mrWash 2.4s ease-in-out infinite alternate;
+  }
+  .mrDeckFrame {
+    animation: mrBoatBob 5.6s ease-in-out infinite;
+  }
   .mrBoatFrame {
     animation: mrBoatBob 3.8s ease-in-out infinite;
   }
@@ -892,14 +863,24 @@ html, body {
   }
 }
 
+@keyframes mrMerchantRoll {
+  0%, 100% { transform: translate(-.5%, 1%) rotate(.45deg); }
+  50% { transform: translate(.6%, -1%) rotate(-.55deg); }
+}
+
+@keyframes mrWash {
+  from { transform: scaleX(.93) translateY(4%); opacity: .58; }
+  to { transform: scaleX(1.04) translateY(-5%); opacity: 1; }
+}
+
 @keyframes mrBoatBob {
   0%, 100% { transform: translateY(2px) rotate(-0.8deg); }
   50% { transform: translateY(-4px) rotate(0.8deg); }
 }
 
 @keyframes mrWaveDrift {
-  from { transform: translateX(-12px); }
-  to { transform: translateX(12px); }
+  from { transform: translate(-3%, 1%); }
+  to { transform: translate(3%, -1%); }
 }
 
 /* Footer actions */
@@ -970,29 +951,9 @@ html, body {
 
 /* Narrow phones: keep badges compact so 8 items never overflow */
 @media (max-width: 420px) {
-  .mrCargoGrid.cols-4 {
-    left: 13%;
-    right: 13%;
-    top: 31%;
-    bottom: 26%;
-    gap: 2px;
-  }
-  .mrCargoGrid.cols-4 .mrItemCard {
+  .mrApp:has(.mrCargoGrid > :nth-child(7)) :is(.mrItemCard, .mrBoatItem) {
     padding: 1px;
     border-radius: 9px;
-  }
-  .mrCargoGrid.cols-4 .mrBadges {
-    flex-direction: column;
-    gap: 1px;
-  }
-  .mrCargoGrid.cols-4 .mrWeightPill,
-  .mrCargoGrid.cols-4 .mrPriceBadge {
-    font-size: 8.5px;
-    padding: 0 3px;
-  }
-  .mrCargoGrid.cols-4 .mrItemIcon {
-    width: 28px;
-    height: 28px;
   }
   .mrSubtitle {
     display: block;
@@ -1015,7 +976,7 @@ html, body {
 /* Landscape layout: deck left, boat right */
 @media (orientation: landscape) and (min-width: 560px) {
   .mrApp {
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       "header header"
@@ -1025,9 +986,7 @@ html, body {
     gap: 8px 12px;
   }
   .mrDeckFrame {
-    height: 100%;
-    width: auto;
-    max-width: 100%;
+    width: min(100%, 142.857cqh);
   }
   .mrBoatStage {
     align-items: center;
@@ -1037,29 +996,31 @@ html, body {
     align-items: center;
   }
   .mrBoatFrame {
-    height: auto;
-    width: 96%;
-    max-height: 94%;
+    --lift: 0px;
+    --mast-top: max(-36.875%, calc(50% - 50cqh + 10px));
   }
-  .mrCargoGrid.cols-4 {
-    left: 14%;
-    right: 14%;
-    top: 31%;
-    bottom: 26%;
-    gap: 3px;
+  /* Fly the flag outwards when there is no clearance above a full upper row. */
+  @container (min-aspect-ratio: 6/5) {
+    .mrBoatFrame::after {
+      width: min(21%, 14% + max(0px, 50cqw - 50%));
+      left: auto;
+      right: 87.2%;
+      transform: scaleX(-1);
+    }
   }
-  .mrCargoGrid.cols-4 .mrItemCard {
-    padding: 1px 2px;
+}
+
+/* Keep the numbers readable when three deck rows share a short screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mrItemCard, .mrBoatItem {
+    padding: 0;
+    border-width: 1px;
+    border-radius: 5px;
+    background: rgba(255, 239, 201, 0.94);
   }
-  .mrCargoGrid.cols-4 .mrBadges {
-    flex-direction: column;
-    gap: 1px;
-  }
-  .mrCargoGrid.cols-4 .mrWeightPill,
-  .mrCargoGrid.cols-4 .mrPriceBadge {
-    font-size: clamp(7.5px, 1.9vmin, 11px);
-    padding: 0 3px;
-    line-height: 1.15;
+  .mrApp:has(.mrCargoGrid > :nth-child(7)) :is(.mrItemCard, .mrBoatItem) {
+    grid-template-columns: 31% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 }
 
@@ -1068,9 +1029,5 @@ html, body {
   .mrApp {
     padding: 14px 20px 18px;
     gap: 12px 18px;
-  }
-  .mrItemIcon {
-    width: clamp(46px, 7.5vmin, 76px);
-    height: clamp(46px, 7.5vmin, 76px);
   }
 }

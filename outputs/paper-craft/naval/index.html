@@ -81,11 +81,33 @@ body { margin:0; background:#10223a; display:grid; place-items:center; height:10
 #retreat button:last-child{background:#146754}
 #retreat button:active{transform:translateY(3px);box-shadow:none}
 body:has(#retreat[open]) svg *{animation-play-state:paused!important}
+#loading.preview {z-index:10;background:rgba(5,15,32,.32)}
+#loading.preview::before {content:none}
+#loading.preview + #clashStage {visibility:visible;pointer-events:none}
+#loading #startClash:not([hidden]) {display:flex;align-items:center;gap:.45em;padding:.2em .9em .2em .55em;cursor:pointer;box-shadow:0 5px #a95b24,inset 0 3px #ffeb9e}
+#startClash:active {transform:translateY(3px)}
+#startClash:focus-visible {outline:3px solid white;outline-offset:6px}
+#startClash svg {width:2.4em;height:2.4em;overflow:visible}
+@media (prefers-reduced-motion:no-preference){
+ #startClash .spark {transform-origin:49px 14px;animation:fuseGlow .38s infinite alternate ease-in-out}
+ @keyframes fuseGlow {to{transform:rotate(12deg) scale(1.18);filter:drop-shadow(0 0 3px #fff5aa)}}
+}
 </style>
 <div id="loading">
   <span role="status">กำลังเตรียมเรือรบ…</span>
   <progress aria-label="ความคืบหน้าการโหลด" value="0" max="1"></progress>
   <button hidden>ลองอีกครั้ง</button>
+  <button type="button" id="startClash" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <use href="#ball" transform="translate(25 39) scale(.09)"/>
+      <path d="M34 21Q35 10 48 15" fill="none" stroke="#482716" stroke-width="6" stroke-linecap="round"/>
+      <path d="M34 21Q35 10 48 15" fill="none" stroke="#edb56a" stroke-width="3" stroke-dasharray="3 2"/>
+      <g class="spark">
+        <path fill="#ff631c" stroke="#963114" stroke-width="1.5" d="M49 21Q39 18 44 8L47 11Q50 7 48 1Q55 4 55 12L58 9Q60 19 49 21Z"/>
+        <path fill="#fff9a2" d="M49 20Q45 17 51 11Q56 19 49 20"/>
+      </g>
+    </svg>พร้อมสู้แล้ว
+  </button>
 </div>
 <div id="clashStage" data-game-stage role="group" aria-label="มุมมองจากดาดฟ้าโจรสลัดไปยังกราบเรือราชนาวี ปืนโจรสลัดสามกระบอก ปืนราชนาวีหกกระบอก">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" aria-hidden="true">

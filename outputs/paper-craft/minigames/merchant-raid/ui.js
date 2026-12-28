@@ -58,13 +58,25 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcf48" stroke="#8f4815" stroke-width="2.2"/></svg>';
   }
 
-  function waveStripSvg(colorMain, colorFoam) {
-    return (
-      '<svg viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path fill="' + colorMain + '" d="M0 54 Q100 18 200 54 T400 54 T600 54 T800 54 T1000 54 T1200 54 V120 H0 Z"/>' +
-      '<path fill="none" stroke="' + colorFoam + '" stroke-width="5" stroke-linecap="round" d="M0 54 Q100 18 200 54 T400 54 T600 54 T800 54 T1000 54 T1200 54"/>' +
-      '</svg>'
-    );
+  // Both buttons already announce the item, weight and value via aria-label.
+  function cargoBadges(item) {
+    const badges = document.createElement('span');
+    badges.className = 'mrBadges';
+    badges.setAttribute('aria-hidden', 'true');
+    badges.innerHTML = '<svg viewBox="0 0 104 48" fill="#492718" text-anchor="middle">' +
+      '<g fill="#fff8de" stroke="#58321b" stroke-width="2.6" stroke-linejoin="round">' +
+      '<path d="M21 8h6v9h-6zM6 38h36v6H6z" fill="#e4ad64"/>' +
+      '<path d="M4 3h40v2q0 6-7 6H11Q4 11 4 5ZM9 17Q10 15 13 15H35Q38 15 39 17L45 37Q46 40 42 40H6Q2 40 3 37Z"/></g>' +
+      '<svg x="51" y="-3" width="54" height="54">' + coinSvg() + '</svg>' +
+      '<text x="24" y="35">' + Number(item.weight) + '</text>' +
+      '<text x="78" y="30">' + Number(item.value) + '</text></svg>';
+    return badges;
+  }
+
+  function waveLayer(position) {
+    const layer = document.createElement('div');
+    layer.className = 'mrWaveLayer ' + position;
+    return layer;
   }
 
   function getItemName(item) {
@@ -144,9 +156,7 @@
     deckImg.setAttribute('aria-hidden', 'true');
 
     const grid = document.createElement('div');
-    const cols = difficultyConfig.columns || 3;
-    grid.className = 'mrCargoGrid cols-' + cols;
-    grid.style.setProperty('--mr-cols', String(cols));
+    grid.className = 'mrCargoGrid';
 
     const deckButtons = new Map();
     const boatNodes = new Map();
@@ -164,24 +174,7 @@
       card.setAttribute('aria-pressed', 'false');
 
       const iconSvg = createIconUse(item.art, 'mrItemIcon');
-      const badges = document.createElement('div');
-      badges.className = 'mrBadges';
-
-      const wPill = document.createElement('span');
-      wPill.className = 'mrWeightPill';
-      wPill.textContent = item.weight + ' กก.';
-
-      const pBadge = document.createElement('span');
-      pBadge.className = 'mrPriceBadge';
-      const coinWrap = document.createElement('span');
-      coinWrap.className = 'mrCoinIcon';
-      coinWrap.innerHTML = coinSvg();
-      const priceText = document.createElement('span');
-      priceText.textContent = String(item.value);
-      pBadge.append(coinWrap, priceText);
-
-      badges.append(wPill, pBadge);
-      card.append(iconSvg, badges);
+      card.append(iconSvg, cargoBadges(item));
       if (showName) {
         const nameEl = document.createElement('span');
         nameEl.className = 'mrItemName';
@@ -200,15 +193,12 @@
       bItem.setAttribute('aria-label', 'คืน ' + label);
       bItem.hidden = true;
       const bIcon = createIconUse(item.art, 'mrBoatItemIcon');
-      const bTag = document.createElement('span');
-      bTag.className = 'mrBoatTag';
-      bTag.textContent = item.weight + 'กก.';
-      bItem.append(bIcon, bTag);
+      bItem.append(bIcon, cargoBadges(item));
       boatNodes.set(item.id, bItem);
     }
 
     deckFrame.append(deckImg, grid);
-    deckStage.append(deckFrame);
+    deckStage.append(waveLayer('back'), deckFrame, waveLayer('front'));
 
     // Weight bar + live feedback line
     const weightWrap = document.createElement('section');
@@ -248,9 +238,8 @@
     boatStage.className = 'mrBoatStage';
     boatStage.setAttribute('aria-label', 'เรือกรรเชียงโจรสลัด');
 
-    const backWave = document.createElement('div');
-    backWave.className = 'mrWaveLayer back';
-    backWave.innerHTML = waveStripSvg('#1a8db0', '#96e8f4');
+    const merchantSide = document.createElement('div');
+    merchantSide.className = 'mrMerchantSide';
 
     // Separate transform wrappers: sail-out glide -> sink vertical -> wave bobbing
     const boatSail = document.createElement('div');
@@ -269,15 +258,13 @@
     const boatCargo = document.createElement('div');
     boatCargo.className = 'mrBoatCargo';
     boatCargo.setAttribute('aria-label', 'สินค้าบนเรือ');
-    boatFrame.append(boatImg, boatCargo);
+    const wash = document.createElement('div');
+    wash.className = 'mrDinghyWash';
+    boatFrame.append(boatImg, wash, boatCargo);
     boatSink.append(boatFrame);
     boatSail.append(boatSink);
 
-    const frontWave = document.createElement('div');
-    frontWave.className = 'mrWaveLayer front';
-    frontWave.innerHTML = waveStripSvg('#0c6f96', '#c8f6ff');
-
-    boatStage.append(backWave, boatSail, frontWave);
+    boatStage.append(merchantSide, waveLayer('back'), boatSail, waveLayer('front'));
 
     // Footer bar
     const footer = document.createElement('footer');
@@ -388,6 +375,14 @@
     };
 
     main.replaceChildren(deckStage, weightWrap, boatStage, footer, dialog);
+
+    // Measure the untransformed card only on resize, never during bobbing or dragging.
+    const cardSize = typeof ResizeObserver === 'function' && new ResizeObserver(([entry]) => {
+      const size = entry.borderBoxSize[0];
+      boatCargo.style.setProperty('--card-width', size.inlineSize + 'px');
+      boatCargo.style.setProperty('--card-height', size.blockSize + 'px');
+    });
+    if (cardSize && grid.firstElementChild) cardSize.observe(grid.firstElementChild);
 
     const animator = animationApi
       ? animationApi.createAnimator({
@@ -586,7 +581,6 @@
       for (const [id, node] of boatNodes.entries()) {
         if (!selectedSet.has(id)) node.hidden = true;
       }
-      boatCargo.classList.toggle('isTwoRows', activeNodes.length >= 5);
       boatCargo.replaceChildren(...activeNodes);
 
       // Update boat sink transform based on current load ratio (separate from bob/sail)
@@ -648,6 +642,7 @@
       controller,
       animator,
       destroy() {
+        if (cardSize) cardSize.disconnect();
         clearCountUp();
         window.removeEventListener?.('pagehide', onPageHide);
         window.removeEventListener?.('beforeunload', onPageHide);

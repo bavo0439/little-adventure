@@ -48,6 +48,9 @@ const Advanced=(()=>{
    button(list,'📦 ปล้นเรือสินค้า',()=>{
      location.href='minigames/merchant-raid.html?advanced=1&miniGames=1'+origin(from,demo)
    });
+   button(list,'ไล่จับ',()=>{
+     location.href='minigames/merchant-chase.html?advanced=1&miniGames=1'+origin(from,demo)
+   });
    menuBack(home)
  }
  const rewards=AdvancedRewards;

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sea" x2="0" y2="1">
+   <stop stop-color="#0e6e84"/><stop offset=".25" stop-color="#169faa"/><stop offset=".66" stop-color="#087da1"/><stop offset="1" stop-color="#075781"/>
+  </linearGradient>
+  <path id="glint" d="M0 8Q22 0 45 5T87 3Q66 13 41 9T0 8M95 3l19-3-8 4Z"/>
+ </defs>
+ <path fill="url(#sea)" d="M0 14Q46 4 83 12T174 9T272 12Q342 18 409 9T547 12T692 11T800 14V200H0Z"/>
+ <path fill="#094e69" opacity=".47" d="M0 29L81 21L131 30L234 25L319 35L426 21L537 29L604 20L713 24L800 17V37L749 45L617 39L501 50L363 44L260 53L114 41L0 54ZM0 126Q85 106 165 130T368 133T634 135T800 111V137Q725 128 628 148T396 146T164 149T0 146Z"/>
+ <path fill="#65e7da" opacity=".32" d="M0 79Q43 61 107 73T231 69Q189 86 115 83T0 93M543 83Q609 87 673 70T800 67V77Q721 70 672 84T543 83M117 169Q173 151 250 168T432 157Q384 189 255 177T117 169"/>
+ <g fill="#a2f4ee">
+  <use href="#glint" x="11" y="10"/><use href="#glint" x="237" y="9"/><use href="#glint" x="465" y="7"/><use href="#glint" x="705" y="6"/>
+  <use href="#glint" x="76" y="50"/><use href="#glint" x="628" y="53"/>
+  <use href="#glint" x="321" y="102"/><use href="#glint" x="523" y="133"/>
+  <use href="#glint" x="22" y="153"/><use href="#glint" x="697" y="168"/>
+ </g>
+ <path fill="#fff8d6" opacity=".8" d="M50 91l52-5-21 6ZM111 85l22-1-16 4ZM589 99l63-8-29 7ZM660 92l25-2-22 5ZM177 136l33-4-21 6ZM390 181l52-3-19 5Z"/>
+</svg>

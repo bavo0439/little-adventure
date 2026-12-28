@@ -51,9 +51,21 @@
       return
     }
     retry.onclick=null
-    screen.remove()
-    startClash(images)
-    window.dispatchEvent(new Event('naval-ready'))
+    status.hidden=progress.hidden=true
+    const start=document.getElementById('startClash')
+    const stage=document.getElementById('clashStage')
+    stage.setAttribute('inert','')
+    resizeClash()
+    draw()
+    screen.classList.add('preview')
+    start.hidden=false
+    start.onclick=()=>{
+      start.onclick=null
+      stage.removeAttribute('inert')
+      screen.remove()
+      startClash(images)
+      window.dispatchEvent(new Event('naval-ready'))
+    }
   }
   retry.onclick=prepare
   prepare()

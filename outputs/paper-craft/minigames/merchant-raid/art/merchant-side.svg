@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" preserveAspectRatio="none">
+ <style>
+  /* The cropped broadside fills a much wider viewport on landscape phones. */
+  @media (min-aspect-ratio: 2/1) { #port { transform: scale(.78,1.16); } }
+  @media (min-aspect-ratio: 14/5) { #port { transform: scale(.63,1.28); } }
+  @media (max-aspect-ratio: 7/5) { #port { transform: scale(1,.84); } }
+ </style>
+ <defs>
+  <linearGradient id="wood" x2="0" y2="1">
+   <stop stop-color="#ffb64c"/><stop offset=".32" stop-color="#d9832c"/><stop offset=".78" stop-color="#a9521a"/><stop offset="1" stop-color="#633221"/>
+  </linearGradient>
+  <linearGradient id="rail" x2="0" y2="1">
+   <stop stop-color="#fff0a6"/><stop offset=".4" stop-color="#ffcf48"/><stop offset="1" stop-color="#dc861f"/>
+  </linearGradient>
+  <linearGradient id="cloth" x2="0" y2="1">
+   <stop stop-color="#2e9b88"/><stop offset="1" stop-color="#176859"/>
+  </linearGradient>
+  <g id="port" stroke="#6d3310" stroke-width="5">
+   <circle r="35" fill="url(#rail)"/><circle r="25" fill="#462b22"/>
+   <path d="M-18 4Q-21-20 6-18L-11 4Z" stroke="none" fill="#896055"/>
+   <path d="M-26-12Q-16-33 9-29" stroke="#fff0a6" fill="none"/>
+  </g>
+  <g id="crate" stroke="#6d3310" stroke-width="5" fill="#d9943e">
+   <rect width="85" height="81" rx="6"/><path d="M8 8L77 73M8 73L77 8" stroke="#985524" stroke-width="10"/>
+   <path d="M6 6H79M6 75H79" stroke="#ffe093"/>
+  </g>
+  <path id="rim" d="M-24 109Q302 192 784 104"/>
+  <path id="ropes" d="M523 96Q536 176 561 210Q580 309 617 378M606 88Q630 168 664 201Q691 302 748 363"/>
+ </defs>
+ <g stroke-linejoin="round" stroke-linecap="round" stroke="#6d3310" stroke-width="5">
+  <!-- Striped sail, rigging and the green-roofed stern cabin. -->
+  <path d="M-10-12H770V181H-10Z" fill="#94dddf" stroke="none"/>
+  <path d="M246-12V162M472-30V156" stroke-width="18"/>
+  <path d="M91-35L-6 130M471-15L388 147M489-17L541 123" stroke-width="4"/>
+  <path d="M34-24Q11 16 57 68Q208 92 439 76Q413 33 438-24Z" fill="#fff5db" stroke="#2d3b38"/>
+  <path d="M86-24Q68 27 106 72L171 78Q142 30 159-24ZM237-24Q219 30 249 80H318Q291 28 312-24ZM378-24Q354 37 384 77L435 74Q411 25 435-24Z" stroke="none" fill="url(#cloth)"/>
+  <path d="M20 66Q227 94 461 75" fill="none" stroke-width="12"/>
+  <path d="M21 63Q224 91 459 72" fill="none" stroke="#de953e" stroke-width="5"/>
+  <use href="#crate" transform="translate(25 51) rotate(-5)"/><use href="#crate" transform="translate(101 88)"/>
+  <use href="#crate" transform="translate(353 91)"/><use href="#crate" transform="translate(436 72) rotate(5)"/>
+  <path d="M610 23H789V147H610Z" fill="#c87d32"/>
+  <path d="M615 74H780M615 109H780" stroke="#994916"/>
+  <rect x="647" y="58" width="75" height="56" rx="9" fill="#ffe694"/>
+  <path d="M684 60V112M648 86H720" stroke-width="4"/>
+  <path d="M579 22Q680-51 799 9L786 34L597 47Z" fill="url(#cloth)" stroke="#184f46"/>
+  <path d="M599 28L770 16" stroke="#57c9a5"/>
+  <!-- Planks curve with the sheer of the hull. -->
+  <path d="M-30 104Q330 194 797 99L752 415Q390 491 5 420Z" fill="url(#wood)" stroke-width="10"/>
+  <g fill="none" stroke="#883f19">
+   <path d="M-10 187Q306 257 785 178M-12 266Q339 337 774 263M-8 358Q369 421 773 345M222 151L227 222M432 221L434 301M146 290L154 379M697 189L685 276"/>
+   <path d="M-8 193Q306 263 785 184M-9 272Q339 343 774 269M-8 364Q369 427 773 351" stroke="#ffbf61" stroke-width="3" opacity=".65"/>
+   <path d="M31 165l81 14m-32-2 72 14m132 7q49 11 100 0m-309 133 96 15m-66-2 32 6m256 5 94-5m-50 9 27-1" stroke-width="3" opacity=".65"/>
+   <use href="#rim" stroke-width="39"/><use href="#rim" stroke="#ffcf48" stroke-width="28"/>
+   <use href="#rim" y="-8" stroke="#fff0a6" stroke-width="7"/>
+  </g>
+  <use href="#port" x="82" y="239"/><use href="#port" x="204" y="255"/>
+  <use href="#port" x="435" y="260"/><use href="#port" x="722" y="232"/>
+  <path d="M-15 385Q370 447 774 371" fill="none" stroke="#49281d" stroke-width="22"/>
+  <path d="M-15 385Q370 447 774 371" fill="none" stroke="#2c8f7e" stroke-width="13"/>
+  <!-- Boarding gangway with cleats and slack rope handrails. -->
+  <path d="M514 153L609 144L754 458L603 478Z" fill="#482514" opacity=".45" stroke="none"/>
+  <path d="M526 142L606 134L750 441L617 457Z" fill="#9a501e" stroke-width="8"/>
+  <path d="M532 143L601 136L742 433L622 448Z" fill="#e9a24d"/>
+  <path d="M538 168l77-8m-69 37 82-9m-72 41 86-9m-76 44 92-10m-82 47 98-10m-86 51 104-12m-91 57 112-13m-98 61 120-14" stroke-width="9"/>
+  <path d="M538 165l77-8m-69 37 82-9m-72 41 86-9m-76 44 92-10m-82 47 98-10m-86 51 104-12m-91 57 112-13m-98 61 120-14" stroke="#ffdb80" stroke-width="5"/>
+  <path d="M525 148V88M606 138V81M561 246V201M664 259V194M617 455V368M748 439V353" stroke-width="13"/>
+  <use href="#ropes" fill="none" stroke-width="10"/><use href="#ropes" fill="none" stroke="#ffe3a2" stroke-width="5"/>
+ </g>
+</svg>

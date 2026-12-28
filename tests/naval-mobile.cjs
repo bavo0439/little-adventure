@@ -27,6 +27,22 @@ if(innerWidth===390){
 </script><script>`)
 fs.writeFileSync(page,instrumented+`<script>
 if(nextShot!==Infinity||!document.getElementById('loading'))throw Error('Early start')
+const startButton=document.getElementById('startClash')
+const observer=new MutationObserver(()=>{
+ if(startButton.hidden)return
+ observer.disconnect()
+ if(nextShot!==Infinity)throw Error('Clock started before ready click')
+ const stage=document.getElementById('clashStage')
+ const r=startButton.getBoundingClientRect()
+ if(!stage.hasAttribute('inert')||getComputedStyle(stage).visibility!=='visible'||
+    document.querySelectorAll('#cannonLayer image').length!==3||
+    Math.abs(r.x+r.width/2-innerWidth/2)>2||Math.abs(r.y+r.height/2-innerHeight/2)>2){
+   parent.document.title='FAIL preview'
+   return
+ }
+ startButton.click()
+})
+observer.observe(startButton,{attributes:true,attributeFilter:['hidden']})
 window.addEventListener('naval-ready',()=>{
  try{
   const check=(ok,msg)=>{if(!ok)throw Error(msg)}

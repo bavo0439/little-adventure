@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="ดาดฟ้าเรือสินค้าแบบ 2 ทรงโค้งหัวท้ายแหลม">
   <defs>
-    <linearGradient id="deck-seaGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1ca6be"/>
-      <stop offset="52%" stop-color="#0e7da4"/>
-      <stop offset="100%" stop-color="#085379"/>
-    </linearGradient>
     <linearGradient id="deck-floorGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#f2be6c"/>
       <stop offset="50%" stop-color="#e39d42"/>
@@ -40,15 +35,13 @@
     </clipPath>
   </defs>
 
-  <!-- Ocean water visible all around the curved ship hull -->
-  <g data-layer="water" stroke-linecap="round">
-    <rect x="0" y="0" width="800" height="560" fill="url(#deck-seaGrad)"/>
+  <!-- Hull shadow and foam over the shared animated water. -->
+  <g data-layer="wash" stroke-linecap="round">
     <!-- Water drop shadow beneath hull -->
     <path d="M26 308 Q210 538 400 538 Q590 538 774 308 Q590 486 400 486 Q210 486 26 308 Z" fill="#043452" opacity="0.42"/>
     <ellipse cx="400" cy="482" rx="348" ry="52" fill="#043452" opacity="0.28"/>
     <!-- Subtle ocean foam arcs around bow, stern & sides -->
     <path d="M18 332 Q58 378 112 414 M782 332 Q742 378 688 414 M220 518 Q400 554 580 518" fill="none" stroke="#c8f6ff" stroke-width="3.5" opacity="0.6"/>
-    <path d="M60 116 Q104 102 150 114 M650 114 Q696 102 740 116 M34 218 Q54 206 72 214 M728 214 Q746 206 766 218" fill="none" stroke="#8ce7f2" stroke-width="2.8" opacity="0.48"/>
   </g>
 
   <!-- Dark timber backing seam closing gaps under lower gunwales without covering rivets or gold rail -->

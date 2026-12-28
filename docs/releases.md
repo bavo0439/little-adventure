@@ -1,6 +1,7 @@
 # ประวัติรุ่น
 
 ## รุ่นที่บันทึก
+- v1.13 เพิ่ม Merchant Chase ปรับ Merchant Raid และ FPS Monitor ตรวจด้วย node release.cjs 1.13 --check
 - v1.12 เพิ่มเลขรุ่นในหน้า Advanced ตรวจด้วย node release.cjs 1.12 --check
 - v1.1 จุดย้อนรุ่น ตรวจด้วย node release.cjs 1.1 --check
 - v0.10 ฐานส่งต่อหลัง v0.91 ตรวจด้วย node release.cjs 0.10 --check
