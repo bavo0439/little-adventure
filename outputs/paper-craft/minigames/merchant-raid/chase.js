@@ -1,9 +1,9 @@
 // Only the Mini Games entrance mounts this scene. No raid session or reward is created here.
-window.MerchantChase = function (main, returnToMenu, openRaid) {
+window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   const config = MerchantRaidConfig.CHASE;
 
   document.querySelector('.mrSubtitle').textContent =
-    `${config.seconds} วินาที · เก็บให้ได้ ${config.goal} แต้ม · ถูก +${config.hit} ผิด −${config.miss}`;
+    `${config.seconds} วินาที · ตอบถูก ${config.goal} ครั้ง`;
   main.innerHTML = `<section class="mc">
     <div class="mcSea">${chaseSea}
       <div class="mcHud"><span></span><b></b><output></output></div>
@@ -16,6 +16,9 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
   </section>`;
   const find = selector => main.querySelector(selector);
   const scene = find('.mc');
+  scene.style.setProperty('--sway', config.swayMs + 'ms');
+  scene.style.setProperty('--sand-time', config.sandMs + 'ms');
+  scene.style.setProperty('--run', config.turnMs + 'ms');
   const keys = find('.mcKeys');
   const order = find('strong');
   const replay = find('button');
@@ -28,6 +31,52 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
   const delta = find('.mcDelta');
   const target = find('.mcTarget');
   const course = find('.mcCourse');
+  const sea = find('.mcSea');
+  function layoutChase() {
+    const h = config.horizon;
+    const progressRatio = score / config.goal;
+    const horizon = h.startPct + (h.endPct - h.startPct) * progressRatio;
+    const docked = scene.classList.contains('docked');
+    const w = course.offsetWidth, height = course.offsetHeight;
+    if (!w || !height) return;
+    const base = Math.min(height * h.shipHRatio, w * h.shipWRatio, h.shipMaxW);
+    const pirateW = base * h.pirateScale * h.originalScale;
+    const merchantW = base * h.startScale * (1 - progressRatio) + pirateW * h.finalRatio * progressRatio;
+    const pivot = h.shipPivotY - 0.5;
+    const shipY = Math.min(height * h.playerPct / 100, height - pirateW * h.pirateAspect / 2);
+    const waterline = shipY + pirateW * h.pirateAspect * pivot;
+    const hiddenHull = base * h.startScale * h.shipAspect * (h.shipPivotY - (1 - h.hullClip));
+    const initialWater = waterline - (sea.offsetHeight * h.startPct / 100 - course.offsetTop) - hiddenHull;
+    const distance = initialWater * (1 - (1 - h.waterRatio) * progressRatio);
+    const clip = h.hullClip * (1 - progressRatio);
+    const targetY = waterline - distance - merchantW * h.shipAspect * pivot;
+    const playerY = docked ? height * h.dockedPct / 100 : shipY;
+    scene.style.setProperty('--horizon-y', horizon + '%');
+    scene.style.setProperty('--player-y', playerY + 'px');
+    scene.style.setProperty('--target-y', targetY + 'px');
+    scene.style.setProperty('--pirate-width', pirateW + 'px');
+    scene.style.setProperty('--merchant-width', merchantW + 'px');
+    scene.style.setProperty('--hull-clip', clip * 100 + '%');
+    scene.style.setProperty('--sand-y', waterline + 'px');
+    const shipX = course.offsetLeft + w * (0.5 + (position - camera) / 100);
+    // Bring the merchant alongside gradually, keeping its bow on screen.
+    const approach = Math.max(0, 1 - gap() / config.closeGap);
+    const room = Math.max(0, w / 2 - merchantW / 2 - w * config.lead / 100);
+    scene.style.setProperty('--approach-x', Math.min(room, pirateW / 2) * approach + 'px');
+    const left = shipX / 2;
+    const right = (sea.offsetWidth + shipX) / 2;
+    scene.style.setProperty('--left-x', left + 'px');
+    scene.style.setProperty('--right-x', right + 'px');
+    scene.style.setProperty('--center-x', shipX + 'px');
+    scene.style.setProperty('--keys-y', course.offsetTop + playerY + 'px');
+    scene.style.setProperty('--key-scale', config.keyScale);
+    scene.style.setProperty('--key-room', Math.min(left, sea.offsetWidth - right) + 'px');
+  }
+  const layoutObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutChase) : null;
+  if (layoutObserver) {
+    layoutObserver.observe(sea);
+    layoutObserver.observe(course);
+  }
   // Older iPad Safari lacks container units. Measure each layer independently
   // because the sailing area excludes the controls and changes on rotation.
   if (!CSS.supports('width', '1cqw') || !CSS.supports('height', '1cqh')) {
@@ -36,8 +85,9 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
         target.style.setProperty('--mc-w', contentRect.width / 100 + 'px');
         target.style.setProperty('--mc-h', contentRect.height / 100 + 'px');
       }
+      layoutChase();
     });
-    measure.observe(find('.mcSea'));
+    measure.observe(sea);
     measure.observe(course);
   }
   let rounds = [], pattern, type, sequence, step, mistakes, locked, timer, command;
@@ -48,8 +98,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     progress.textContent = `★ ${score} / ${config.goal}`;
     find('.mcHud b').textContent = 'ระยะ ' + gap();
     scene.classList.toggle('close', gap() <= config.closeGap);
-    // Compress the extra distance after repeated misses so both vessels stay on screen.
-    scene.style.setProperty('--gap', gap() / (gap() + config.goal));
+    layoutChase();
   }
   updateScore();
   clock.textContent = config.seconds + ' วิ';
@@ -63,7 +112,14 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     return el;
   }
   function listen() {
-    if (!locked) speak(mistakes ? 'ลองอีกครั้ง  ' + command.replace(/ทาง|ไป(?=ซ้าย|ขวา|เฉียง)/g, '$&  ') : command);
+    if (locked || finished) return;
+    hush();
+    keys.hidden = true;
+    const text = mistakes ? 'ลองอีกครั้ง  ' + command.replace(/ทาง|ไป(?=ซ้าย|ขวา|เฉียง)/g, '$&  ') : command;
+    // Also allow play when the device has no speech engine.
+    speak(text, [], null, () => {
+      if (!locked && !finished) keys.hidden = false;
+    });
   }
   replay.onclick = listen;
   function promptStep() {
@@ -83,39 +139,45 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     rock.replaceWith(next);
     rock = next;
   }
-  function sail(dir, correct) {
-    const sign = 'LA'.includes(dir) ? -1 : 'RB'.includes(dir) ? 1 : 0;
-    const turn = sign || (correct ? 0 : (sequence[step] === 'L' || sequence[step] === 'A' ? 1 : -1));
-    const straight = sequence[step] === 'F';
-    let duration;
-    if (straight) {
-      // A wrong turn is a temporary detour. The channel stays on the original course.
-      camera = position;
-      duration = correct ? config.dashMs : config.slideMs;
-      course.classList.add(correct ? 'dashing' : 'sliding');
-      scene.style.setProperty('--bank', 0);
-    } else {
-      position += turn * config.stride;
-      camera = position - turn * config.lead;
-      duration = correct ? config.moveMs : config.missMs;
-      course.classList.add(correct ? 'following' : 'grounded');
-      scene.style.setProperty('--bank', -turn * config.lead);
-    }
-    scene.style.setProperty('--run', duration + 'ms');
-    scene.style.setProperty('--turn', turn);
-    scene.style.setProperty('--position', position);
-    scene.style.setProperty('--camera', camera);
-    scene.style.setProperty('--merchant', correct || straight ? position : camera - turn * config.stride);
-    face(player, straight ? -turn : turn);
-    if (!straight) face(target, correct ? -turn : turn);
+  function heading(dir) {
+    return 'LA'.includes(dir) ? -1 : 'RB'.includes(dir) ? 1 : 0;
+  }
+  function escape() {
+    const sign = heading(sequence[step]);
+    face(target, -sign);
+    scene.style.setProperty('--merchant', camera + sign * config.stride);
+    scene.style.setProperty('--turn', sign);
+    course.classList.add(sign ? 'evading' : 'ahead');
     if (!gap()) {
       finished = true;
       cancelAnimationFrame(frame);
-      if (!straight) scene.classList.add('docked');
+    }
+  }
+  function sail(dir, correct) {
+    const turn = heading(dir);
+    const straight = sequence[step] === 'F';
+    course.classList.remove('evading','ahead');
+    if (straight) {
+      camera = position;
+      course.classList.add(correct ? 'dashing' : 'sliding');
+    } else {
+      position += turn * config.stride;
+      camera = position - turn * config.lead;
+      course.classList.add(correct ? 'following' : 'grounded');
+    }
+    scene.style.setProperty('--bank', -turn * config.lead);
+    scene.style.setProperty('--turn', turn);
+    scene.style.setProperty('--position', position);
+    scene.style.setProperty('--camera', camera);
+    // Leave room on either side for the next escape, including a retry.
+    scene.style.setProperty('--merchant', correct ? position : camera + heading(sequence[step]) * config.lead);
+    face(player, straight ? -turn : turn);
+    if (!gap()) {
+      keys.hidden = true;
       replay.hidden = true;
       keys.querySelectorAll('button').forEach(key => { key.disabled = true; });
     }
-    return duration;
+    layoutChase();
   }
   function nextRound() {
     if (!rounds.length) {
@@ -132,7 +194,14 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
     const text = remaining + ' วิ';
     if (clock.textContent !== text) clock.textContent = text;
-    if (!remaining) return finish();
+    if (!remaining) {
+      if (options && typeof options.onTimeout === 'function') {
+        if (!finished && gap() > 0) finish();
+        return;
+      }
+      if (!locked) finish();
+      return;
+    }
     frame = requestAnimationFrame(tick);
   }
   async function drawAlongside() {
@@ -155,20 +224,21 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     finished = locked = true;
     stop();
     delta.className = 'mcDelta';
-    course.classList.remove('grounded','following','dashing','sliding');
+    course.classList.remove('grounded','following','dashing','sliding','evading','ahead');
     rock.setAttribute('hidden', '');
     replay.hidden = true;
     keys.replaceChildren();
     scene.append(keys);
+    keys.hidden = false;
     if (won) {
       // Reserve the button's space so revealing it won't shift the ships.
       keys.style.visibility = 'hidden';
       keys.inert = true;
-      const alreadyLevel = scene.classList.contains('docked');
       scene.classList.add('docked');
-      // A straight finish must clear the mountain pass before lining up.
-      if (alreadyLevel || matchMedia('(prefers-reduced-motion: reduce)').matches) drawAlongside();
-      else timer = setTimeout(drawAlongside, config.dashMs);
+      layoutChase();
+      // Complete the approach before pulling alongside.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) drawAlongside();
+      else timer = setTimeout(drawAlongside, config.turnMs);
       order.textContent = 'ตามทันแล้ว!';
       const go = button('ไปเอาสินค้ากัน', openRaid);
       go.className = 'mrBtn mrBtnSail mcGo';
@@ -176,6 +246,10 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     } else {
       clock.textContent = '0 วิ';
       keys.hidden = true;
+      if (options && typeof options.onTimeout === 'function') {
+        options.onTimeout();
+        return;
+      }
       scene.classList.add('escaped');
       face(target, -1);
       order.textContent = 'หมดเวลา ลองใหม่อีกครั้งนะ ' + score + ' แต้ม';
@@ -184,22 +258,43 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     speak(order.textContent);
   }
   function steer(dir, el) {
-    if (locked || finished) return;
+    if (locked || finished || keys.hidden) return;
     if (performance.now() >= deadline) return finish();
     locked = true;
     hush();
     const correct = dir === sequence[step];
-    score += correct ? config.hit : -config.miss;
-    updateScore();
-    delta.textContent = correct ? '+' + config.hit : '−' + config.miss;
-    delta.className = correct ? 'mcDelta plus' : 'mcDelta minus';
+    if (correct) score++;
+    for (const arrow of keys.children) {
+      arrow.hidden = arrow !== el;
+      arrow.classList.remove('wiggle','point');
+    }
     el.classList.add(correct ? 'hit' : 'miss');
-    const duration = sail(dir, correct);
+    GameSound.answer(correct);
+    escape();
+    replay.disabled = true;
+    timer = setTimeout(() => follow(dir, el, correct), config.turnMs);
+  }
+  function follow(dir, el, correct) {
+    updateScore();
+    delta.textContent = correct ? '+1' : '';
+    delta.className = correct ? 'mcDelta plus' : 'mcDelta minus';
+    keys.hidden = true;
+    sail(dir, correct);
     timer = setTimeout(() => {
+      if (course.classList.contains('grounded')) {
+        course.classList.add('stuck');
+        GameSound.hookSplash();
+        timer = setTimeout(resume, config.sandMs);
+      } else resume();
+    }, config.turnMs);
+    function resume() {
+      course.classList.remove('stuck');
       delta.className = 'mcDelta';
       course.classList.remove('following','grounded','dashing','sliding');
       el.classList.remove('hit','miss');
+      for (const arrow of keys.children) arrow.hidden = false;
       if (!gap() || performance.now() >= deadline) return finish();
+      replay.disabled = false;
       newReef();
       if (!correct) {
         mistakes++;
@@ -211,37 +306,51 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
         listen();
         return;
       }
-      keys.querySelectorAll('button').forEach(key => key.classList.remove('wiggle','point'));
       mistakes = 0;
       if (++step < sequence.length) return promptStep();
       nextRound();
-    }, duration);
+    }
   }
   function stop() {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
+
     hush();
   }
-  window.addEventListener('pagehide', stop, { once:true });
+  window.addEventListener('pagehide', () => {
+    layoutObserver?.disconnect();
+    stop();
+  }, { once:true });
 
-  config.levels.forEach(([name, deck]) => {
-    button(name, () => {
-      pattern = deck;
-      deadline = performance.now() + config.seconds * 1000;
-      newReef();
-      tick();
-      keys.replaceChildren();
-      find('.mcSea').append(keys);
-      const directions = pattern.includes('D') ? 'LAFBR' : pattern.includes('F') ? 'LFR' : 'LR';
-      for (const dir of directions) {
-        const el = button('', () => steer(dir, el));
-        el.dataset.dir = dir;
-        el.className = 'mrBtn mcArrow';
-        el.setAttribute('aria-label', labels[dir]);
-        el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 100"><path d="M39 24L65 50L39 76" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      }
-      replay.hidden = false;
-      nextRound();
+  function startChase(deck) {
+    pattern = deck;
+    deadline = performance.now() + config.seconds * 1000;
+    newReef();
+    tick();
+    keys.replaceChildren();
+    find('.mcSea').append(keys);
+    const directions = pattern.includes('D') ? 'LAFBR' : pattern.includes('F') ? 'LFR' : 'LR';
+    for (const dir of directions) {
+      const el = button('', () => steer(dir, el));
+      el.dataset.dir = dir;
+      el.className = 'mrBtn mcArrow';
+      el.setAttribute('aria-label', labels[dir]);
+      el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 100"><path d="M39 24L65 50L39 76" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    replay.hidden = false;
+    nextRound();
+    layoutChase();
+  }
+
+  if (options && options.mapDifficulty) {
+    const levelMap = { easy: 0, normal: 1, hard: 2 };
+    const idx = Object.hasOwn(levelMap, options.mapDifficulty) ? levelMap[options.mapDifficulty] : 1;
+    const [, mapDeck] = config.levels[idx] || config.levels[1] || config.levels[0];
+    const startBtn = button('เริ่มไล่จับ', () => startChase(mapDeck));
+    startBtn.className = 'mrBtn mrBtnSail mcGo';
+  } else {
+    config.levels.forEach(([name, deck]) => {
+      button(name, () => startChase(deck));
     });
-  });
+  }
 };

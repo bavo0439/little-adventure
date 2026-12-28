@@ -1,8 +1,13 @@
-// Local paper layers. Both ships retain the map's waterline pivot and sail rigging.
+// Local paper layers. 3rd-person curved-horizon chase view. Both ships retain the map's waterline pivot and sail rigging.
 const chaseSea = `
 <svg class="mrDefs" aria-hidden="true">
  <defs>
   <g id="wave"><path fill="#65c9de" d="M-46 0Q-19 6 0-10Q17 5 46 0Q23 14 0 1Q-22 14-46 0"/><path fill="#e4ffff" d="M-46 0Q-19 6 0-10Q17 5 46 0Q20 9 0-6Q-20 9-46 0"/></g>
+  <g id="mcCloud">
+   <path fill="#f7fdff" d="M-64 14Q-74 2-56-6Q-48-26-24-22Q-8-38 18-24Q42-32 52-8Q72-4 66 14Z"/>
+   <path fill="#d8f2f9" d="M-60 12Q0 18 64 12Q62 18 0 20Q-58 18-60 12Z"/>
+   <path fill="#ffffff" opacity=".8" d="M-48-4Q-42-18-24-16Q-10-28 10-18Q-14-14-48-4Z"/>
+  </g>
   <g id="mcStone" stroke-linejoin="round">
    <path fill="#565475" stroke="#363e61" stroke-width="3" d="M-39 0L-31-31L-16-51L5-57L27-35L36-3L18 6L-14 8Z"/>
    <path fill="#9892a7" d="M-37-2L-29-31L-15-49L4-55L-6-32L-11-7Z"/>
@@ -58,6 +63,28 @@ const chaseSea = `
   </g>
  </defs>
 </svg>
+<div class="mcSky" aria-hidden="true">
+ <div class="mcSun"></div>
+ <div class="mcClouds">
+  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
+  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
+  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
+ </div>
+ <svg class="mcFarIsles" viewBox="0 0 1000 120" preserveAspectRatio="xMidYMax slice">
+  <path fill="#5eaec2" opacity=".5" d="M60 120Q110 74 160 88Q205 62 248 120ZM740 120Q790 66 845 92Q895 72 940 120Z"/>
+  <path fill="#7fd0d6" opacity=".6" d="M40 120Q92 92 145 102Q188 86 230 120ZM430 120Q470 94 520 120ZM770 120Q825 88 885 105Q920 96 960 120Z"/>
+ </svg>
+</div>
+<div class="mcOceanDome" aria-hidden="true">
+ <div class="mcRipples">
+  <span class="mcWave"></span>
+  <span class="mcWave"></span>
+  <span class="mcWave"></span>
+  <span class="mcWave"></span>
+  <span class="mcWave"></span>
+  <span class="mcWave"></span>
+ </div>
+</div>
 <div class="mcCurrent" aria-hidden="true">
  ${['Isle','Reef','Reef','Isle'].map(type => `<svg viewBox="-120 -155 240 200"><use href="#mc${type}"/></svg>`).join('')}
 </div>

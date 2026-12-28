@@ -11,6 +11,8 @@
   const interactionApi = typeof MerchantRaidInteraction !== 'undefined' ? MerchantRaidInteraction : window.MerchantRaidInteraction;
   const animationApi = typeof MerchantRaidAnimation !== 'undefined' ? MerchantRaidAnimation : window.MerchantRaidAnimation;
 
+  const INTRO_SPEECH = 'ให้ขนสินค้าที่มีมูลค่ารวมสูงที่สุด แต่ต้องดูน้ำหนักด้วยนะ';
+
   const TIER_TITLES_TH = Object.freeze({
     Perfect: 'ยอดเยี่ยมที่สุด!',
     Great: 'เก่งมาก!',
@@ -124,7 +126,7 @@
       catalog: itemsApi.DEFAULT_ITEMS
     });
     const initSnap = controller.getSnapshot();
-    const { state: initState, difficultyConfig, config } = initSnap;
+    const { state: initState, config } = initSnap;
     const showName = !!(config.display && config.display.showItemName);
     const showTotal = !(config.display && config.display.showTotalValue === false);
     const showBar = !(config.display && config.display.showWeightBar === false);
@@ -210,10 +212,7 @@
     const weightLabel = document.createElement('span');
     const weightValueStrong = document.createElement('strong');
     weightLabel.append('น้ำหนักบรรทุก: ', weightValueStrong);
-    const weightRemaining = document.createElement('span');
-    weightRemaining.className = 'mrWeightRemaining';
-    weightRemaining.hidden = !difficultyConfig.showRemaining;
-    weightRow.append(weightLabel, weightRemaining);
+    weightRow.append(weightLabel);
 
     const feedbackEl = document.createElement('div');
     feedbackEl.className = 'mrFeedback';
@@ -284,16 +283,21 @@
     const actions = document.createElement('div');
     actions.className = 'mrActions';
 
+    // The map's buttons.js also mounts map controls, so use its line paths locally.
+    function actionLabel(btn, path, text) {
+      btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+      btn.append(text);
+    }
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'mrBtn mrBtnReset';
-    resetBtn.textContent = 'คืนทั้งหมด';
+    actionLabel(resetBtn, 'M4 10A9 9 0 1 1 5 18M4 4V10H10', 'คืนทั้งหมด');
     resetBtn.onclick = () => controller.reset();
 
     const sailBtn = document.createElement('button');
     sailBtn.type = 'button';
     sailBtn.className = 'mrBtn mrBtnSail';
-    sailBtn.textContent = 'ออกเรือ';
+    actionLabel(sailBtn, 'M12 2V16H3L12 2ZM15 6L21 16H15ZM2 19L5 22H19Z', 'ออกเรือ');
     sailBtn.onclick = () => controller.openConfirm();
 
     actions.append(resetBtn, sailBtn);
@@ -411,7 +415,18 @@
       main.classList?.remove('mrMotionOff');
     }
 
+    let introSpoken = false;
+    function stopSpeech() {
+      if (typeof hush === 'function') hush();
+    }
+    function speakIntroOnce() {
+      if (introSpoken) return;
+      introSpoken = true;
+      if (typeof speak === 'function') speak(INTRO_SPEECH);
+    }
+
     function onPageHide() {
+      stopSpeech();
       animator?.cancelAll();
     }
     window.addEventListener?.('pagehide', onPageHide);
@@ -621,7 +636,6 @@
       // Update weight bar (show "เต็มพอดี" only once in feedbackEl)
       const pct = state.capacity > 0 ? Math.min(100, Math.round((totals.totalWeight / state.capacity) * 100)) : 0;
       weightValueStrong.textContent = totals.totalWeight + ' / ' + state.capacity + ' กก.';
-      weightRemaining.textContent = 'รับได้อีก ' + totals.remainingWeight + ' กก.';
       weightTrack.setAttribute('aria-valuenow', String(totals.totalWeight));
       weightFill.style.width = pct + '%';
       weightFill.classList.toggle('isMid', pct >= 70 && pct < 100);
@@ -633,7 +647,7 @@
       feedbackEl.dataset.kind = feedback.kind || 'info';
 
       // Update footer
-      totalText.textContent = totals.totalValue + ' เหรียญ';
+      totalText.textContent = String(totals.totalValue);
       totalPill.setAttribute('aria-label', 'มูลค่ารวม ' + totals.totalValue + ' เหรียญ');
       resetBtn.disabled = state.phase !== 'playing' || !config.rules.allowReset || totals.count === 0;
       sailBtn.disabled = !confirmCheck.ok;
@@ -642,7 +656,10 @@
     }
 
     const unsubscribe = controller.subscribe(update);
-    function arrive() { animator?.playArrival(); }
+    function arrive() {
+      animator?.playArrival();
+      speakIntroOnce();
+    }
     if (document.getElementById('loading')) {
       document.addEventListener('merchant-raid-ready', arrive, { once: true });
     } else arrive();
@@ -650,6 +667,7 @@
       controller,
       animator,
       destroy() {
+        stopSpeech();
         document.removeEventListener('merchant-raid-ready', arrive);
         if (cardSize) cardSize.disconnect();
         clearCountUp();

@@ -1,6 +1,6 @@
 // Patrolling merchant ships on Pirate Map (1-2 ships) with Phase 8 validated raid reward bridge.
 const MerchantShip=(()=>{
-  const {speed,fleeSpeed,respawnMin,respawnSpan,raidRadius,retryMs,singleShipChance}=MerchantRaidConfig.MAP;
+  const {speed,fleeSpeed,respawnMin,respawnSpan,raidRadius,retryMs,singleShipChance,chaseTimeoutFleeMultiplier=3}=MerchantRaidConfig.MAP;
   // Keep the animated pivot and all water effects live. Reuse one vector image across the fleet.
   const hull=`
       <path d="M-24-40L-22-182M38-46L42-160M-62-56L-112-80" stroke="#7f4318" stroke-width="5.5" stroke-linecap="round"/>
@@ -102,6 +102,7 @@ const MerchantShip=(()=>{
     boat.challenge=null;
     boat.raided=false;
     boat.fleeing=false;
+    boat.chaseEscaped=false;
   }
   function createVessel(index){
     const ns='http://www.w3.org/2000/svg';
@@ -125,13 +126,14 @@ const MerchantShip=(()=>{
     const direction=el.querySelector('.merchantDirection');
     return {
       el,direction,pos:null,route:[],hidden:true,respawnAt:0,shownScale:null,
-      visitId:nextVisitId(),challenge:null,raided:false,fleeing:false
+      visitId:nextVisitId(),challenge:null,raided:false,fleeing:false,chaseEscaped:false
     };
   }
   function hide(boat,now){
     boat.hidden=true;
     boat.route=[];
     boat.fleeing=false;
+    boat.chaseEscaped=false;
     boat.respawnAt=now+respawnMin+Math.random()*respawnSpan;
     boat.el.style.display='none';
   }
@@ -172,7 +174,7 @@ const MerchantShip=(()=>{
     at(boat.el,boat.pos.x,boat.pos.y,.46);
   }
   function isEligible(boat){
-    return !!boat&&!boat.hidden&&!boat.raided&&!boat.fleeing&&!!boat.pos;
+    return !!boat&&!boat.hidden&&!boat.raided&&!boat.fleeing&&!boat.chaseEscaped&&!!boat.pos;
   }
   function inRange(s,p){
     return !!s&&!!p&&Math.hypot(s.x-p.x,s.y-p.y)<=raidRadius&&
@@ -237,6 +239,7 @@ const MerchantShip=(()=>{
     const cfg=getRaidConfig();
     if(cfg?.map?.fleeAfterSuccess===false)return;
     boat.fleeing=true;
+    boat.chaseEscaped=false;
     const escapeRoute=findEdgeRoute(boat.pos,null);
     if(escapeRoute?.length){
       boat.route=escapeRoute;
@@ -247,9 +250,19 @@ const MerchantShip=(()=>{
       hide(boat,performance.now());
     }
   }
+  function startChaseTimeoutFlee(boat){
+    if(!boat||boat.hidden||!boat.pos)return;
+    boat.chaseEscaped=true;
+    boat.fleeing=false;
+    if(!boat.route.length){
+      const escapeRoute=findEdgeRoute(boat.pos,null);
+      if(escapeRoute?.length)boat.route=escapeRoute;
+      else hide(boat,performance.now());
+    }
+  }
   function handleClaim(raidCtx,payload){
     const cfg=getRaidConfig();
-    if(!raidCtx||!activeRaid||activeRaid!==raidCtx||raidCtx.closed){
+    if(!raidCtx||!activeRaid||activeRaid!==raidCtx||raidCtx.closed||raidCtx.phase!=='raid'){
       return {ok:false,reason:'stale_session'};
     }
     const lockedBoat=raidCtx.boat;
@@ -355,7 +368,7 @@ const MerchantShip=(()=>{
       btn.hidden=true;
       return;
     }
-    const margin=38, offset=margin+52*scale;
+    const margin=48, offset=margin+52*scale;
     const side=boat.pos.x<state.x?-1:1;
     const left=Math.max(margin,Math.min(cam.w-margin,x+side*offset));
     let top=y-36*scale;
@@ -400,11 +413,15 @@ const MerchantShip=(()=>{
 
     const lockedBoat=targetBoat;
     const lockedVisitId=targetBoat.visitId;
-    const raidCtx={boat:lockedBoat,visitId:lockedVisitId,closed:false,claimInFlight:false};
+    const difficulty=challenge?.difficulty||getRaidDifficulty();
+    const raidCtx={boat:lockedBoat,visitId:lockedVisitId,phase:'chase',closed:false,claimInFlight:false};
     activeRaid=raidCtx;
 
     if(typeof GameSound!=='undefined')scene.raidSound=GameSound;
-    if(challenge){
+    scene.raidSession=null;
+
+    function attachRaidSession(){
+      if(!challenge)return;
       scene.raidSession={
         mode:'map',
         visitId:lockedVisitId,
@@ -415,7 +432,37 @@ const MerchantShip=(()=>{
       };
     }
 
-    scene.src='minigames/merchant-raid.html?from=map';
+    function handleChaseResult(result,visitId){
+      if(raidCtx.closed||activeRaid!==raidCtx||raidCtx.phase!=='chase'){
+        return {ok:false,reason:'stale_phase'};
+      }
+      if(!fleet.includes(lockedBoat)||lockedBoat.visitId!==lockedVisitId||visitId!==lockedVisitId){
+        return {ok:false,reason:'invalid_visit'};
+      }
+      if(result==='caught'){
+        raidCtx.phase='raid';
+        attachRaidSession();
+        scene.title='ปล้นเรือสินค้า';
+        scene.src='minigames/merchant-raid.html?from=map&visitId='+encodeURIComponent(lockedVisitId)+'&difficulty='+encodeURIComponent(difficulty);
+        return {ok:true,phase:'raid'};
+      }
+      if(result==='timeout'){
+        raidCtx.phase='closed';
+        startChaseTimeoutFlee(lockedBoat);
+        scene.leave();
+        return {ok:true,phase:'timeout'};
+      }
+      if(result==='back'){
+        raidCtx.phase='closed';
+        scene.leave();
+        return {ok:true,phase:'back'};
+      }
+      return {ok:false,reason:'invalid_result'};
+    }
+
+    scene.title='ไล่จับเรือสินค้า';
+    scene.finishChase=(result,visitId)=>handleChaseResult(result,visitId);
+    scene.src='minigames/merchant-chase.html?from=map&visitId='+encodeURIComponent(lockedVisitId)+'&difficulty='+encodeURIComponent(difficulty);
     let restoreMap;
     function receiveMessage(event){
       const localFile=location.protocol==='file:'&&event.origin==='null';
@@ -426,6 +473,11 @@ const MerchantShip=(()=>{
         scene.leave();
         return;
       }
+      if(data?.type==='merchant-chase-result'){
+        handleChaseResult(data.result,data.visitId);
+        return;
+      }
+      if(raidCtx.phase!=='raid')return;
       if(data?.type==='merchant-raid-ready'&&challenge){
         scene.contentWindow?.postMessage?.({
           type:'merchant-raid-init',
@@ -444,6 +496,7 @@ const MerchantShip=(()=>{
     scene.leave=()=>{
       if(raidCtx.closed)return;
       raidCtx.closed=true;
+      scene.finishChase=null;
       scene.raidSound=null;
       scene.raidSession=null;
       window.removeEventListener?.('message',receiveMessage);
@@ -485,7 +538,8 @@ const MerchantShip=(()=>{
         continue;
       }
       if(!boat.route.length){hide(boat,now);continue}
-      advanceShip(boat.pos,boat.route,boat.fleeing?fleeSpeed:speed,elapsed,null);
+      const boatSpeed=boat.chaseEscaped?speed*chaseTimeoutFleeMultiplier:boat.fleeing?fleeSpeed:speed;
+      advanceShip(boat.pos,boat.route,boatSpeed,elapsed,null);
       if(!boat.route.length){hide(boat,now);continue}
       paint(boat);
     }

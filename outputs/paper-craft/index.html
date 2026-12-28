@@ -32,7 +32,13 @@
  <div id="fog" aria-hidden="true"><canvas id="seaFog"></canvas></div>
  <button id="merchantRaidBtn" type="button" aria-label="ปล้นเรือสินค้า" hidden>
   <svg viewBox="-4 -2 64 64" aria-hidden="true">
-   <g id="raidSkull" fill="#fff9df" stroke="#38202a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+   <g stroke="#38202a" stroke-linejoin="round">
+    <path fill="#b66a35" stroke-width="2" d="M1 5h4v52q-2 3-4 0Z"/>
+    <circle cx="3" cy="4" r="3.5" fill="#ffbb39" stroke-width="1.8"/>
+    <path fill="#252538" stroke-width="2" d="M5 8C24-2 36 16 56 6L51 23 57 41C37 51 24 33 5 43Z"/>
+    <path fill="none" stroke="#53536a" stroke-width="2" d="M8 10C24 3 37 18 52 10"/>
+   </g>
+   <g id="raidSkull" transform="translate(14 8) scale(.53)" fill="#fff9df" stroke="#38202a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
    <path id="raidBone" d="M12 38C5 41 2 34 7 32C4 26 14 24 15 32L42 48C48 44 54 51 49 54C51 60 41 61 40 54Z"/>
    <use href="#raidBone" transform="translate(56 0) scale(-1 1)"/>
    <path d="M18 32C4 29 8 4 28 4S52 29 38 32V37Q28 41 18 37Z"/>
@@ -42,7 +48,7 @@
     <path d="M28 25l-3 6h6Z"/>
    </g>
    </g>
-   <g transform="translate(38 30) scale(.30)">
+   <g transform="translate(39 32) scale(.23076923)">
     <g class="raidTapHint" fill="#fff4d8" stroke="#50281d" stroke-width="4">
      <path d="M16 52L-6 31Q-10 22 0 23L10 29 -4 6Q-9 -3 1 -5Q5 -5 9 1L20 16Q23 8 31 13Q36 7 43 14Q51 11 56 22L60 36Q62 47 54 56L49 62 22 64Z"/>
      <rect x="17" y="55" width="38" height="14" rx="5" fill="#ffbb39"/>

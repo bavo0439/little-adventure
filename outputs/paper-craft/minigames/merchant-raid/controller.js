@@ -148,7 +148,7 @@
           lastEvent = { type: 'overweight', itemId: action.itemId };
           feedback = {
             kind: 'error',
-            text: 'เกิน ' + res.overWeight + ' กก. · รับได้อีก ' + res.remainingWeight + ' กก.'
+            text: 'เกิน ' + res.overWeight + ' กก.'
           };
         } else if (res.reason === 'already_selected') {
           lastEvent = null;

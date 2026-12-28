@@ -177,13 +177,21 @@ function testBrowserGlobalsAndEntryBackPaths() {
   const inlineScript = scriptMatches[scriptMatches.length - 1][1];
 
   function runBackTest(search, opts = {}) {
-    const backBtn = { textContent: '‹ Mini Games', onclick: null };
+    const attrs = new Map([['aria-label', 'กลับ Mini Games']]);
+    const backBtn = {
+      textContent: '',
+      onclick: null,
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: k => attrs.get(k) || ''
+    };
     let replacedUrl = null;
     let leftViaFrame = false;
     let postedMessage = null;
+    let hushed = false;
     const win = {};
     const ctx = {
       URLSearchParams,
+      hush: () => { hushed = true; },
       document: { getElementById: id => (id === 'backToMiniGames' ? backBtn : null) },
       location: { search, protocol: opts.protocol || 'http:', origin: opts.origin || 'http://127.0.0.1:8080', replace: u => { replacedUrl = u; } },
       window: win
@@ -193,25 +201,30 @@ function testBrowserGlobalsAndEntryBackPaths() {
     vm.createContext(ctx);
     vm.runInContext(inlineScript, ctx);
     backBtn.onclick();
-    return { textContent: backBtn.textContent, replacedUrl, leftViaFrame, postedMessage };
+    return { textContent: backBtn.textContent, ariaLabel: backBtn.getAttribute('aria-label'), replacedUrl, leftViaFrame, postedMessage, hushed };
   }
 
   const fromMapLeave = runBackTest('?from=map', { withLeave: true });
-  assert.strictEqual(fromMapLeave.textContent, '‹ กลับ');
+  assert.strictEqual(fromMapLeave.textContent, '');
+  assert.strictEqual(fromMapLeave.ariaLabel, 'กลับแผนที่');
   assert.strictEqual(fromMapLeave.leftViaFrame, true);
+  assert.strictEqual(fromMapLeave.hushed, true);
   assert.strictEqual(fromMapLeave.replacedUrl, null);
 
   const fromMapPostMsg = runBackTest('?from=map', { withParent: true, protocol: 'file:', origin: 'null' });
-  assert.strictEqual(fromMapPostMsg.textContent, '‹ กลับ');
+  assert.strictEqual(fromMapPostMsg.textContent, '');
+  assert.strictEqual(fromMapPostMsg.ariaLabel, 'กลับแผนที่');
   // Normalize the VM's message prototype as browser postMessage does.
   assert.deepStrictEqual(structuredClone(fromMapPostMsg.postedMessage), { msg: { type: 'merchant-raid-close' }, origin: '*' });
 
   const fromAdvanced = runBackTest('?advanced=1&miniGames=1');
-  assert.strictEqual(fromAdvanced.textContent, '‹ Mini Games');
+  assert.strictEqual(fromAdvanced.textContent, '');
+  assert.strictEqual(fromAdvanced.ariaLabel, 'กลับ Mini Games');
   assert.strictEqual(fromAdvanced.replacedUrl, '../index.html?advanced=1&miniGames=1');
   const viaMapMenu = '?advanced=1&miniGames=1&from=map&difficulty=normal';
   const menuBack = runBackTest(viaMapMenu);
-  assert.strictEqual(menuBack.textContent, '‹ Mini Games');
+  assert.strictEqual(menuBack.textContent, '');
+  assert.strictEqual(menuBack.ariaLabel, 'กลับ Mini Games');
   assert.strictEqual(menuBack.replacedUrl, '../index.html' + viaMapMenu);
 }
 

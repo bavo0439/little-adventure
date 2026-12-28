@@ -1,6 +1,7 @@
 # ประวัติรุ่น
 
 ## รุ่นที่บันทึก
+- v1.15 ปรับธงบนแผนที่และการตอบโจทย์ Merchant Chase ตรวจด้วย node release.cjs 1.15 --check
 - v0.14 ปรับ Pirate Map, Merchant Chase และ Merchant Raid ตรวจด้วย node release.cjs 0.14 --check
 - v1.13 เพิ่ม Merchant Chase ปรับ Merchant Raid และ FPS Monitor ตรวจด้วย node release.cjs 1.13 --check
 - v1.12 เพิ่มเลขรุ่นในหน้า Advanced ตรวจด้วย node release.cjs 1.12 --check

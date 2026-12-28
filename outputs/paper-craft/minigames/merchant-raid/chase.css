@@ -7,45 +7,152 @@
   grid-template-rows:minmax(0,1fr) auto auto;
   gap:clamp(6px,1.6vh,18px);
   padding:0 5px 6px;
-  --camera:0; --position:0; --merchant:0; --bank:0; --run:1s;
+  --camera:0; --position:0; --merchant:0; --bank:0; --run:1s; --gap:.5;
   --pan:calc(var(--run) * .7) ease-in-out calc(var(--run) * .27);
+  /* เส้นขอบฟ้าโค้งโลกส่งค่าจาก config.CHASE.horizon ผ่าน chase.js จุดเดียว */
+  --horizon-y:29%;
 }
 .mcSea {
   container-type:size;
   position:relative;
   overflow:hidden;
   border-radius:28px;
-  background:radial-gradient(ellipse at top,#79ecdc,#2bbbc9 45%,#087ead);
+  background:linear-gradient(180deg,#52ccf0 0%,#9be7f4 26%,#fff2c6 44%,#2bbbc9 50%,#0779a8 100%);
   box-shadow:inset 0 0 0 3px #b2faff75,inset 0 7px 16px #06436455;
 }
-.mcSea::before {
-  content:""; position:absolute; inset:-160px 0;
+
+/* ท้องฟ้ากระดาษ เมฆ ดวงอาทิตย์ และเงาเกาะไกลเส้นขอบฟ้า */
+.mcSky {
+  position:absolute; inset:0 0 auto 0; height:calc(var(--horizon-y) + 10%);
+  background:linear-gradient(180deg,#4bc4ec 0%,#8ee1f5 52%,#dff8f4 86%,#fff2c8 100%);
+  overflow:hidden; pointer-events:none;
+  transition:height var(--run) ease;
+}
+.mcSun {
+  position:absolute; right:16%; top:22%; width:clamp(42px,10vmin,86px); aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 42% 40%,#fffce0 0%,#ffe98b 56%,#ffcf5f 100%);
+  box-shadow:0 0 0 10px #fff4bf44,0 0 0 22px #fff2cc22,0 4px 10px #e8a73530;
+}
+.mcClouds {
+  position:absolute; inset:0;
+  transform:translateX(calc(-0.35% * var(--camera)));
+  transition:transform var(--pan);
+}
+.mcClouds svg {
+  position:absolute; width:clamp(76px,18vw,155px); opacity:.92;
+  filter:drop-shadow(0 3px 0 #70b7cf38);
+  animation:mcCloudDrift 34s linear infinite;
+}
+.mcClouds svg:nth-child(1) { top:16%; left:6%; animation-delay:-4s }
+.mcClouds svg:nth-child(2) { top:26%; left:44%; width:clamp(62px,13vw,120px); animation-duration:42s; animation-delay:-18s }
+.mcClouds svg:nth-child(3) { top:12%; left:74%; width:clamp(84px,16vw,144px); animation-duration:38s; animation-delay:-10s }
+@keyframes mcCloudDrift {
+  from { transform:translateX(-12%) }
+  to { transform:translateX(22%) }
+}
+.mcFarIsles {
+  position:absolute; left:-6%; right:-6%; bottom:0; width:112%; height:44%;
+  transform:translateX(calc(-0.45% * var(--camera)));
+  transition:transform var(--pan);
+}
+
+/* ผืนทะเลโค้งโลกและแนวขอบฟ้า (เส้นขอบฟ้าโค้งเส้นเดียวชัด) */
+.mcOceanDome {
+  position:absolute; left:-8%; right:-8%; bottom:0; top:var(--horizon-y);
   background:
-    radial-gradient(ellipse 22px 9px at 50% 0,transparent 60%,#ffffff66 64% 83%,transparent 88%) 0 0/147px 124px,
-    radial-gradient(ellipse 12px 5px at 50% 0,transparent 60%,#ffffff55 64% 83%,transparent 88%) 62px 52px/147px 124px;
-  background-position-x:calc(calc(-1 * var(--mc-w,1cqw)) * var(--camera)),calc(62px - calc(1 * var(--mc-w,1cqw)) * var(--camera));
-  transition:background-position-x var(--pan);
-  animation:mcFlow 2.8s linear infinite;
+    radial-gradient(ellipse 100% 38% at 50% 0%,#63e6ec 0%,#2ec0cf 42%,transparent 100%),
+    linear-gradient(180deg,#26b4c8 0%,#1593ba 38%,#0a729e 74%,#055078 100%);
+  border-radius:50% 50% 0 0 / 48px 48px 0 0;
+  border-top:3px solid #e6ffffd9;
+  overflow:hidden; pointer-events:none;
+  box-shadow:0 -8px 26px #fff5cf66,inset 0 10px 24px #a8fff944;
+  transition:top var(--run) ease;
 }
-@keyframes mcFlow { to { transform:translateY(124px) } }
+/* ริ้วคลื่นperspective ผุดจากเส้นขอบฟ้าเล็กแล้วขยายใหญ่เข้าหากล้อง */
+.mcRipples {
+  position:absolute; inset:0; overflow:hidden;
+  transform:translateX(calc(-0.55% * var(--camera)));
+  transition:transform var(--pan);
+}
+.mcWave {
+  position:absolute; left:50%; top:2%;
+  width:clamp(140px,38vw,360px); height:clamp(8px,2vh,16px);
+  margin-left:calc(-0.5 * clamp(140px,38vw,360px));
+  border-radius:50%;
+  border-top:3px solid #e7ffff99;
+  box-shadow:0 -4px 0 #7ce7ee40;
+  opacity:0;
+  animation:mcWaveRush 3.6s cubic-bezier(.52,.04,.86,.35) infinite;
+}
+.mcWave:nth-child(2) { left:28%; animation-delay:-.6s }
+.mcWave:nth-child(3) { left:74%; animation-delay:-1.2s }
+.mcWave:nth-child(4) { left:44%; animation-delay:-1.8s }
+.mcWave:nth-child(5) { left:62%; animation-delay:-2.4s }
+.mcWave:nth-child(6) { left:18%; animation-delay:-3.0s }
+@keyframes mcWaveRush {
+  0%   { top:3%;   transform:scale(.18,.45); opacity:0 }
+  12%  { opacity:.65 }
+  65%  { opacity:.85 }
+  100% { top:104%; transform:scale(1.65,1.25); opacity:0 }
+}
+
 .mcCurrent,.mcCourse { position:absolute; inset:0 }
-.mcCurrent { transform:translateX(calc(var(--bank) * 1%)); transition:transform var(--pan) }
-.mcCourse { transform:translateX(calc(-1% * var(--camera))); transition:transform var(--pan) }
-.mcCurrent svg {
-  width:min(calc(27 * var(--mc-w,1cqw)),calc(43 * var(--mc-h,1cqh))); position:absolute; left:max(calc(-11 * var(--mc-w,1cqw)),calc(-16 * var(--mc-h,1cqh))); top:-50%;
-  animation:mcDrift 14s linear infinite; filter:drop-shadow(1px 4px 1px #06567940)
+.mcCurrent {
+  transform:translateX(calc(var(--bank) * .8%));
+  transition:transform var(--pan);
+  pointer-events:none;
 }
-.mcCurrent svg:nth-child(even) { left:auto; right:max(calc(-11 * var(--mc-w,1cqw)),calc(-16 * var(--mc-h,1cqh))); scale:-1 1 }
-.mcCurrent svg:first-child { animation-delay:-4s }
-.mcCurrent svg:nth-child(2) { animation-delay:-1s }
-.mcCurrent svg:nth-child(3) { animation-delay:-11s }
-.mcCurrent svg:nth-child(4) { animation-delay:-8s }
+.mcCourse {
+  transform:translateX(calc(-1% * var(--camera)));
+  transition:transform var(--pan);
+}
+
+/* เกาะและโขดหินด้านข้าง ผุดเล็กจากเส้นขอบฟ้าแล้วขยายเข้ามุมล่าง */
+.mcCurrent svg {
+  position:absolute;
+  width:min(calc(24 * var(--mc-w,1cqw)),calc(36 * var(--mc-h,1cqh)));
+  left:42%; top:var(--horizon-y);
+  transform-origin:50% 85%;
+  animation:mcHorizonLeft 12s cubic-bezier(.45,.04,.84,.36) infinite;
+  filter:drop-shadow(1px 5px 2px #054d7048);
+}
+.mcCurrent svg:nth-child(even) {
+  left:auto; right:42%;
+  animation-name:mcHorizonRight;
+}
+.mcCurrent svg:first-child { animation-delay:-2s }
+.mcCurrent svg:nth-child(2) { animation-delay:-5s }
+.mcCurrent svg:nth-child(3) { animation-delay:-8s }
+.mcCurrent svg:nth-child(4) { animation-delay:-11s }
 .mcCurrent svg:is(:nth-child(2),:nth-child(3)) { transition:opacity .45s }
 .close .mcCurrent svg:is(:nth-child(2),:nth-child(3)) { opacity:0 }
-@keyframes mcDrift { to { transform:translateY(calc(155 * var(--mc-h,1cqh))) } }
+@keyframes mcHorizonLeft {
+  0%   { top:calc(var(--horizon-y) - 1%); left:36%; transform:translate(-50%,-82%) scale(.16); opacity:0 }
+  10%  { opacity:.85 }
+  55%  { opacity:1 }
+  100% { top:104%; left:-6%; transform:translate(-50%,-55%) scale(1.25); opacity:0 }
+}
+@keyframes mcHorizonRight {
+  0%   { top:calc(var(--horizon-y) - 1%); right:36%; transform:translate(50%,-82%) scale(-.16,.16); opacity:0 }
+  10%  { opacity:.85 }
+  55%  { opacity:1 }
+  100% { top:104%; right:-6%; transform:translate(50%,-55%) scale(-1.25,1.25); opacity:0 }
+}
+
+.evading .mcTarget,.ahead .mcTarget {
+  animation-play-state:paused;
+  transition:left var(--run) ease-in-out, top var(--run) ease-in-out, margin-left var(--run) ease-in-out;
+}
+.evading .mcTarget svg { animation:mcBank var(--run) both }
+.ahead .mcTarget {
+  transform:translateY(-10%) scale(.92);
+  transition:transform var(--run) ease-in-out,left var(--run) ease-in-out;
+}
+
 .mcHud {
   position:absolute; inset:8px 10px auto; display:flex; justify-content:space-between;
-  font-variant-numeric:tabular-nums; pointer-events:none;
+  font-variant-numeric:tabular-nums; pointer-events:none; z-index:4;
 }
 .mcHud > * {
   padding:4px 12px; border:2px solid #ffffff99; border-radius:22px;
@@ -58,57 +165,76 @@
   .mcHud output { margin-left:auto }
 }
 .mcDelta {
-  position:absolute; top:52%; left:50%; translate:-50% -50%; opacity:0;
-  font-size:clamp(22px,5vmin,44px); text-shadow:0 2px 2px #044573;
+  position:absolute; top:48%; left:50%; translate:-50% -50%; opacity:0; z-index:5;
+  font-size:clamp(22px,5vmin,44px); text-shadow:0 2px 2px #044573; pointer-events:none;
 }
 .mcDelta.plus,.mcDelta.minus { opacity:1; animation:mcRise .8s both; color:#fff597 }
 .mcDelta.minus { color:#ffe3da; text-shadow:0 2px 3px #942517 }
 @keyframes mcRise { to { transform:translateY(-70%); opacity:0 } }
+
 .mcPlayer,.mcTarget,.mcRock {
   position:absolute; width:min(calc(34 * var(--mc-h,1cqh)),calc(30 * var(--mc-w,1cqw))); left:50%; translate:-50% -50%;
 }
-.mcCourse {
-  --near:min(calc(16 * var(--mc-h,1cqh)),calc(15 * var(--mc-w,1cqw)));
-  --player-y:calc(51% + var(--near) + var(--gap) * 24%);
-}
+
 .mcPlayer,.mcTarget {
   --facing:1; transform-origin:50% 88%;
-  transition:left calc(var(--run) * .7) ease-in-out, top var(--run) ease, margin-left var(--run) ease;
+  transition:
+    left var(--run) ease-in-out,
+    transform var(--run) ease-in-out,
+    top var(--run) ease,
+    margin-left var(--run) ease,
+    width var(--run) ease,
+    clip-path var(--run) ease;
 }
 .mcTarget {
-  top:calc(51% - var(--near) - var(--gap) * 17%);
+  z-index:2;
+  /* ตำแหน่งเรือสินค้า: ตอนไกลท้องเรือถูกเส้นขอบฟ้าโค้งโลกบังพอดี (คำนวณจากตำแหน่งขอบฟ้าจริง) แล้วค่อย ๆ ลดต่ำและใหญ่ขึ้นเมื่อเข้าใกล้ */
+  top:var(--target-y,calc(var(--horizon-y) + 2%));
   left:calc(50% + var(--merchant) * 1%);
-  animation:mcSway 9s ease-in-out infinite alternate;
+  width:var(--merchant-width); margin-left:var(--approach-x,0px);
+  clip-path:inset(-140% -140% var(--hull-clip) -140%);
+  animation:mcSway var(--sway) ease-in-out infinite alternate;
 }
 @keyframes mcSway {
-  from { translate:calc(-50% - min(calc(6 * var(--mc-w,1cqw)),calc(6 * var(--mc-h,1cqh)))) -50% }
-  to { translate:calc(-50% + min(calc(6 * var(--mc-w,1cqw)),calc(6 * var(--mc-h,1cqh)))) -50% }
+  from { translate:calc(-50% - min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) -50% }
+  to { translate:calc(-50% + min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) -50% }
 }
 .mcPlayer {
+  z-index:4;
   left:calc(50% + var(--position) * 1%);
   top:var(--player-y);
+  width:var(--pirate-width);
 }
+
+/* หินอุปสรรค ผุดจากขอบฟ้าเล็กแล้วโตขึ้นเมื่อเข้าใกล้ */
 .mcSea .mcRock {
-  left:calc(50% + var(--reef) * 1%); width:min(calc(19 * var(--mc-h,1cqh)),calc(16 * var(--mc-w,1cqw))); top:49%;
-  filter:drop-shadow(1px 4px 1px #07467355); animation:mcSurface .6s both;
+  z-index:3;
+  left:calc(50% + var(--reef) * 1%);
+  width:min(calc(19 * var(--mc-h,1cqh)),calc(16 * var(--mc-w,1cqw)));
+  top:calc(var(--horizon-y) + 18%);
+  transform-origin:50% 88%;
+  filter:drop-shadow(1px 5px 2px #07467360);
+  animation:mcSurface .75s cubic-bezier(.34,.1,.62,1) both;
 }
 .mcRock[hidden],.close .mcRock { display:none }
 .mcPeak,.mcCourse:is(.sliding,.dashing) .mcRock { display:none }
 .mcCourse:is(.sliding,.dashing) .mcPeak {
+  z-index:3;
   display:block; position:absolute; width:min(calc(36 * var(--mc-w,1cqw)),calc(55 * var(--mc-h,1cqh)));
-  left:calc(50% + var(--position) * 1%); top:48%;
-  filter:drop-shadow(0 4px 2px #07467355);
-  animation:mcChannel var(--run) both;
+  left:calc(50% + var(--position) * 1%); top:calc(var(--horizon-y) + 12%);
+  transform-origin:50% 88%;
+  filter:drop-shadow(0 5px 2px #07467358);
+  animation:mcChannel var(--run) cubic-bezier(.42,.08,.78,.36) both;
 }
 .mcWest { translate:calc(-100% - min(calc(17 * var(--mc-w,1cqw)),calc(20 * var(--mc-h,1cqh)))) -50% }
 .mcEast { translate:min(calc(17 * var(--mc-w,1cqw)),calc(20 * var(--mc-h,1cqh))) -50% }
 .mcCourse.sliding .mcPeak { animation-delay:calc(var(--run) * .16); animation-duration:calc(var(--run) * .84) }
 @keyframes mcChannel {
-  from { opacity:0; top:26%; transform:scale(.65) }
-  24% { opacity:1; top:44%; transform:scale(.97) }
-  53% { top:52% }
-  80% { opacity:1 }
-  to { top:128%; opacity:0; transform:scale(1.12) }
+  from { opacity:0; top:calc(var(--horizon-y) - 1%); transform:scale(.22) }
+  26%  { opacity:1; top:calc(var(--horizon-y) + 18%); transform:scale(.76) }
+  62%  { top:calc(var(--horizon-y) + 36%); transform:scale(1.06) }
+  84%  { opacity:1 }
+  to   { top:128%; opacity:0; transform:scale(1.38) }
 }
 .sliding .mcPlayer {
   --detour:calc(var(--turn) * min(calc(20 * var(--mc-w,1cqw)),calc(48 * var(--mc-h,1cqh))));
@@ -117,7 +243,7 @@
 @keyframes mcRecover {
   0% { animation-timing-function:ease-out }
   24% { transform:translate(calc(var(--detour) * .95),calc(-4 * var(--mc-h,1cqh))) rotate(calc(var(--turn) * -13deg)) }
-  37% { transform:translate(var(--detour),calc(-3 * var(--mc-h,1cqh))) rotate(calc(var(--turn) * -5deg)) }
+  37% { transform:translate(calc(var(--detour)),calc(-3 * var(--mc-h,1cqh))) rotate(calc(var(--turn) * -5deg)) }
   66% { transform:translate(calc(var(--detour) * .1),calc(2 * var(--mc-h,1cqh))) rotate(calc(var(--turn) * 8deg)) }
   80% { transform:translateY(calc(2 * var(--mc-h,1cqh))) }
 }
@@ -129,27 +255,39 @@
 .dashing .mcPlayer { animation:mcDash var(--run) both }
 @keyframes mcDash {
   18% { transform:translateY(calc(2 * var(--mc-h,1cqh))) }
-  54% { transform:translateY(calc(-12 * var(--mc-h,1cqh))) rotate(-3deg) }
-  72% { transform:translateY(calc(-9 * var(--mc-h,1cqh))) }
+  54% { transform:translateY(calc(-12 * var(--mc-h,1cqh))) rotate(-3deg) scale(.94) }
+  72% { transform:translateY(calc(-9 * var(--mc-h,1cqh))) scale(.96) }
 }
 .dashing .mcPlayer::before { animation:mcSurge var(--run) both }
 @keyframes mcSurge {
   28%,72% { scale:1.25 2; box-shadow:0 6px 0 #a2ffffa6,0 12px 0 #a2ffff60 }
 }
-@keyframes mcSurface { from { opacity:0; scale:.6; top:40% } }
-.mcCourse:is(.following,.grounded) .mcRock { animation:mcPass var(--run) both }
-@keyframes mcPass { 55% { top:52% } to { top:116%; scale:1.28 } }
+@keyframes mcSurface {
+  from { opacity:0; transform:scale(.22); top:calc(var(--horizon-y) - 1%) }
+  to   { opacity:1; transform:scale(.82); top:calc(var(--horizon-y) + 18%) }
+}
+.mcCourse:is(.following,.grounded) .mcRock { animation:mcPass var(--run) cubic-bezier(.42,.08,.82,.35) both }
+@keyframes mcPass {
+  0%   { top:calc(var(--horizon-y) + 18%); transform:scale(.82); opacity:1 }
+  55%  { top:calc(var(--horizon-y) + 40%); transform:scale(1.16); opacity:1 }
+  100% { top:118%; transform:scale(1.55); opacity:0 }
+}
+
+/* เนินทราย ผุดจากขอบฟ้าเล็กแล้วโตขึ้นเข้าหาเรือโจรสลัด */
 .mcSand {
+  z-index:3;
   position:absolute; width:min(calc(40 * var(--mc-h,1cqh)),calc(36 * var(--mc-w,1cqw))); translate:-50% -50%; opacity:0;
-  left:calc(50% + var(--position) * 1%); top:calc(var(--player-y) + min(calc(10 * var(--mc-h,1cqh)),calc(9 * var(--mc-w,1cqw))));
+  left:calc(50% + var(--position) * 1%); top:calc(var(--horizon-y) + 12%);
+  transform-origin:50% 60%;
 }
-.grounded .mcSand { animation:mcShoal var(--run) both }
+.grounded .mcSand { animation:mcShoal var(--run) cubic-bezier(.38,.08,.74,.38) both }
 @keyframes mcShoal {
-  0%,24% { opacity:0; scale:.4 }
-  52%,78% { opacity:1; scale:1 }
-  to { opacity:0; transform:translateY(65%) }
+  0%   { opacity:0; top:calc(var(--horizon-y) + 2%); transform:scale(.2) }
+  22%  { opacity:.95; top:calc(var(--horizon-y) + 20%); transform:scale(.62) }
+  100% { opacity:1; top:var(--sand-y); transform:scale(1.25) }
 }
-.mcCourse.following .mcTarget::after,.mcCourse.following .mcPlayer::after {
+
+.mcCourse:is(.evading,.ahead) .mcTarget::after,.mcCourse.following .mcPlayer::after {
   content:""; position:absolute; bottom:5%; left:50%; width:125%; height:12%;
   translate:-50%; border-radius:50%; border-bottom:3px solid #defaff;
   box-shadow:0 5px 0 #a2ffff70; transform-origin:center;
@@ -172,12 +310,13 @@
 }
 @keyframes mcWash { to { scale:1.3 .8; opacity:.52 } }
 .following .mcPlayer,.grounded .mcPlayer { animation:mcBank var(--run) both }
-.grounded .mcPlayer svg { animation:mrWarnShake .18s calc(var(--run) * .5) 3 }
+.stuck .mcPlayer svg { animation:mrWarnShake calc(var(--sand-time) / 6) linear 6 }
+.stuck .mcSand { opacity:1; top:var(--sand-y); transform:scale(1.25) }
 @keyframes mcBank {
   30% { transform:rotate(calc(var(--turn) * -10deg)) translateY(-6%) }
   72% { transform:rotate(calc(var(--turn) * 4deg)) translateY(-3%) }
 }
-.docked .mcPlayer,.docked .mcTarget { top:53%; }
+.docked .mcPlayer,.docked .mcTarget { top:var(--player-y); scale:1; clip-path:inset(-140% -140% 0% -140%) }
 .docked .mcPlayer { margin-left:max(calc(-18 * var(--mc-w,1cqw)),calc(-20 * var(--mc-h,1cqh))) }
 .docked .mcTarget { margin-left:min(calc(18 * var(--mc-w,1cqw)),calc(20 * var(--mc-h,1cqh))); animation-play-state:paused }
 .boarding .mcPlayer,.boarding .mcTarget {
@@ -198,15 +337,18 @@
 }
 .mcKeys .mrBtn:active { transform:translateY(2px) }
 .mcSea > .mcKeys {
-  --size:clamp(48px,min(calc(20 * var(--mc-w,1cqw)),calc(26 * var(--mc-h,1cqh))),106px);
-  position:absolute; inset:auto 4% clamp(12px,calc(5 * var(--mc-h,1cqh)),36px);
-  justify-content:space-between; pointer-events:none;
+  position:absolute; inset:0;
+  pointer-events:none; z-index:6;
 }
-.mcSea > .mcKeys:has([data-dir=A]) { --size:clamp(44px,min(calc(16 * var(--mc-w,1cqw)),calc(23 * var(--mc-h,1cqh))),94px) }
-.mcSea:has([data-dir=F]) .mcCourse {
-  container-type:size;
-  bottom:clamp(56px,min(calc(24 * var(--mc-w,1cqw)),calc(30 * var(--mc-h,1cqh))),134px);
+.mcSea > .mcKeys .mcArrow {
+  position:absolute; top:var(--keys-y); translate:-50% -50%; opacity:.5;
+  transition:left var(--run) ease-in-out, top var(--run) ease, scale .12s;
 }
+.mcArrow[data-dir=L] { left:calc(var(--left-x) - var(--spread)) }
+.mcArrow[data-dir=A] { left:calc(var(--left-x) + var(--spread)) }
+.mcArrow[data-dir=F] { left:var(--center-x) }
+.mcArrow[data-dir=B] { left:calc(var(--right-x) - var(--spread)) }
+.mcArrow[data-dir=R] { left:calc(var(--right-x) + var(--spread)) }
 .mcKeys .mcArrow {
   pointer-events:auto; position:relative;
   width:var(--size); height:var(--size); padding:0; border:0; border-radius:50%;
@@ -232,76 +374,88 @@
 .mcArrow[data-dir=F] { --angle:-90deg }
 .mcArrow[data-dir=B] { --angle:-45deg }
 .mcKeys .mcArrow:active { scale:.9 }
-.mcKeys .hit { filter:hue-rotate(80deg) }
-.mcKeys .miss { filter:hue-rotate(-35deg); animation:mrWarnShake .3s }
+.mcKeys .mcArrow[hidden] { display:none }
+.mcSea > .mcKeys .mcArrow:is(.hit,.miss) { opacity:1; pointer-events:none }
+.mcKeys .mcArrow.hit {
+  filter:hue-rotate(95deg);
+  animation:mcArrowFly .55s ease-in forwards;
+}
+@keyframes mcArrowFly {
+  40% { opacity:1 }
+  to {
+    transform:rotate(var(--angle,0deg)) translateX(120%) rotate(calc(0deg - var(--angle,0deg)));
+    opacity:0;
+  }
+}
+.mcKeys .mcArrow.miss {
+  filter:hue-rotate(-36deg);
+  animation:mrWarnShake .18s ease-in-out 3, mcArrowFade .16s .54s forwards;
+}
+@keyframes mcArrowFade { to { opacity:0 } }
 .mcKeys .wiggle { outline:3px solid var(--mr-gold); animation:mrWarnShake .65s infinite }
 .mcKeys .point::after { content:"👇"; position:absolute; bottom:84%; left:50%; translate:-50%; font-size:26px }
 @media(max-width:520px) {
   .mcOrder { font-size:16px }
   .mcHud { font-size:13px }
 }
-@media (max-width:760px), (max-height:540px), (pointer:coarse) {
-  .mrApp {
-    --left:max(10px,env(safe-area-inset-left));
-    --right:max(10px,env(safe-area-inset-right));
-    --top:max(8px,env(safe-area-inset-top));
-    --bottom:max(16px,env(safe-area-inset-bottom));
-    --key-size:clamp(48px,min(17vw,16vh),78px);
-    position:relative; display:block; max-width:none; padding:0;
-  }
-  .mrHeader {
-    position:absolute; z-index:1; inset:var(--top) var(--right) auto var(--left);
-    pointer-events:none;
-  }
-  .mrHeader .backBtn { pointer-events:auto; padding:4px 8px; font-size:13px }
-  .mrTitleWrap { color:#074566 }
-  .mrTitleWrap h1,.mrTitleWrap .mrSubtitle { color:inherit; text-shadow:none }
-  .mrTitleWrap .mrSubtitle { font-size:12px; white-space:normal }
-  .mrApp:has(.mcSea .mcKeys,.docked,.escaped) .mrTitleWrap,
-  .mc:not(:has(.mcSea .mcKeys)):not(.docked,.escaped) .mcHud { display:none }
-  .mc,.mcSea { display:block; width:100%; height:100%; padding:0; border-radius:0; box-shadow:none }
-  .mcHud {
-    inset:calc(var(--top) + 6px) var(--right) auto calc(var(--left) + 106px);
-    justify-content:flex-end; gap:clamp(3px,1vw,10px); font-size:clamp(12px,3.4vw,16px);
-  }
-  .mcHud > * { padding:5px clamp(4px,1.4vw,12px); white-space:nowrap }
-  .mcHud output { margin-left:0 }
-  .mcOrder {
-    position:absolute; top:calc(var(--top) + 56px); left:50%; translate:-50%;
-    width:max-content; max-width:calc(100% - var(--left) - var(--right));
-    padding:3px 5px 3px 12px; background:#06486feb; border-radius:22px;
-    font-size:clamp(15px,4vw,19px); min-height:40px;
-  }
-  .mcOrder button { border-radius:50%; width:44px; padding:0 }
-  .mc .mcKeys {
-    position:absolute; inset:auto var(--right) var(--bottom) var(--left);
-    --size:var(--key-size);
-  }
-  .mcSea > .mcKeys:has([data-dir=A]) { --size:min(var(--key-size),calc(16 * var(--mc-w,1cqw))) }
-  .mc > .mcKeys .mrBtn { min-height:clamp(44px,7vh,64px) }
-  .mc .mcSea .mcCourse {
-    container-type:size;
-    inset:calc(var(--top) + 108px) var(--right) calc(var(--bottom) + var(--key-size) + 6px) var(--left);
-  }
-  .mcCourse .mcPlayer,.mcCourse .mcTarget { width:min(calc(30 * var(--mc-h,1cqh)),calc(26 * var(--mc-w,1cqw)),146px) }
-  .mcCourse .mcRock { width:min(calc(16 * var(--mc-h,1cqh)),calc(14 * var(--mc-w,1cqw)),84px) }
-  .mcCourse:is(.sliding,.dashing) .mcPeak { width:min(calc(30 * var(--mc-w,1cqw)),calc(46 * var(--mc-h,1cqh))) }
-  .mcCurrent svg { width:min(calc(22 * var(--mc-w,1cqw)),calc(32 * var(--mc-h,1cqh))) }
-  .mcCurrent svg:nth-child(odd) { left:max(calc(-8 * var(--mc-w,1cqw)),calc(-12 * var(--mc-h,1cqh))) }
-  .mcCurrent svg:nth-child(even) { right:max(calc(-8 * var(--mc-w,1cqw)),calc(-12 * var(--mc-h,1cqh))) }
+.mrApp {
+  --left:max(10px,env(safe-area-inset-left));
+  --right:max(10px,env(safe-area-inset-right));
+  --top:max(8px,env(safe-area-inset-top));
+  --bottom:max(16px,env(safe-area-inset-bottom));
+  --key-size:clamp(48px,min(17vw,16vh),78px);
+  position:relative; display:block; max-width:none; padding:0;
 }
-@media (orientation:landscape) and (min-width:560px) and (max-height:540px) {
-  .mcHud { font-size:12px; gap:3px }
-  .mcHud > * { padding:5px 6px }
-  .mrApp:has(.mcSea .mcKeys,.docked,.escaped) .mcOrder {
-    top:var(--top); left:calc(var(--left) + 108px); translate:0;
-    max-width:calc(100% - var(--left) - var(--right) - 300px);
-    font-size:14px; line-height:1.15;
-  }
-  .mcOrder button { flex:none }
-  .mc:has(.mcSea .mcKeys) .mcSea .mcCourse,.mc:is(.docked,.escaped) .mcSea .mcCourse {
-    top:calc(var(--top) + 54px);
-  }
+.mrHeader {
+  position:absolute; z-index:7; inset:var(--top) var(--right) auto var(--left);
+  pointer-events:none;
+}
+.mrHeader .backBtn { pointer-events:auto; padding:4px 8px; font-size:13px }
+.mrTitleWrap { display:none }
+.mc:not(:has(.mcSea .mcKeys)):not(.docked,.escaped) .mcHud { display:none }
+.mc,.mcSea { display:block; width:100%; height:100%; padding:0; border-radius:0; box-shadow:none }
+.mcHud {
+  inset:calc(var(--top) + 6px) var(--right) auto calc(var(--left) + 106px);
+  justify-content:flex-end; gap:clamp(3px,1vw,10px); font-size:clamp(12px,3.4vw,16px);
+}
+.mcHud > * { padding:5px clamp(4px,1.4vw,12px); white-space:nowrap }
+.mcHud output { margin-left:0 }
+.mcOrder {
+  position:absolute; z-index:7; top:var(--top); left:calc(var(--left) + 110px);
+}
+.mcOrder strong {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.mcOrder button { border-radius:50%; width:44px; padding:0 }
+.mc > .mcKeys {
+  position:absolute; inset:auto var(--right) var(--bottom) var(--left);
+  z-index:6;
+}
+.mcSea > .mcKeys {
+  inset:0;
+  --spread:0px;
+  --size:min(calc(var(--key-size) * var(--key-scale)),calc(var(--key-room) * 1.6));
+}
+.mcSea > .mcKeys:has([data-dir=F]) {
+  --size:min(calc(var(--key-size) * var(--key-scale)),calc(var(--key-room) - 6px));
+}
+.mcSea > .mcKeys:has([data-dir=A]) {
+  --size:min(calc(var(--key-scale) * min(var(--key-size),16vw)),calc(var(--key-room) * .6));
+  --spread:calc(var(--size) * .54);
+}
+.mc > .mcKeys .mrBtn { min-height:clamp(44px,7vh,64px) }
+.mc .mcSea .mcCourse {
+  container-type:size;
+  inset:calc(var(--top) + 56px) var(--right) calc(var(--bottom) + var(--key-size) + 6px) var(--left);
+}
+.mcCourse .mcRock { width:min(calc(16 * var(--mc-h,1cqh)),calc(14 * var(--mc-w,1cqw)),84px) }
+.mcCourse:is(.sliding,.dashing) .mcPeak { width:min(calc(30 * var(--mc-w,1cqw)),calc(46 * var(--mc-h,1cqh))) }
+.mcCurrent svg { width:min(calc(22 * var(--mc-w,1cqw)),calc(32 * var(--mc-h,1cqh))) }
+@media (max-width:380px) {
+  .mcHud { gap:2px; font-size:11px }
+  .mcHud > * { padding:5px 3px }
+  .mrHeader .backBtn { padding:4px; font-size:12px }
+  .mcOrder { left:calc(var(--left) + 91px) }
 }
 @media(prefers-reduced-motion:reduce) {
   .mc *,.mc *::before { animation:none!important; transition:none!important }

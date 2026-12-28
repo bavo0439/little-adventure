@@ -23,21 +23,58 @@
 <script src="../core/random.js"></script>
 <script src="../audio/config.js"></script>
 <script src="../audio/speech.js"></script>
+<script src="../sound-art.js"></script>
+<script src="../sound-effects.js"></script>
 <script src="merchant-raid/config.js"></script>
 <script src="../art/ship.js"></script>
 <script src="../art/merchant-ship.js"></script>
 <script src="merchant-raid/art/chase-sea.js"></script>
 <script src="merchant-raid/chase.js"></script>
 <script>
+  const params = new URLSearchParams(location.search);
+  const visitId = params.get('visitId') || '';
+  const fromMap = params.get('from') === 'map' && params.get('miniGames') !== '1' && !!visitId;
+  const mapDifficulty = params.get('difficulty') || 'normal';
+  function finishMapChase(result) {
+    if (!fromMap) return false;
+    if (window.frameElement && typeof window.frameElement.finishChase === 'function') {
+      window.frameElement.finishChase(result, visitId);
+      return true;
+    }
+    if (window.parent && window.parent !== window) {
+      const origin = location.protocol === 'file:' || location.origin === 'null' ? '*' : location.origin;
+      window.parent.postMessage({ type: 'merchant-chase-result', result, visitId }, origin);
+      return true;
+    }
+    return false;
+  }
   function openMiniPage(path) {
     const query = new URLSearchParams(location.search);
     query.set('advanced', '1');
     query.set('miniGames', '1');
     location.replace(path + '?' + query);
   }
-  const returnToMenu = () => openMiniPage('../index.html');
-  document.getElementById('backToMiniGames').onclick = returnToMenu;
-  MerchantChase(document.querySelector('main'), returnToMenu, () => openMiniPage('merchant-raid.html'));
+  const backBtn = document.getElementById('backToMiniGames');
+  const returnToMenu = () => {
+    if (typeof hush === 'function') hush();
+    if (fromMap) { finishMapChase('back'); return; }
+    openMiniPage('../index.html');
+  };
+  if (fromMap) {
+    backBtn.textContent = '‹ กลับ';
+    backBtn.setAttribute('aria-label', 'กลับแผนที่');
+  }
+  backBtn.onclick = returnToMenu;
+  if (fromMap) {
+    MerchantChase(
+      document.querySelector('main'),
+      () => finishMapChase('back'),
+      () => finishMapChase('caught'),
+      { mapDifficulty, onTimeout: () => finishMapChase('timeout') }
+    );
+  } else {
+    MerchantChase(document.querySelector('main'), returnToMenu, () => openMiniPage('merchant-raid.html'));
+  }
 </script>
 </body>
 </html>

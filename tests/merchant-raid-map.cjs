@@ -229,24 +229,44 @@ function testMapIntegrationFullFlow() {
   shipB.hidden = false;
   assert.strictEqual(env.MerchantShip.__testNearest(), shipB, 'Must pick nearest eligible ship');
 
-  // 1) Open shipB & hit Back before confirm -> NO reward, NO flee, challenge preserved!
+  // 1) Open shipB -> starts in chase phase (NO raidSession yet, blocks ready/claim until caught!)
   assert.strictEqual(env.MerchantShip.openRaid(), true);
   const iframe1 = env.getIframe();
-  const staleClaimFn = iframe1.raidSession.claim;
+  assert.ok(iframe1.src.startsWith('minigames/merchant-chase.html?from=map&visitId='), 'Must open merchant-chase.html first');
+  assert.strictEqual(iframe1.raidSession, null, 'raidSession must be null during chase phase');
   assert.ok(iframe1.raidSound, 'Shared GameSound attached');
-  assert.ok(iframe1.raidSession, 'raidSession attached');
+  const visitB = shipB.visitId;
+  // ready/claim must be ignored during chase phase
+  const preChaseReplies = [];
+  iframe1.contentWindow.postMessage = m => preChaseReplies.push(m);
+  env.getMessageListener()({ source: iframe1.contentWindow, origin: 'http://127.0.0.1:8080', data: { type: 'merchant-raid-ready' } });
+  env.getMessageListener()({ source: iframe1.contentWindow, origin: 'http://127.0.0.1:8080', data: { type: 'merchant-raid-claim', visitId: visitB, selectedIds: ['x'] } });
+  assert.strictEqual(preChaseReplies.length, 0, 'Must ignore raid ready/claim during chase phase');
+  // Wrong visitId / invalid result rejected
+  assert.strictEqual(iframe1.finishChase('caught', 'wrong-visit').ok, false);
+  assert.strictEqual(iframe1.finishChase('bogus', visitB).ok, false);
+  // Catch shipB -> switches iframe to merchant-raid.html & attaches raidSession!
+  const catchRes1 = iframe1.finishChase('caught', visitB);
+  assert.strictEqual(catchRes1.ok, true);
+  assert.ok(iframe1.src.startsWith('minigames/merchant-raid.html?from=map&visitId='), 'Must switch to merchant-raid.html after caught');
+  assert.ok(iframe1.raidSession, 'raidSession attached after caught');
   assert.strictEqual(iframe1.raidSession.liveReward, true);
-  const visitB = iframe1.raidSession.visitId;
+  // Duplicate finishChase after entering raid phase rejected
+  assert.strictEqual(iframe1.finishChase('timeout', visitB).reason, 'stale_phase');
+  const staleClaimFn = iframe1.raidSession.claim;
   const challengeB1 = JSON.stringify(iframe1.raidSession.challenge);
+  // Hit Back before confirm -> NO reward, NO flee, challenge preserved!
   iframe1.leave();
   assert.strictEqual(env.getStats().saveCalls, 0);
   assert.strictEqual(env.getStats().coins, 10);
   assert.strictEqual(shipB.raided, false);
   assert.strictEqual(iframe1.raidSession, null, 'raidSession cleared on leave');
+  assert.strictEqual(iframe1.finishChase, null, 'finishChase cleared on leave');
 
-  // Re-open shipB -> SAME challenge & visitId!
+  // Re-open shipB & catch again -> SAME challenge & visitId!
   assert.strictEqual(env.MerchantShip.openRaid(), true);
   const iframe2 = env.getIframe();
+  assert.strictEqual(iframe2.finishChase('caught', visitB).ok, true);
   assert.strictEqual(iframe2.raidSession.visitId, visitB);
   assert.strictEqual(JSON.stringify(iframe2.raidSession.challenge), challengeB1);
 
@@ -339,6 +359,8 @@ function testDetachedModesNeverTouchMainSave() {
     assert.strictEqual(env.MerchantShip.isLiveMainSave(), false);
     assert.strictEqual(env.MerchantShip.openRaid(), true);
     const iframe = env.getIframe();
+    assert.strictEqual(iframe.raidSession, null, 'No raidSession before chase won');
+    assert.strictEqual(iframe.finishChase('caught', ship.visitId).ok, true);
     assert.strictEqual(iframe.raidSession.liveReward, false);
     const res = iframe.raidSession.claim({
       visitId: iframe.raidSession.visitId,
@@ -457,6 +479,30 @@ function testFileProtocolPostMessageHandshake() {
   const replies = [];
   iframe.contentWindow.postMessage = (msg, origin) => replies.push({ msg, origin });
 
+  // Before chase won, merchant-raid-ready must be ignored
+  env.getMessageListener()({
+    source: iframe.contentWindow,
+    origin: 'null',
+    data: { type: 'merchant-raid-ready' }
+  });
+  assert.strictEqual(replies.length, 0, 'Must ignore raid-ready during chase phase');
+
+  // Wrong origin merchant-chase-result ignored
+  env.getMessageListener()({
+    source: iframe.contentWindow,
+    origin: 'https://evil.example',
+    data: { type: 'merchant-chase-result', result: 'caught', visitId: ship.visitId }
+  });
+  assert.ok(iframe.src.startsWith('minigames/merchant-chase.html?'), 'Cross-origin chase result ignored');
+
+  // Valid file:// postMessage chase caught -> switches to merchant-raid.html
+  env.getMessageListener()({
+    source: iframe.contentWindow,
+    origin: 'null',
+    data: { type: 'merchant-chase-result', result: 'caught', visitId: ship.visitId }
+  });
+  assert.ok(iframe.src.startsWith('minigames/merchant-raid.html?from=map&visitId='));
+
   // Handshake: merchant-raid-ready -> merchant-raid-init (validates source + origin:'null')
   env.getMessageListener()({
     source: iframe.contentWindow,
@@ -516,8 +562,73 @@ function testRaidHintFollowsShip() {
   env.MerchantShip.stop();
 }
 
+function testChaseFlowTimeoutAndBack() {
+  const configApi = require(path.join(raidDir, 'config.js'));
+  const { speed, fleeSpeed, chaseTimeoutFleeMultiplier } = configApi.MAP;
+  assert.strictEqual(chaseTimeoutFleeMultiplier, 3);
+  assert.notStrictEqual(speed * chaseTimeoutFleeMultiplier, fleeSpeed, 'Timeout speed is distinct from post-raid fleeSpeed');
+
+  const env = createMapEnv({ initialCoins: 15, difficulty: 'normal' });
+  const [shipA, shipB] = env.fleet;
+  shipA.pos = { x: 560, y: 500 };
+  shipA.route = [{ x: 2450, y: 500 }];
+  shipA.hidden = false;
+  shipB.hidden = true;
+  shipB.respawnAt = Infinity;
+  const origVisit = shipA.visitId;
+
+  // 1) 'back' cancels chase with NO reward, NO flee boost, ship stays eligible with same visitId
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  const iframeBack = env.getIframe();
+  assert.strictEqual(iframeBack.finishChase('back', origVisit).ok, true);
+  assert.strictEqual(shipA.chaseEscaped, false);
+  assert.strictEqual(shipA.fleeing, false);
+  assert.strictEqual(env.MerchantShip.near(), true);
+  const startX = shipA.pos.x;
+  env.advanceTime(1000);
+  assert.ok(Math.abs((shipA.pos.x - startX) - speed) < 1, 'After back, ship sails at normal speed');
+
+  // 2) Esc / dialog.oncancel also cancels with NO flee boost
+  shipA.pos = { x: 560, y: 500 };
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  env.getDialog().oncancel({ preventDefault() {} });
+  assert.strictEqual(shipA.chaseEscaped, false);
+  assert.strictEqual(shipA.fleeing, false);
+  assert.strictEqual(env.MerchantShip.near(), true);
+
+  // 3) 'timeout' closes, makes ship ineligible, flees along route at speed * 3 (330 px/s)
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  const iframeTo = env.getIframe();
+  assert.strictEqual(iframeTo.finishChase('timeout', origVisit).ok, true);
+  assert.strictEqual(shipA.chaseEscaped, true);
+  assert.strictEqual(shipA.fleeing, false);
+  assert.strictEqual(env.MerchantShip.near(), false, 'Timed-out ship cannot be chased again');
+  assert.strictEqual(env.MerchantShip.openRaid(), false);
+  assert.strictEqual(env.getStats().coins, 15);
+  assert.strictEqual(env.getStats().saveCalls, 0);
+
+  const beforeFleeX = shipA.pos.x;
+  env.advanceTime(1000);
+  assert.ok(Math.abs((shipA.pos.x - beforeFleeX) - speed * chaseTimeoutFleeMultiplier) < 1,
+    `Expected timeout flee speed ${speed * chaseTimeoutFleeMultiplier}, got ${shipA.pos.x - beforeFleeX}`);
+
+  // Let it reach the edge -> hide -> respawn with fresh visitId and chaseEscaped=false
+  let sawHidden = false;
+  for (let i = 0; i < 15; i++) {
+    env.advanceTime(1000);
+    if (shipA.hidden) { sawHidden = true; break; }
+  }
+  assert.strictEqual(sawHidden, true, 'Timed-out ship hides at edge');
+  for (let i = 0; i < 12; i++) env.advanceTime(1000);
+  assert.strictEqual(shipA.hidden, false);
+  assert.strictEqual(shipA.chaseEscaped, false, 'Respawn resets chaseEscaped');
+  assert.notStrictEqual(shipA.visitId, origVisit, 'Respawn assigns fresh visitId');
+  env.MerchantShip.stop();
+}
+
 testRaidHintFollowsShip();
 testIndexScriptOrder();
+testChaseFlowTimeoutAndBack();
 testMapIntegrationFullFlow();
 testFileProtocolPostMessageHandshake();
 testDetachedModesNeverTouchMainSave();

@@ -58,6 +58,76 @@ html, body {
   overflow: hidden;
 }
 
+.mrApp:has(.mrDeckStage) {
+  position: relative;
+  max-width: none;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "deck"
+    "boat";
+  gap: 0;
+}
+
+.mrApp:has(.mrDeckStage) .mrHeader {
+  position: absolute;
+  z-index: 12;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.mrApp:has(.mrDeckStage) .backBtn {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.mrApp:has(.mrDeckStage) .mrDeckStage,
+.mrApp:has(.mrDeckStage) .mrBoatStage {
+  border-radius: 0;
+  outline: none;
+  border: 0;
+}
+
+.mrApp:has(.mrDeckStage) .mrWeightWrap {
+  position: absolute;
+  z-index: 10;
+  top: max(8px, env(safe-area-inset-top));
+  grid-area: boat;
+  left: max(8px, env(safe-area-inset-left));
+  margin-inline: auto;
+  right: max(8px, env(safe-area-inset-right));
+  max-width: 460px;
+  padding: 4px 10px;
+  gap: 2px;
+  background: rgba(255, 245, 214, 0.90);
+}
+
+.mrApp:has(.mrDeckStage) .mrFooter {
+  position: absolute;
+  z-index: 10;
+  grid-area: boat;
+  justify-content:center;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.mrApp:has(.mrDeckStage) .mrFooter > * {
+  pointer-events: auto;
+}
+
+.mrApp:has(.mrDeckStage) .mrBoatStage {
+  --dinghy-lift: clamp(46px, 14cqh, 66px);
+}
+
 /* Header */
 .mrHeader {
   grid-area: header;
@@ -217,6 +287,11 @@ html, body {
   transition: transform 120ms ease, opacity 150ms ease, background 150ms ease;
 }
 
+/* กล่องสินค้าฝั่ง merchant โปร่งแสงขึ้น 20 จุด (94% -> 74%) โดยไม่ลด opacity รูปหรือตัวเลข */
+.mrItemCard {
+  background: rgba(255, 245, 212, 0.74);
+}
+
 .mrBoatItem:hover:not(:disabled),
 .mrItemCard:hover:not(:disabled) {
   background: #fff9e0;
@@ -298,15 +373,18 @@ html, body {
 .mrWeightRow {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
   font-size: clamp(12px, 2vw, 16px);
   font-variant-numeric: tabular-nums;
 }
 
-.mrWeightRemaining {
-  color: #146a63;
-  font-size: clamp(11px, 1.75vw, 14px);
+.mrFeedback:empty { display:none }
+.mrActions .mrBtn { display:inline-flex; align-items:center; justify-content:center; gap:5px }
+.mrActions svg { width:1.15em; height:1.15em }
+@media (max-width:380px), (orientation:landscape) and (max-width:860px) {
+  .mrActions .mrBtn,.mrFooter .mrTotalPill { padding:4px 6px; gap:3px; font-size:12px }
+  .mrApp:has(.mrDeckStage) .mrFooter { left:2px; right:2px; gap:4px }
 }
 
 .mrWeightTrack {
@@ -1036,11 +1114,25 @@ html, body {
       "footer footer";
     gap: 8px 12px;
   }
+  .mrApp:has(.mrDeckStage) {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "deck boat";
+    gap: 0;
+  }
+  .mrApp:has(.mrDeckStage) .mrWeightWrap {
+    max-width: min(440px, 80%);
+  }
   .mrDeckFrame {
     width: min(100%, 142.857cqh);
   }
   .mrBoatStage {
     align-items: center;
+    --dinghy-lift: 0px;
+  }
+  /* ย่อเรือเล็ก pirate ด้านขวาลง 10% (105/185 -> 94.5/166.5) โดยคงขนาดกล่องสินค้าเท่ากันทั้งสองเรือ */
+  .mrApp:has(.mrDeckStage) .mrBoatStage {
+    --dinghy-width: min(94.5cqw, 166.5cqh);
     --dinghy-lift: 0px;
   }
   .mrRopeLadder {
@@ -1072,6 +1164,9 @@ html, body {
     border-radius: 5px;
     background: rgba(255, 239, 201, 0.94);
   }
+  .mrItemCard {
+    background: rgba(255, 239, 201, 0.74);
+  }
   .mrApp:has(.mrCargoGrid > :nth-child(7)) :is(.mrItemCard, .mrBoatItem) {
     grid-template-columns: 31% minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
@@ -1083,5 +1178,9 @@ html, body {
   .mrApp {
     padding: 14px 20px 18px;
     gap: 12px 18px;
+  }
+  .mrApp:has(.mrDeckStage) {
+    padding: 0;
+    gap: 0;
   }
 }
