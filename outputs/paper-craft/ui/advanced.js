@@ -45,9 +45,10 @@ const Advanced=(()=>{
    button(list,'⚓ Royal Navy Clash',()=>{
      location.href='naval/index.html?advanced=1&miniGames=1'+origin(from,demo)
    });
-   button(list,'📦 ปล้นเรือสินค้า',()=>{
+   const raid=button(list,'ปล้นเรือสินค้า',()=>{
      location.href='minigames/merchant-raid.html?advanced=1&miniGames=1'+origin(from,demo)
    });
+   raid.insertAdjacentHTML('afterbegin','<svg class="actionIcon" viewBox="0 0 56 62" aria-hidden="true"><use href="#raidSkull"/></svg>');
    button(list,'ไล่จับ',()=>{
      location.href='minigames/merchant-chase.html?advanced=1&miniGames=1'+origin(from,demo)
    });

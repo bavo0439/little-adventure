@@ -69,6 +69,7 @@
     const rafIds = new Set();
     const activeCountUps = new Set();
     let startedWake = false;
+    let arriving = false;
     let sailingActive = false;
     let pendingSailDone = null;
     let destroyed = false;
@@ -234,6 +235,7 @@
       const ratio = capacity > 0 ? Math.max(0, Math.min(1, totalWeight / capacity)) : 0;
       const maxRatio = typeof animCfg.maxBoatSinkRatio === 'number' ? animCfg.maxBoatSinkRatio : defaults.maxBoatSinkRatio;
       const pct = (ratio * maxRatio * 100).toFixed(2);
+      elements.ladderEl?.style.setProperty('--sink', motionEnabled ? pct + '%' : '0%');
       sinkEl.style.transform = motionEnabled
         ? 'translateY(' + pct + '%)'
         : 'translateY(0%)';
@@ -329,6 +331,38 @@
       playSfx('warn');
     }
 
+    function finishArrival() {
+      if (!arriving) return;
+      arriving = false;
+      setWake(false);
+      elements.boatSailEl.classList.remove('isArriving');
+      elements.ladderEl.classList.remove('isStowed', 'isLowering');
+      elements.gameEl.inert = false;
+    }
+
+    function playArrival() {
+      const { gameEl, boatSailEl, ladderEl } = elements;
+      if (!motionEnabled || destroyed || doc?.hidden || arriving || sailingActive ||
+          !gameEl || !boatSailEl || !ladderEl) return;
+      arriving = true;
+      gameEl.inert = true;
+      ladderEl.classList.add('isStowed');
+      function dock() {
+        setWake(false);
+        boatSailEl.classList.remove('isArriving');
+        ladderEl.classList.remove('isStowed');
+        if (!animCfg.ladderDropMs) return finishArrival();
+        ladderEl.style.setProperty('--mr-drop-ms', animCfg.ladderDropMs + 'ms');
+        ladderEl.classList.add('isLowering');
+        schedule(animCfg.ladderDropMs, finishArrival);
+      }
+      if (!animCfg.sailInMs) return dock();
+      boatSailEl.style.setProperty('--mr-arrival-ms', animCfg.sailInMs + 'ms');
+      boatSailEl.classList.add('isArriving');
+      setWake(true);
+      schedule(animCfg.sailInMs, dock);
+    }
+
     function completeSail() {
       const done = pendingSailDone;
       pendingSailDone = null;
@@ -338,7 +372,7 @@
     }
 
     function playSailOut(onDone) {
-      if (sailingActive) return false;
+      if (arriving || sailingActive) return false;
       const sailEl = elements.boatSailEl;
       if (!motionEnabled || !animCfg.sailOutMs || animCfg.sailOutMs <= 0) {
         if (typeof onDone === 'function') onDone();
@@ -346,12 +380,22 @@
       }
       sailingActive = true;
       pendingSailDone = typeof onDone === 'function' ? onDone : null;
-      setWake(true);
-      if (sailEl && sailEl.style) {
-        sailEl.style.setProperty('--mr-sail-ms', animCfg.sailOutMs + 'ms');
-        sailEl.classList.add('isSailing');
+      const ladder = elements.ladderEl;
+      function depart() {
+        if (!sailingActive) return;
+        ladder?.classList.add('isStowed');
+        setWake(true);
+        if (sailEl && sailEl.style) {
+          sailEl.style.setProperty('--mr-sail-ms', animCfg.sailOutMs + 'ms');
+          sailEl.classList.add('isSailing');
+        }
+        schedule(animCfg.sailOutMs, completeSail);
       }
-      schedule(animCfg.sailOutMs, completeSail);
+      if (ladder && animCfg.ladderPullMs > 0) {
+        ladder.style.setProperty('--mr-pull-ms', animCfg.ladderPullMs + 'ms');
+        ladder.classList.add('isPulling');
+        schedule(animCfg.ladderPullMs, depart);
+      } else depart();
       return true;
     }
 
@@ -360,6 +404,7 @@
       pendingSailDone = null;
       setWake(false);
       elements.boatSailEl?.classList?.remove('isSailing');
+      elements.ladderEl?.classList.remove('isPulling', 'isStowed');
     }
 
     function cancelAll(flushSail) {
@@ -369,10 +414,12 @@
         for (const entry of [...activeCountUps]) entry.stop();
       }
       clearTimers();
+      finishArrival();
       clearFlights();
       elements.deckEl?.classList?.remove('isResetPulse');
       elements.weightWrapEl?.classList?.remove('isWarnPulse');
       elements.boatSailEl?.classList?.remove('isSailing');
+      elements.ladderEl?.classList.remove('isPulling', 'isStowed');
       if (flushSail && sailingActive) {
         completeSail();
       } else {
@@ -410,6 +457,7 @@
       playReturn,
       playReset,
       playOverweight,
+      playArrival,
       playSailOut,
       playCountUp,
       resetBoatPosition,

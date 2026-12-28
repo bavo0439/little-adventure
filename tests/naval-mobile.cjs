@@ -1,11 +1,14 @@
-const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
+const fs=require('node:fs'),path=require('node:path')
+fs.mkdirSync('temp',{recursive:true})
 const root=fs.mkdtempSync(path.resolve('temp/naval-mobile-'))
-execFileSync('tar',['-xf','work/little-adventure-offline.zip','-C',root,'naval','art/broken-cannon.svg'])
-const page=path.join(root,'naval/index.html')
-const html=fs.readFileSync(page,'utf8')
-if(html.includes('<script src='))throw Error('Missing inline scripts')
+const page=path.join(root,'fight.html')
+// Exercise the same source as GitHub Pages, even when the offline ZIP is stale.
+const html=fs.readFileSync('outputs/paper-craft/naval/index.html','utf8')
+ .replace('<title>', '<base href="../../outputs/paper-craft/naval/"><title>')
+if(!html.includes('id="startClash"'))throw Error('Missing startClash button')
 // Fail one decode on the narrow screen and verify that retry keeps the clock stopped.
-const instrumented=html.replace('<script>',`<script>
+const instrumented=html.replace('<script src=',`<script>
+window.addEventListener('error',e=>{parent.document.title='FAIL '+e.message})
 let retried=false
 if(innerWidth===390){
  const decode=Image.prototype.decode
@@ -24,7 +27,7 @@ if(innerWidth===390){
    retry.click()
  }).observe(retry,{attributes:true,attributeFilter:['hidden']})
 }
-</script><script>`)
+</script><script src=`)
 fs.writeFileSync(page,instrumented+`<script>
 if(nextShot!==Infinity||!document.getElementById('loading'))throw Error('Early start')
 const startButton=document.getElementById('startClash')
@@ -69,7 +72,7 @@ async function checkScreens(){
 for(const size of ['390,844','844,390','1366,768']){
  const [w,h]=size.split(',')
  const wrapper=path.join(root,'viewport.html')
- fs.writeFileSync(wrapper,'<title>pending</title><iframe width="'+w+'" height="'+h+'" src="naval/index.html"></iframe>')
+ fs.writeFileSync(wrapper,'<title>pending</title><iframe width="'+w+'" height="'+h+'" src="fight.html"></iframe>')
  const title=await require('./naval-chrome.cjs')(path.join(root,size),wrapper,/^(PASS|FAIL)/,['--allow-file-access-from-files','--window-size='+size])
  console.log(size,title)
  if(!title?.startsWith('PASS')){process.exitCode=1;break}

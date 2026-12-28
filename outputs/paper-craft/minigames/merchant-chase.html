@@ -28,14 +28,15 @@
 <script src="merchant-raid/art/chase-sea.js"></script>
 <script src="merchant-raid/chase.js"></script>
 <script>
-  function returnToMenu() {
+  function openMiniPage(path) {
     const query = new URLSearchParams(location.search);
     query.set('advanced', '1');
     query.set('miniGames', '1');
-    location.replace('../index.html?' + query);
+    location.replace(path + '?' + query);
   }
+  const returnToMenu = () => openMiniPage('../index.html');
   document.getElementById('backToMiniGames').onclick = returnToMenu;
-  MerchantChase(document.querySelector('main'), returnToMenu);
+  MerchantChase(document.querySelector('main'), returnToMenu, () => openMiniPage('merchant-raid.html'));
 </script>
 </body>
 </html>

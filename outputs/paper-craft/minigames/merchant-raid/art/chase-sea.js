@@ -10,6 +10,20 @@ const chaseSea = `
    <path fill="#767692" d="M-11-7L-5-32L15-42L22-28L12-9Z"/>
    <path fill="#fff4ce" d="M-26-34L-15-49L4-55L-10-46Z"/>
   </g>
+  <g id="mcMountain">
+   <ellipse rx="111" ry="23" fill="#086584" opacity=".6"/>
+   <ellipse cy="-5" rx="108" ry="21" fill="#99f6e8"/>
+   <ellipse cy="-8" rx="98" ry="17" fill="#ffda89"/>
+   <use href="#mcStone" transform="translate(-53 -15) scale(1.23 1.65)"/>
+   <use href="#mcStone" transform="translate(0 -14) scale(1.55 2.38)"/>
+   <path d="M-30-111L-23-135L8-150L31-118L11-126L2-110L-10-122Z" fill="#fff6de"/>
+   <use href="#mcStone" transform="translate(54 -9) scale(1.1 1.35)"/>
+   <path d="M-88-9Q-89-34-65-31Q-52-58-33-35Q-9-45 0-18Q16-41 38-28Q60-37 72-9Q-8 12-88-9" fill="#327751"/>
+   <path d="M-85-14Q-84-32-65-28Q-52-54-33-31Q-13-42-4-21Q-37-27-48-14Z" fill="#90c942"/>
+   <use href="#mcStone" transform="translate(31 -5) scale(.52)"/>
+   <use href="#wave" transform="translate(-52 6)"/>
+   <use href="#wave" transform="translate(52 10)"/>
+  </g>
   <g id="mcReef">
    <ellipse rx="85" ry="19" fill="#086584" opacity=".55"/>
    <ellipse cy="-4" rx="79" ry="16" fill="#6de0dc"/>
@@ -48,7 +62,18 @@ const chaseSea = `
  ${['Isle','Reef','Reef','Isle'].map(type => `<svg viewBox="-120 -155 240 200"><use href="#mc${type}"/></svg>`).join('')}
 </div>
 <div class="mcCourse">
+ <svg class="mcPeak mcWest" viewBox="-114 -154 228 180" aria-hidden="true"><use href="#mcMountain"/></svg>
+ <svg class="mcPeak mcEast" viewBox="-114 -154 228 180" aria-hidden="true"><use href="#mcMountain" transform="scale(-1 1)"/></svg>
  <div class="mcTarget"><svg viewBox="-145 -200 290 234" aria-label="เรือสินค้า" role="img">${MerchantShip.markup}</svg></div>
  <svg class="mcRock" hidden viewBox="-90 -75 180 98" aria-hidden="true"><use href="#mcReef"/></svg>
+ <svg class="mcSand" viewBox="-110 -40 220 80" aria-hidden="true">
+  <ellipse rx="105" ry="31" fill="#8bf8dc" opacity=".62"/>
+  <path fill="#dd9844" d="M-90 2Q-45-44 32-19Q58-19 91 5Q7 38-90 2"/>
+  <path fill="#ffdf88" d="M-90 2Q-45-46 32-22Q60-26 91 5Q42 16-1 11Q-51 14-90 2"/>
+  <path fill="#fff4bf" d="M-72-4Q-25-39 33-20Q-21-24-72-4"/>
+  <path d="M-54 1l8-2m11 6h5m65-8h6m6 8h9" fill="none" stroke="#cb8735" stroke-width="3" stroke-linecap="round"/>
+  <use href="#wave" transform="translate(-55 10) scale(.9 .6)"/>
+  <use href="#wave" transform="translate(47 13) scale(1 .6)"/>
+ </svg>
  <div class="mcPlayer"><svg viewBox="-145 -224 290 258" aria-label="เรือโจรสลัด" role="img">${pirateShip}</svg></div>
 </div>`;

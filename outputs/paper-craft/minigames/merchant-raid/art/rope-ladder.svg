@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 350" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="timber" x2="0" y2="1">
+   <stop stop-color="#ffe09b"/><stop offset=".32" stop-color="#e79d48"/><stop offset=".76" stop-color="#b6642b"/><stop offset="1" stop-color="#874321"/>
+  </linearGradient>
+  <path id="line" d="M19 9Q11 68 18 125T17 237L15 295C-10 368 38 348 16 297M101 9Q110 56 103 119T102 223L105 296C127 335 86 339 105 296"/>
+  <g id="rung">
+   <rect x="3" y="-9" width="114" height="18" rx="8" fill="url(#timber)" stroke="#582d18" stroke-width="4"/>
+   <path d="M29-4H88" stroke="#ffda90" stroke-width="3"/>
+   <path d="M12 6L20-7M18 7L24-5M97 6L104-7M103 7L109-5" stroke="#72401e" stroke-width="8"/>
+   <path d="M12 6L20-7M18 7L24-5M97 6L104-7M103 7L109-5" stroke="#fff0be" stroke-width="4"/>
+  </g>
+ </defs>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#line" stroke="#593118" stroke-width="14"/>
+  <use href="#line" stroke="#ffe8ae" stroke-width="9"/>
+  <use href="#line" stroke="#c28b4d" stroke-width="7" stroke-dasharray="1 9"/>
+  <use href="#rung" transform="translate(0 13)"/>
+  <use href="#rung" transform="translate(0 76) rotate(2 60 0)"/>
+  <use href="#rung" transform="translate(0 141) rotate(-2 60 0)"/>
+  <use href="#rung" transform="translate(0 206) rotate(1 60 0)"/>
+  <use href="#rung" transform="translate(0 270) rotate(-2 60 0)"/>
+  <path d="M9 285L22 282M9 293L22 290M98 285L111 282M98 293L111 290" stroke="#6c3e20" stroke-width="10"/>
+  <path d="M9 285L22 282M9 293L22 290M98 285L111 282M98 293L111 290" stroke="#ffe4a7" stroke-width="5"/>
+ </g>
+</svg>

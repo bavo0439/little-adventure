@@ -94,7 +94,7 @@
    * @property {{minOptimalItems:number,allowDuplicateItems:boolean,allowMultipleOptimalSets:boolean,maxAttempts:number}} generator
    * @property {{allowUndo:boolean,allowReset:boolean,allowOverweight:boolean,minItemsToConfirm:number,tapEnabled:boolean,dragEnabled:boolean,dragThresholdPx:number}} rules
    * @property {{showTotalValue:boolean,showWeightBar:boolean,showBestSolution:boolean,showItemName:boolean}} display
-   * @property {{enabled:boolean,loadMs:number,returnMs:number,bounceMs:number,warnMs:number,sailOutMs:number,countRewardMs:number,maxBoatSinkRatio:number}} animation
+   * @property {{enabled:boolean,loadMs:number,returnMs:number,bounceMs:number,warnMs:number,sailInMs:number,ladderDropMs:number,ladderPullMs:number,sailOutMs:number,countRewardMs:number,maxBoatSinkRatio:number}} animation
    * @property {{valueMultiplier:number,maxCoins:(number|null),tiers:RewardTier[]}} reward
    * @property {{keepChallengeOnBack:boolean,fleeAfterSuccess:boolean,rewardOncePerVisit:boolean}} map
    */
@@ -198,6 +198,11 @@
       bounceMs: 400,
       // warnMs ช่วงเน้นคำเตือนน้ำหนัก เพิ่มแล้วเตือนนานขึ้น
       warnMs: 250,
+      // เวลาเข้าเทียบและหย่อนบันไดตามลำดับ (มิลลิวินาที)
+      sailInMs: 1400,
+      ladderDropMs: 900,
+      // เวลาดึงบันไดขึ้นก่อนเรือออก (มิลลิวินาที)
+      ladderPullMs: 950,
       // sailOutMs ระยะเวลาเรือแล่นออก เพิ่มแล้วรอหน้าผลนานขึ้น
       sailOutMs: 1500,
       // countRewardMs เวลานับเหรียญถึงยอดรางวัล เพิ่มแล้วตัวเลขวิ่งช้าลง
@@ -412,7 +417,7 @@
       if (typeof a.enabled !== 'boolean') {
         errors.push('animation.enabled: must be a boolean');
       }
-      for (const key of ['loadMs', 'returnMs', 'bounceMs', 'warnMs', 'sailOutMs', 'countRewardMs']) {
+      for (const key of ['loadMs', 'returnMs', 'bounceMs', 'warnMs', 'sailInMs', 'ladderDropMs', 'ladderPullMs', 'sailOutMs', 'countRewardMs']) {
         if (!isNonNegativeInt(a[key])) {
           errors.push('animation.' + key + ': must be a non-negative integer');
         }
@@ -529,9 +534,17 @@
       seconds: 30, goal: 7,
       // hit แต้มบวกเมื่อตอบถูก miss แต้มที่หักเมื่อตอบผิด (แต้มต่อครั้ง) เพิ่มแล้วได้มากขึ้นหรือเสียมากขึ้นตามลำดับ
       hit: 1, miss: 1,
-      // เวลามิลลิวินาที เพิ่มแล้วเรือหนี (escapeMs) แล่นตาม (moveMs) หรือหยุดเมื่อตอบผิด (missMs) นานขึ้น
-      escapeMs: 690, moveMs: 1000, missMs: 440,
-      // dockMs เวลาแสดงผลก่อนกลับเมนู (มิลลิวินาที) เพิ่มแล้วอ่านผลได้นานขึ้น
+      // closeGap ระยะประชิด (แต้มที่ยังขาด) เพิ่มแล้วหินหายเร็วขึ้น
+      closeGap: 2,
+      // เวลาต่อการเลี้ยว (มิลลิวินาที) เพิ่มแล้วแล่นตาม (moveMs) หรือติดสันทราย (missMs) นานขึ้น
+      moveMs: 1150, missMs: 1050,
+      // โจทย์ตรงไป (มิลลิวินาที) เพิ่ม dashMs แล้วพุ่งผ่านช่องเขานานขึ้น เพิ่ม slideMs แล้วเลี้ยวผิดและไถลกลับช้าลง
+      dashMs: 1350, slideMs: 2050,
+      // stride ระยะเลี้ยว และ lead ระยะเยื้องหลังกล้องตามทัน (% ความกว้างฉาก) เพิ่มแล้วเรือเลี้ยวกว้างหรืออยู่เยื้องกลางมากขึ้น
+      stride: 18, lead: 6,
+      // alongsideMs ระยะเวลาเคลื่อนจากตีคู่จนกราบเรือซ้อนกันครึ่งลำ (มิลลิวินาที) เพิ่มแล้วเทียบเรือช้าลง
+      alongsideMs: 1650,
+      // dockMs เวลาแสดงผลเมื่อแพ้ก่อนกลับเมนู (มิลลิวินาที) เพิ่มแล้วอ่านผลได้นานขึ้น
       dockMs: 3400,
       // จำนวนครั้งที่ผิดในทิศปัจจุบัน เพิ่มแล้วปุ่มกระดิก (wiggle) หรือมือชี้ (point) ช้าลง
       wiggle: 2, point: 3

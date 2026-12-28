@@ -1,12 +1,12 @@
 // Only the Mini Games entrance mounts this scene. No raid session or reward is created here.
-window.MerchantChase = function (main, returnToMenu) {
+window.MerchantChase = function (main, returnToMenu, openRaid) {
   const config = MerchantRaidConfig.CHASE;
 
   document.querySelector('.mrSubtitle').textContent =
     `${config.seconds} วินาที · เก็บให้ได้ ${config.goal} แต้ม · ถูก +${config.hit} ผิด −${config.miss}`;
   main.innerHTML = `<section class="mc">
     <div class="mcSea">${chaseSea}
-      <div class="mcHud"><span></span><output></output></div>
+      <div class="mcHud"><span></span><b></b><output></output></div>
       <div class="mcDelta" aria-hidden="true"></div>
     </div>
     <div class="mcOrder"><strong aria-live="polite">🦜 กัปตัน เลือกระดับเลย!</strong>
@@ -20,10 +20,9 @@ window.MerchantChase = function (main, returnToMenu) {
   const order = find('strong');
   const replay = find('button');
   const player = find('.mcPlayer');
-  const rock = find('.mcRock');
+  let rock = find('.mcRock');
   const progress = find('output');
   const labels = { L:'ซ้าย', R:'ขวา', F:'ตรงไป', A:'เฉียงซ้าย', B:'เฉียงขวา' };
-  const arrows = { L:'←', R:'→', F:'↑', A:'↖', B:'↗' };
   const side = () => GameRandom.pick(['L', 'R']);
   const clock = find('.mcHud span');
   const delta = find('.mcDelta');
@@ -31,7 +30,15 @@ window.MerchantChase = function (main, returnToMenu) {
   const course = find('.mcCourse');
   let rounds = [], pattern, type, sequence, step, mistakes, locked, timer, command;
   let score = 0, deadline, frame, finished = false;
-  const updateScore = () => { progress.textContent = `★ ${score} / ${config.goal}`; };
+  let position = 0, camera = 0;
+  const gap = () => Math.max(0, config.goal - score);
+  function updateScore() {
+    progress.textContent = `★ ${score} / ${config.goal}`;
+    find('.mcHud b').textContent = 'ระยะ ' + gap();
+    scene.classList.toggle('close', gap() <= config.closeGap);
+    // Compress the extra distance after repeated misses so both vessels stay on screen.
+    scene.style.setProperty('--gap', gap() / (gap() + config.goal));
+  }
   updateScore();
   clock.textContent = config.seconds + ' วิ';
 
@@ -49,25 +56,54 @@ window.MerchantChase = function (main, returnToMenu) {
   replay.onclick = listen;
   function promptStep() {
     const remaining = sequence.slice(step).map(dir => labels[dir]).join(' แล้วไป');
-    command = (type === 'H' ? 'หลบหินไปทาง' : sequence[step] === 'F' ? '' : 'ไปทาง') + remaining;
+    command = (type === 'H' && gap() > config.closeGap ? 'หลบหินไปทาง' : sequence[step] === 'F' ? '' : 'ไปทาง') + remaining;
     order.textContent = '🦜 ' + command;
     locked = false;
-    const dir = sequence[step];
-    const sign = 'LA'.includes(dir) ? -1 : 'RB'.includes(dir) ? 1 : 0;
-    const distance = 'AB'.includes(dir) ? '15%' : '26%';
-    scene.style.setProperty('--shift', sign ? (sign < 0 ? '-' : '') + distance : '0%');
-    scene.style.setProperty('--turn', sign);
-    rock.toggleAttribute('hidden', !sign);
-    course.classList.remove('following','escaping','straight');
-    // Recenter the camera and ships together before starting the next turn.
-    void course.offsetWidth;
-    course.classList.toggle('straight', !sign);
-    course.classList.add('escaping');
-    face(target, -sign);
     listen();
   }
   function face(ship, facing) {
     if (facing) ship.style.setProperty('--facing', facing);
+  }
+  function newReef() {
+    const next = rock.cloneNode(true);
+    next.toggleAttribute('hidden', gap() <= config.closeGap);
+    next.style.setProperty('--reef', position);
+    rock.replaceWith(next);
+    rock = next;
+  }
+  function sail(dir, correct) {
+    const sign = 'LA'.includes(dir) ? -1 : 'RB'.includes(dir) ? 1 : 0;
+    const turn = sign || (correct ? 0 : (sequence[step] === 'L' || sequence[step] === 'A' ? 1 : -1));
+    const straight = sequence[step] === 'F';
+    let duration;
+    if (straight) {
+      // A wrong turn is a temporary detour. The channel stays on the original course.
+      camera = position;
+      duration = correct ? config.dashMs : config.slideMs;
+      course.classList.add(correct ? 'dashing' : 'sliding');
+      scene.style.setProperty('--bank', 0);
+    } else {
+      position += turn * config.stride;
+      camera = position - turn * config.lead;
+      duration = correct ? config.moveMs : config.missMs;
+      course.classList.add(correct ? 'following' : 'grounded');
+      scene.style.setProperty('--bank', -turn * config.lead);
+    }
+    scene.style.setProperty('--run', duration + 'ms');
+    scene.style.setProperty('--turn', turn);
+    scene.style.setProperty('--position', position);
+    scene.style.setProperty('--camera', camera);
+    scene.style.setProperty('--merchant', correct || straight ? position : camera - turn * config.stride);
+    face(player, straight ? -turn : turn);
+    if (!straight) face(target, correct ? -turn : turn);
+    if (!gap()) {
+      finished = true;
+      cancelAnimationFrame(frame);
+      if (!straight) scene.classList.add('docked');
+      replay.hidden = true;
+      keys.querySelectorAll('button').forEach(key => { key.disabled = true; });
+    }
+    return duration;
   }
   function nextRound() {
     if (!rounds.length) {
@@ -87,23 +123,45 @@ window.MerchantChase = function (main, returnToMenu) {
     if (!remaining) return finish();
     frame = requestAnimationFrame(tick);
   }
+  function drawAlongside() {
+    // Start from the actual sway offset so the merchant doesn't snap sideways.
+    target.style.translate = getComputedStyle(target).translate;
+    target.style.animation = 'none';
+    scene.style.setProperty('--alongside', config.alongsideMs + 'ms');
+    scene.classList.add('boarding');
+    void target.offsetWidth;
+    target.style.removeProperty('translate');
+    scene.classList.add('moored');
+  }
   function finish() {
-    if (finished) return;
+    const won = gap() === 0;
     finished = locked = true;
     stop();
     delta.className = 'mcDelta';
-    player.classList.remove('miss');
-    clock.textContent = '0 วิ';
-    const won = score >= config.goal;
-    course.className = 'mcCourse';
+    course.classList.remove('grounded','following','dashing','sliding');
     rock.setAttribute('hidden', '');
-    keys.hidden = replay.hidden = true;
-    scene.classList.add(won ? 'docked' : 'escaped');
-    face(target, won ? 1 : -1);
-    face(player, 1);
-    order.textContent = (won ? 'ตามทันแล้ว! ' : 'หมดเวลา ลองใหม่อีกครั้งนะ ') + score + ' แต้ม';
+    replay.hidden = true;
+    keys.replaceChildren();
+    scene.append(keys);
+    if (won) {
+      const alreadyLevel = scene.classList.contains('docked');
+      scene.classList.add('docked');
+      // A straight finish must clear the mountain pass before lining up.
+      if (alreadyLevel || matchMedia('(prefers-reduced-motion: reduce)').matches) drawAlongside();
+      else timer = setTimeout(drawAlongside, config.dashMs);
+      order.textContent = 'ตามทันแล้ว!';
+      const go = button('ไปเอาสินค้ากัน', openRaid);
+      go.className = 'mrBtn mrBtnSail mcGo';
+      go.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="-32 -24 64 48"><use href="#shipEmblem"/></svg>');
+    } else {
+      clock.textContent = '0 วิ';
+      keys.hidden = true;
+      scene.classList.add('escaped');
+      face(target, -1);
+      order.textContent = 'หมดเวลา ลองใหม่อีกครั้งนะ ' + score + ' แต้ม';
+      timer = setTimeout(returnToMenu, config.dockMs);
+    }
     speak(order.textContent);
-    timer = setTimeout(returnToMenu, config.dockMs);
   }
   function steer(dir, el) {
     if (locked || finished) return;
@@ -116,16 +174,13 @@ window.MerchantChase = function (main, returnToMenu) {
     delta.textContent = correct ? '+' + config.hit : '−' + config.miss;
     delta.className = correct ? 'mcDelta plus' : 'mcDelta minus';
     el.classList.add(correct ? 'hit' : 'miss');
-    if (correct) {
-      face(player, 'LA'.includes(dir) ? -1 : 'RB'.includes(dir) ? 1 : 0);
-      course.classList.add('following');
-      scene.style.setProperty('--caught', Math.min(1, Math.max(0, score / config.goal)));
-    } else player.classList.add('miss');
+    const duration = sail(dir, correct);
     timer = setTimeout(() => {
       delta.className = 'mcDelta';
-      player.classList.remove('miss');
+      course.classList.remove('following','grounded','dashing','sliding');
       el.classList.remove('hit','miss');
-      if (performance.now() >= deadline) return finish();
+      if (!gap() || performance.now() >= deadline) return finish();
+      newReef();
       if (!correct) {
         mistakes++;
         const hint = find('[data-dir="' + sequence[step] + '"]');
@@ -140,7 +195,7 @@ window.MerchantChase = function (main, returnToMenu) {
       mistakes = 0;
       if (++step < sequence.length) return promptStep();
       nextRound();
-    }, correct ? config.moveMs : config.missMs);
+    }, duration);
   }
   function stop() {
     clearTimeout(timer);
@@ -148,18 +203,22 @@ window.MerchantChase = function (main, returnToMenu) {
     hush();
   }
   window.addEventListener('pagehide', stop, { once:true });
-  scene.style.setProperty('--escape', config.escapeMs + 'ms');
-  scene.style.setProperty('--follow', config.moveMs + 'ms');
+
   config.levels.forEach(([name, deck]) => {
     button(name, () => {
       pattern = deck;
       deadline = performance.now() + config.seconds * 1000;
+      newReef();
       tick();
       keys.replaceChildren();
+      find('.mcSea').append(keys);
       const directions = pattern.includes('D') ? 'LAFBR' : pattern.includes('F') ? 'LFR' : 'LR';
       for (const dir of directions) {
-        const el = button(arrows[dir] + '\n' + labels[dir], () => steer(dir, el));
+        const el = button('', () => steer(dir, el));
         el.dataset.dir = dir;
+        el.className = 'mrBtn mcArrow';
+        el.setAttribute('aria-label', labels[dir]);
+        el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 100"><path d="M39 24L65 50L39 76" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       }
       replay.hidden = false;
       nextRound();

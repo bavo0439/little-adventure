@@ -489,6 +489,34 @@ function testFileProtocolPostMessageHandshake() {
   env.MerchantShip.stop();
 }
 
+function testRaidHintFollowsShip() {
+  const env = createMapEnv({difficulty:'normal'});
+  const [boat, other] = env.fleet;
+  other.hidden = true;
+  other.respawnAt = Infinity;
+  env.ctx.cam = {cx:500, cy:500, width:800, height:600, w:800, h:600};
+  boat.hidden = false;
+  boat.pos = {x:580,y:500};
+  boat.route = [{x:1200,y:500}];
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.hidden, false);
+  const first = env.raidBtn.style.transform;
+  boat.pos.x += 15;
+  env.advanceTime(0);
+  assert.notEqual(env.raidBtn.style.transform, first);
+  env.ctx.cam.cx = 100;
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.hidden, true);
+  env.ctx.cam.cx = 500;
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.hidden, false);
+  boat.pos.x = 501 + env.MerchantShip.raidRadius;
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.hidden, true);
+  env.MerchantShip.stop();
+}
+
+testRaidHintFollowsShip();
 testIndexScriptOrder();
 testMapIntegrationFullFlow();
 testFileProtocolPostMessageHandshake();

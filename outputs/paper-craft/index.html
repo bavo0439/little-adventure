@@ -30,6 +30,26 @@
  <template data-art="sea"></template>
  <canvas id="fishLayer" width="600" height="400" hidden aria-hidden="true"></canvas>
  <div id="fog" aria-hidden="true"><canvas id="seaFog"></canvas></div>
+ <button id="merchantRaidBtn" type="button" aria-label="ปล้นเรือสินค้า" hidden>
+  <svg viewBox="-4 -2 64 64" aria-hidden="true">
+   <g id="raidSkull" fill="#fff9df" stroke="#38202a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+   <path id="raidBone" d="M12 38C5 41 2 34 7 32C4 26 14 24 15 32L42 48C48 44 54 51 49 54C51 60 41 61 40 54Z"/>
+   <use href="#raidBone" transform="translate(56 0) scale(-1 1)"/>
+   <path d="M18 32C4 29 8 4 28 4S52 29 38 32V37Q28 41 18 37Z"/>
+   <path d="M24 35v3m8-3v3"/>
+   <g fill="#38202a" stroke="none">
+    <ellipse cx="20.5" cy="20" rx="4.5" ry="5.5"/><ellipse cx="35.5" cy="20" rx="4.5" ry="5.5"/>
+    <path d="M28 25l-3 6h6Z"/>
+   </g>
+   </g>
+   <g transform="translate(38 30) scale(.30)">
+    <g class="raidTapHint" fill="#fff4d8" stroke="#50281d" stroke-width="4">
+     <path d="M16 52L-6 31Q-10 22 0 23L10 29 -4 6Q-9 -3 1 -5Q5 -5 9 1L20 16Q23 8 31 13Q36 7 43 14Q51 11 56 22L60 36Q62 47 54 56L49 62 22 64Z"/>
+     <rect x="17" y="55" width="38" height="14" rx="5" fill="#ffbb39"/>
+    </g>
+   </g>
+  </svg>
+ </button>
 </div>
 <template data-art="compass"></template>
 <dialog id="briefing" class="paper" aria-labelledby="courseTitle" aria-describedby="course">
@@ -54,7 +74,6 @@
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
 <button id="hurt" class="paper">🗺️ แผนที่</button></footer>
 <div id="seaTools">
-<button id="merchantRaidBtn" type="button" class="paper" aria-label="ปล้นเรือสินค้า" hidden>📦 ปล้นเรือสินค้า</button>
 <button id="fishingRod" class="paper" aria-label="คันเบ็ดตกปลา" disabled hidden>
 </button>
 <button id="spyglass" class="paper" aria-label="กล้องส่องทางไกล" hidden>

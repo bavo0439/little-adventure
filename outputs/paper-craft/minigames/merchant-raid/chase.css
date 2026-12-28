@@ -4,7 +4,8 @@
   grid-template-rows:minmax(0,1fr) auto auto;
   gap:clamp(6px,1.6vh,18px);
   padding:0 5px 6px;
-  --caught:0;
+  --camera:0; --position:0; --merchant:0; --bank:0; --run:1s;
+  --pan:calc(var(--run) * .7) ease-in-out calc(var(--run) * .27);
 }
 .mcSea {
   container-type:size;
@@ -19,10 +20,14 @@
   background:
     radial-gradient(ellipse 22px 9px at 50% 0,transparent 60%,#ffffff66 64% 83%,transparent 88%) 0 0/147px 124px,
     radial-gradient(ellipse 12px 5px at 50% 0,transparent 60%,#ffffff55 64% 83%,transparent 88%) 62px 52px/147px 124px;
+  background-position-x:calc(-1cqw * var(--camera)),calc(62px - 1cqw * var(--camera));
+  transition:background-position-x var(--pan);
   animation:mcFlow 2.8s linear infinite;
 }
 @keyframes mcFlow { to { transform:translateY(124px) } }
 .mcCurrent,.mcCourse { position:absolute; inset:0 }
+.mcCurrent { transform:translateX(calc(var(--bank) * 1%)); transition:transform var(--pan) }
+.mcCourse { transform:translateX(calc(-1% * var(--camera))); transition:transform var(--pan) }
 .mcCurrent svg {
   width:min(27cqw,43cqh); position:absolute; left:max(-11cqw,-16cqh); top:-50%;
   animation:mcDrift 14s linear infinite; filter:drop-shadow(1px 4px 1px #06567940)
@@ -32,6 +37,8 @@
 .mcCurrent svg:nth-child(2) { animation-delay:-1s }
 .mcCurrent svg:nth-child(3) { animation-delay:-11s }
 .mcCurrent svg:nth-child(4) { animation-delay:-8s }
+.mcCurrent svg:is(:nth-child(2),:nth-child(3)) { transition:opacity .45s }
+.close .mcCurrent svg:is(:nth-child(2),:nth-child(3)) { opacity:0 }
 @keyframes mcDrift { to { transform:translateY(155cqh) } }
 .mcHud {
   position:absolute; inset:8px 10px auto; display:flex; justify-content:space-between;
@@ -42,6 +49,11 @@
   color:#fff6d9; background:#07516d; box-shadow:0 3px #07405e44;
 }
 .mcHud output { color:#ffe28b }
+@container (max-height: 460px) {
+  .mcHud { justify-content:flex-start; gap:5px; font-size:12px }
+  .mcHud > * { padding:3px 8px }
+  .mcHud output { margin-left:auto }
+}
 .mcDelta {
   position:absolute; top:52%; left:50%; translate:-50% -50%; opacity:0;
   font-size:clamp(22px,5vmin,44px); text-shadow:0 2px 2px #044573;
@@ -52,21 +64,93 @@
 .mcPlayer,.mcTarget,.mcRock {
   position:absolute; width:min(34cqh,30cqw); left:50%; translate:-50% -50%;
 }
-.mcPlayer,.mcTarget { --facing:1; transform-origin:50% 88% }
-.mcTarget { top:27% }
-.mcPlayer { top:calc(80% - 7% * var(--caught)); transition:top .6s }
-.mcSea .mcRock { width:min(21cqh,19cqw); top:50%; filter:drop-shadow(1px 4px 1px #07467355) }
-.mcRock[hidden] { display:none }
-.mcCourse.escaping .mcRock { animation:mcSurface var(--escape) both }
-@keyframes mcSurface { from { opacity:0; scale:.55; top:40% } }
-.mcCourse.following .mcRock { animation:mcPass var(--follow) both }
-@keyframes mcPass { 48% { top:51% } to { top:116%; scale:1.28 } }
-.mcCourse.escaping:not(.straight) .mcRock { max-width:16cqw }
-.mcCourse.escaping .mcTarget::after,.mcCourse.following .mcPlayer::after {
+.mcCourse {
+  --near:min(16cqh,15cqw);
+  --player-y:calc(51% + var(--near) + var(--gap) * 24%);
+}
+.mcPlayer,.mcTarget {
+  --facing:1; transform-origin:50% 88%;
+  transition:left calc(var(--run) * .7) ease-in-out, top var(--run) ease, margin-left var(--run) ease;
+}
+.mcTarget {
+  top:calc(51% - var(--near) - var(--gap) * 17%);
+  left:calc(50% + var(--merchant) * 1%);
+  animation:mcSway 9s ease-in-out infinite alternate;
+}
+@keyframes mcSway {
+  from { translate:calc(-50% - min(6cqw,6cqh)) -50% }
+  to { translate:calc(-50% + min(6cqw,6cqh)) -50% }
+}
+.mcPlayer {
+  left:calc(50% + var(--position) * 1%);
+  top:var(--player-y);
+}
+.mcSea .mcRock {
+  left:calc(50% + var(--reef) * 1%); width:min(19cqh,16cqw); top:49%;
+  filter:drop-shadow(1px 4px 1px #07467355); animation:mcSurface .6s both;
+}
+.mcRock[hidden],.close .mcRock { display:none }
+.mcPeak,.mcCourse:is(.sliding,.dashing) .mcRock { display:none }
+.mcCourse:is(.sliding,.dashing) .mcPeak {
+  display:block; position:absolute; width:min(36cqw,55cqh);
+  left:calc(50% + var(--position) * 1%); top:48%;
+  filter:drop-shadow(0 4px 2px #07467355);
+  animation:mcChannel var(--run) both;
+}
+.mcWest { translate:calc(-100% - min(17cqw,20cqh)) -50% }
+.mcEast { translate:min(17cqw,20cqh) -50% }
+.mcCourse.sliding .mcPeak { animation-delay:calc(var(--run) * .16); animation-duration:calc(var(--run) * .84) }
+@keyframes mcChannel {
+  from { opacity:0; top:26%; transform:scale(.65) }
+  24% { opacity:1; top:44%; transform:scale(.97) }
+  53% { top:52% }
+  80% { opacity:1 }
+  to { top:128%; opacity:0; transform:scale(1.12) }
+}
+.sliding .mcPlayer {
+  --detour:calc(var(--turn) * min(20cqw,48cqh));
+  animation:mcRecover var(--run) both;
+}
+@keyframes mcRecover {
+  0% { animation-timing-function:ease-out }
+  24% { transform:translate(calc(var(--detour) * .95),-4cqh) rotate(calc(var(--turn) * -13deg)) }
+  37% { transform:translate(var(--detour),-3cqh) rotate(calc(var(--turn) * -5deg)) }
+  66% { transform:translate(calc(var(--detour) * .1),2cqh) rotate(calc(var(--turn) * 8deg)) }
+  80% { transform:translateY(2cqh) }
+}
+.sliding .mcPlayer svg { animation:mcCorrectHeading var(--run) both }
+@keyframes mcCorrectHeading {
+  0%,35% { scale:var(--turn) 1 }
+  49%,100% { scale:calc(-1 * var(--turn)) 1 }
+}
+.dashing .mcPlayer { animation:mcDash var(--run) both }
+@keyframes mcDash {
+  18% { transform:translateY(2cqh) }
+  54% { transform:translateY(-12cqh) rotate(-3deg) }
+  72% { transform:translateY(-9cqh) }
+}
+.dashing .mcPlayer::before { animation:mcSurge var(--run) both }
+@keyframes mcSurge {
+  28%,72% { scale:1.25 2; box-shadow:0 6px 0 #a2ffffa6,0 12px 0 #a2ffff60 }
+}
+@keyframes mcSurface { from { opacity:0; scale:.6; top:40% } }
+.mcCourse:is(.following,.grounded) .mcRock { animation:mcPass var(--run) both }
+@keyframes mcPass { 55% { top:52% } to { top:116%; scale:1.28 } }
+.mcSand {
+  position:absolute; width:min(40cqh,36cqw); translate:-50% -50%; opacity:0;
+  left:calc(50% + var(--position) * 1%); top:calc(var(--player-y) + min(10cqh,9cqw));
+}
+.grounded .mcSand { animation:mcShoal var(--run) both }
+@keyframes mcShoal {
+  0%,24% { opacity:0; scale:.4 }
+  52%,78% { opacity:1; scale:1 }
+  to { opacity:0; transform:translateY(65%) }
+}
+.mcCourse.following .mcTarget::after,.mcCourse.following .mcPlayer::after {
   content:""; position:absolute; bottom:5%; left:50%; width:125%; height:12%;
   translate:-50%; border-radius:50%; border-bottom:3px solid #defaff;
   box-shadow:0 5px 0 #a2ffff70; transform-origin:center;
-  animation:mcWake var(--escape) both;
+  animation:mcWake var(--run) both;
 }
 @keyframes mcWake {
   from { opacity:0; scale:.5 }
@@ -75,7 +159,7 @@
 }
 .mcCourse svg { overflow:visible }
 .mcCourse div > svg {
-  display:block; width:100%; transform:scaleX(var(--facing)); transition:transform .26s ease;
+  display:block; width:100%; scale:var(--facing) 1; transition:scale .26s ease;
   filter:drop-shadow(1px 3px 1px #11406442)
 }
 .mcPlayer::before,.mcTarget::before {
@@ -84,43 +168,72 @@
   animation:mcWash 1.3s ease-in-out infinite alternate;
 }
 @keyframes mcWash { to { scale:1.3 .8; opacity:.52 } }
-.mcCourse.escaping .mcTarget {
-  left:calc(50% + var(--shift)); transition:left var(--escape) cubic-bezier(.36,0,.22,1);
-  animation:mcBank var(--escape) both;
-}
-.mcCourse.following .mcPlayer {
-  left:calc(50% + var(--shift)); transition:left calc(var(--follow) * .74) ease-in-out,top var(--follow);
-  animation:mcBank var(--follow) both;
-}
+.following .mcPlayer,.grounded .mcPlayer { animation:mcBank var(--run) both }
+.grounded .mcPlayer svg { animation:mrWarnShake .18s calc(var(--run) * .5) 3 }
 @keyframes mcBank {
   30% { transform:rotate(calc(var(--turn) * -10deg)) translateY(-6%) }
   72% { transform:rotate(calc(var(--turn) * 4deg)) translateY(-3%) }
 }
-.mcCourse.following {
-  transform:translateX(calc(-1 * var(--shift)));
-  transition:transform calc(var(--follow) * .55) ease-in-out calc(var(--follow) * .45);
+.docked .mcPlayer,.docked .mcTarget { top:53%; }
+.docked .mcPlayer { margin-left:max(-18cqw,-20cqh) }
+.docked .mcTarget { margin-left:min(18cqw,20cqh); animation-play-state:paused }
+.boarding .mcPlayer,.boarding .mcTarget {
+  transition:margin-left var(--alongside) ease-in-out, translate var(--alongside) ease-in-out;
 }
-.mcCourse.straight .mcTarget { top:22%; transition:top var(--escape) }
-.mcCourse.straight.following .mcPlayer { top:64% }
-.mcPlayer.miss { animation:mrWarnShake .32s }
-.docked .mcPlayer,.docked .mcTarget { top:54%; left:32%; transition:top .8s,left .8s }
-.docked .mcTarget { left:68% }
-.escaped .mcTarget { left:130%; transition:left 1.6s ease-in }
+.moored .mcPlayer { margin-left:0; translate:-69% -43% }
+.moored .mcTarget { margin-left:0; translate:-31% -57% }
+.escaped .mcTarget { margin-left:120cqw; transition:margin-left 1.6s ease-in }
+.mcKeys .mcGo { display:flex; gap:12px; justify-content:center; align-items:center; max-width:330px }
+.mcGo svg { width:2em; background:#39272a; padding:4px; border-radius:8px }
 .mcOrder,.mcKeys { display:flex; align-items:center; justify-content:center; gap:clamp(5px,1vw,14px); text-align:center }
 .mcOrder { font-size:clamp(18px,3vmin,30px); color:var(--mr-paper-edge) }
 .mcKeys[hidden] { display:none }
-.mcKeys .mrBtn {
+.mc > .mcKeys .mrBtn {
   flex:1; max-width:230px; min-width:0; padding:5px 1px;
   min-height:clamp(48px,10vh,84px); font-size:clamp(14px,2.7vmin,25px);
   white-space:normal; line-height:1.25; position:relative;
 }
 .mcKeys .mrBtn:active { transform:translateY(2px) }
-.mcKeys .hit { background:#abefa0 }
-.mcKeys .miss { background:#ffb39c; animation:mrWarnShake .3s }
+.mcSea > .mcKeys {
+  --size:clamp(48px,min(20cqw,26cqh),106px);
+  position:absolute; inset:auto 4% clamp(12px,5cqh,36px);
+  justify-content:space-between; pointer-events:none;
+}
+.mcSea > .mcKeys:has([data-dir=A]) { --size:clamp(44px,min(16cqw,23cqh),94px) }
+.mcSea:has([data-dir=F]) .mcCourse {
+  container-type:size;
+  bottom:clamp(56px,min(24cqw,30cqh),134px);
+}
+.mcKeys .mcArrow {
+  pointer-events:auto; position:relative;
+  width:var(--size); height:var(--size); padding:0; border:0; border-radius:50%;
+  background:
+    radial-gradient(ellipse 24% 8% at 48% 87%,#ffddb0 48%,transparent 56%),
+    radial-gradient(circle at 42% 41%,#ffa600 21%,#ff9500 55%,#fa7700 72%,#d95406 78%);
+  box-shadow:inset 0 2px 4px #fff17caa,inset 0 -3px 4px #db5600,0 3px 0 #bd510d,0 6px 8px #05496c61;
+  transition:scale .12s;
+}
+.mcArrow::before {
+  content:""; position:absolute; inset:6%; border-radius:50%;
+  background:
+    radial-gradient(ellipse 23% 9% at 44% 9%,#ffebce 10%,#ffd29f 78%,transparent 87%),
+    radial-gradient(ellipse 10% 5% at 10% 44%,#ffe7bd 45%,transparent 82%);
+  rotate:-46deg; box-shadow:inset -5px -5px 0 -3px #ffd396;
+}
+.mcArrow svg {
+  display:block; width:100%; rotate:var(--angle,0deg);
+  filter:drop-shadow(0 2px 0 #f4d6c1) drop-shadow(1px 2px 2px #ba47065c);
+}
+.mcArrow[data-dir=L] { --angle:180deg }
+.mcArrow[data-dir=A] { --angle:-135deg }
+.mcArrow[data-dir=F] { --angle:-90deg }
+.mcArrow[data-dir=B] { --angle:-45deg }
+.mcKeys .mcArrow:active { scale:.9 }
+.mcKeys .hit { filter:hue-rotate(80deg) }
+.mcKeys .miss { filter:hue-rotate(-35deg); animation:mrWarnShake .3s }
 .mcKeys .wiggle { outline:3px solid var(--mr-gold); animation:mrWarnShake .65s infinite }
 .mcKeys .point::after { content:"👇"; position:absolute; bottom:84%; left:50%; translate:-50%; font-size:26px }
 @media(max-width:520px) {
-  .mcKeys:has([data-dir=A]) .mrBtn { font-size:clamp(12px,3.4vw,17px); white-space:pre-line }
   .mcOrder { font-size:16px }
   .mcHud { font-size:13px }
 }

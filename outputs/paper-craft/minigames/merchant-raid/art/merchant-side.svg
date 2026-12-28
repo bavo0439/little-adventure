@@ -25,7 +25,6 @@
    <path d="M6 6H79M6 75H79" stroke="#ffe093"/>
   </g>
   <path id="rim" d="M-24 109Q302 192 784 104"/>
-  <path id="ropes" d="M523 96Q536 176 561 210Q580 309 617 378M606 88Q630 168 664 201Q691 302 748 363"/>
  </defs>
  <g stroke-linejoin="round" stroke-linecap="round" stroke="#6d3310" stroke-width="5">
   <!-- Striped sail, rigging and the green-roofed stern cabin. -->
@@ -57,13 +56,5 @@
   <use href="#port" x="435" y="260"/><use href="#port" x="722" y="232"/>
   <path d="M-15 385Q370 447 774 371" fill="none" stroke="#49281d" stroke-width="22"/>
   <path d="M-15 385Q370 447 774 371" fill="none" stroke="#2c8f7e" stroke-width="13"/>
-  <!-- Boarding gangway with cleats and slack rope handrails. -->
-  <path d="M514 153L609 144L754 458L603 478Z" fill="#482514" opacity=".45" stroke="none"/>
-  <path d="M526 142L606 134L750 441L617 457Z" fill="#9a501e" stroke-width="8"/>
-  <path d="M532 143L601 136L742 433L622 448Z" fill="#e9a24d"/>
-  <path d="M538 168l77-8m-69 37 82-9m-72 41 86-9m-76 44 92-10m-82 47 98-10m-86 51 104-12m-91 57 112-13m-98 61 120-14" stroke-width="9"/>
-  <path d="M538 165l77-8m-69 37 82-9m-72 41 86-9m-76 44 92-10m-82 47 98-10m-86 51 104-12m-91 57 112-13m-98 61 120-14" stroke="#ffdb80" stroke-width="5"/>
-  <path d="M525 148V88M606 138V81M561 246V201M664 259V194M617 455V368M748 439V353" stroke-width="13"/>
-  <use href="#ropes" fill="none" stroke-width="10"/><use href="#ropes" fill="none" stroke="#ffe3a2" stroke-width="5"/>
  </g>
 </svg>

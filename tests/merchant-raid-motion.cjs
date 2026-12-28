@@ -180,6 +180,56 @@ async function runTests() {
   await new Promise(r => setTimeout(r, 60));
   assert.strictEqual(flushedCount, 1, 'Callback must not fire twice');
 
+  // Arrival locks only the play area until the rope is fully lowered.
+  const arrivalDoc = makeDoc();
+  const arrivalEls = { gameEl: makeEl(), ladderEl: makeEl(), boatSailEl: makeEl() };
+  const arrival = animApi.createAnimator({
+    config: { ...fastCfg, sailInMs: 20, ladderDropMs: 30 },
+    doc: arrivalDoc, reducedMotion: false, elements: arrivalEls
+  });
+  arrival.playArrival();
+  assert.ok(arrivalEls.gameEl.inert && arrivalEls.ladderEl.classList.contains('isStowed'));
+  assert.ok(arrivalEls.boatSailEl.classList.contains('isArriving'));
+  assert.strictEqual(arrival.playSailOut(), false);
+  await new Promise(r => setTimeout(r, 30));
+  assert.ok(arrivalEls.gameEl.inert && arrivalEls.ladderEl.classList.contains('isLowering'));
+  assert.ok(!arrivalEls.boatSailEl.classList.contains('isArriving'));
+  await new Promise(r => setTimeout(r, 45));
+  assert.ok(!arrivalEls.gameEl.inert && !arrivalEls.ladderEl.classList.contains('isLowering'));
+  arrival.playArrival();
+  arrivalDoc.hidden = true;
+  arrivalDoc.emit('visibilitychange');
+  assert.ok(!arrivalEls.gameEl.inert && !arrivalEls.ladderEl.classList.contains('isStowed'));
+  assert.strictEqual(arrival.getPendingTimerCount(), 0);
+  arrival.destroy();
+
+  // The wake and boat must wait until the last rung clears the rail.
+  const ladderEl = makeEl();
+  const staged = animApi.createAnimator({
+    config: { ...fastCfg, ladderPullMs: 20 }, sound, doc: makeDoc(), reducedMotion: false,
+    elements: { ladderEl, boatSailEl }
+  });
+  sound.calls.length = 0;
+  let departures = 0;
+  assert.ok(staged.playSailOut(() => departures++));
+  assert.ok(ladderEl.classList.contains('isPulling'));
+  assert.ok(!boatSailEl.classList.contains('isSailing'));
+  assert.deepStrictEqual(sound.calls, []);
+  assert.strictEqual(staged.playSailOut(() => departures++), false);
+  await new Promise(r => setTimeout(r, 35));
+  assert.ok(ladderEl.classList.contains('isStowed'));
+  assert.ok(boatSailEl.classList.contains('isSailing'));
+  assert.deepStrictEqual(sound.calls, ['sail:true']);
+  await new Promise(r => setTimeout(r, 55));
+  assert.strictEqual(departures, 1);
+  staged.resetBoatPosition();
+  assert.ok(!ladderEl.classList.contains('isStowed'));
+  assert.ok(!ladderEl.classList.contains('isPulling'));
+  staged.playSailOut(() => departures++);
+  staged.destroy();
+  assert.strictEqual(staged.getPendingTimerCount(), 0);
+  assert.strictEqual(departures, 1);
+
   // 6) destroy clears all timers & listeners
   doc.hidden = false;
   anim.playLoad(itemEl, false);

@@ -342,8 +342,33 @@ const MerchantShip=(()=>{
   function updateButton(){
     const btn=document.getElementById('merchantRaidBtn');
     if(!btn)return;
-    const hide=!near();
-    if(btn.hidden!==hide)btn.hidden=hide;
+    const boat=findNearestEligible();
+    if(!boat||!cam?.w||!cam.h||document.hidden){
+      if(!btn.hidden)btn.hidden=true;
+      return;
+    }
+    // Use the visible camera, not the padded SVG surface. No layout reads per tick.
+    const scale=cam.w/cam.width;
+    const x=cam.w/2+(boat.pos.x-cam.cx)*scale;
+    const y=cam.h/2+(boat.pos.y-cam.cy)*scale;
+    if(x<0||x>cam.w||y<0||y>cam.h){
+      btn.hidden=true;
+      return;
+    }
+    const margin=38, offset=margin+52*scale;
+    const side=boat.pos.x<state.x?-1:1;
+    const left=Math.max(margin,Math.min(cam.w-margin,x+side*offset));
+    let top=y-36*scale;
+    // Slide around the bow instead of jumping across the player at the screen edge.
+    const clearance=Math.max(0,side*(left-x));
+    if(clearance<offset){
+      const shift=Math.sqrt(offset*offset-clearance*clearance);
+      top+=top<margin+offset?shift:-shift;
+    }
+    top=Math.max(margin,Math.min(cam.h-margin,top));
+    const transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px) translate(-50%,-50%)';
+    if(btn.style.transform!==transform)btn.style.transform=transform;
+    if(btn.hidden)btn.hidden=false;
   }
   function suspendMap(){
     const viewport=document.querySelector?.('.seaViewport');
@@ -468,6 +493,8 @@ const MerchantShip=(()=>{
   }
   function stop(){
     if(frame!==null){cancelAnimationFrame(frame);frame=null}
+    const btn=document.getElementById('merchantRaidBtn');
+    if(btn)btn.hidden=true;
   }
   function place(){
     stop();

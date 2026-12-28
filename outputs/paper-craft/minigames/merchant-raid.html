@@ -68,7 +68,10 @@
         return;
       }
       screen.querySelector('progress').value = 1;
-      setTimeout(() => screen.remove(), Math.max(0, config.loadingMinMs - performance.now()));
+      setTimeout(() => {
+        screen.remove();
+        document.dispatchEvent(new Event('merchant-raid-ready'));
+      }, Math.max(0, config.loadingMinMs - performance.now()));
     }
     if (main.childElementCount) finish();
     else observer.observe(main, { childList: true });

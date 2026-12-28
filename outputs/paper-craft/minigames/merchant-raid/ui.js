@@ -264,7 +264,9 @@
     boatSink.append(boatFrame);
     boatSail.append(boatSink);
 
-    boatStage.append(merchantSide, waveLayer('back'), boatSail, waveLayer('front'));
+    const ladder = document.createElement('div');
+    ladder.className = 'mrRopeLadder';
+    boatStage.append(merchantSide, waveLayer('back'), boatSail, ladder, waveLayer('front'));
 
     // Footer bar
     const footer = document.createElement('footer');
@@ -391,9 +393,11 @@
           win: typeof window !== 'undefined' ? window : null,
           doc: typeof document !== 'undefined' ? document : null,
           elements: {
+            gameEl: main,
             deckEl: grid,
             weightWrapEl: weightWrap,
             boatSinkEl: boatSink,
+            ladderEl: ladder,
             boatSailEl: boatSail
           }
         })
@@ -638,10 +642,15 @@
     }
 
     const unsubscribe = controller.subscribe(update);
+    function arrive() { animator?.playArrival(); }
+    if (document.getElementById('loading')) {
+      document.addEventListener('merchant-raid-ready', arrive, { once: true });
+    } else arrive();
     return Object.freeze({
       controller,
       animator,
       destroy() {
+        document.removeEventListener('merchant-raid-ready', arrive);
         if (cardSize) cardSize.disconnect();
         clearCountUp();
         window.removeEventListener?.('pagehide', onPageHide);
