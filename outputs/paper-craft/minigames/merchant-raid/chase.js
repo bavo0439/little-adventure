@@ -28,6 +28,18 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
   const delta = find('.mcDelta');
   const target = find('.mcTarget');
   const course = find('.mcCourse');
+  // Older iPad Safari lacks container units. Measure each layer independently
+  // because the sailing area excludes the controls and changes on rotation.
+  if (!CSS.supports('width', '1cqw') || !CSS.supports('height', '1cqh')) {
+    const measure = new ResizeObserver(entries => {
+      for (const { target, contentRect } of entries) {
+        target.style.setProperty('--mc-w', contentRect.width / 100 + 'px');
+        target.style.setProperty('--mc-h', contentRect.height / 100 + 'px');
+      }
+    });
+    measure.observe(find('.mcSea'));
+    measure.observe(course);
+  }
   let rounds = [], pattern, type, sequence, step, mistakes, locked, timer, command;
   let score = 0, deadline, frame, finished = false;
   let position = 0, camera = 0;
