@@ -1,9 +1,10 @@
 // Use a water grid for routing, then skip waypoints with a clear line of sight.
 function safe(x,y){
- return x>=60&&x<=W-60&&y>=100&&y<=H-40&&Coast.water(x,y)
+ const {side,top,bottom}=NavigationConfig.routes;
+ return x>=side&&x<=W-side&&y>=top&&y<=H-bottom&&Coast.water(x,y)
 }
 function clearLine(a,b,passable=safe){
- const steps=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/2));
+ const steps=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/NavigationConfig.routes.sampleStep));
  for(let j=1;j<=steps;j++)if(!passable(a.x+(b.x-a.x)*j/steps,a.y+(b.y-a.y)*j/steps))return false;
  return true
 }
@@ -12,7 +13,7 @@ function clearLine(a,b,passable=safe){
 // clearance as a direct tap, including diagonal passages between islands.
 function createSeaRoutes(safe){
  const visible=(a,b)=>clearLine(a,b,safe);
- const step=20,cols=Math.floor(W/step)+1,rows=Math.floor(H/step)+1;
+ const {step}=NavigationConfig.routes,cols=Math.floor(W/step)+1,rows=Math.floor(H/step)+1;
  const size=cols*rows,water=new Uint8Array(size),edges=new Uint8Array(size);
  const offsets=[-1,1,-cols,cols,-cols-1,cols+1,-cols+1,cols-1];
  const cost=new Float64Array(size),parent=new Int32Array(size),closed=new Uint8Array(size);
@@ -98,7 +99,7 @@ function createSeaRoutes(safe){
      const {id,h}=pop(heap);
      if(closed[id])continue;
      closed[id]=1;
-     if(h<45&&visible(point(id),dest))return smooth(start,id,dest);
+     if(h<NavigationConfig.routes.finishDistance&&visible(point(id),dest))return smooth(start,id,dest);
      for(let k=0;k<8;k++){
        if(edges[id]&(1<<k))offer(id+offsets[k],cost[id]+(k<4?step:step*Math.SQRT2),id)
      }

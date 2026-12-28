@@ -14,7 +14,7 @@ const ctx={
    toggleAttribute(name,on){assert.equal(name,'hidden');hidden[id]=on}
  })
 }
-for(const file of ['core/config.js','navigation/camera.js','animation.js']){
+for(const file of ['core/config.js','navigation/config.js','navigation/camera.js','animation.js']){
  vm.runInNewContext(fs.readFileSync('outputs/paper-craft/'+file,'utf8'),ctx)
 }
 for(const x of [900,964,965,1000,900]){

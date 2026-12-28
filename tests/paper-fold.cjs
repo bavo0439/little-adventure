@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm')
 const bases=[]
 const ctx=vm.createContext({Skill:{paperFold:1},item:(skill,q,a,data)=>bases.push({skill,q,a,...data})})
-for(const file of ['core/random','questions/generators/paper-fold','questions/question-validator','art/paper-fold']){
+for(const file of ['core/random','questions/config','questions/generators/paper-fold','questions/question-validator','art/paper-fold']){
   vm.runInContext(fs.readFileSync('outputs/paper-craft/'+file+'.js','utf8'),ctx)
 }
 const [gen,art,validator]=vm.runInContext('GameRandom.reset(703); addFoldQuestions(1); [FoldGenerator,FoldArt,QuestionValidator]',ctx)

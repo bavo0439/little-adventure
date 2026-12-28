@@ -1,6 +1,6 @@
 // One preference per game origin, separate from voyage and Advanced saves.
 const FpsMonitor=(()=>{
- const key='little-adventure.fps', interval=500
+ const key='little-adventure.fps', {interval,good,normal,low}=UiConfig.fps
  let enabled=false,panel,readout,stats,observer,frame=null
  let start,sample,frames,count,minimum
  function reset(){
@@ -21,7 +21,7 @@ const FpsMonitor=(()=>{
        const fps=count*1000/elapsed
        minimum=Math.min(minimum,fps)
        readout.textContent=Math.round(fps)+' FPS'
-       readout.style.color=fps>=45?'#75efaa':fps>=30?'#ffe16b':fps>=20?'#ffab62':'#ff7777'
+       readout.style.color=fps>=good?'#75efaa':fps>=normal?'#ffe16b':fps>=low?'#ffab62':'#ff7777'
        stats.textContent='AVG '+Math.round(frames*1000/(now-start))+'  MIN '+Math.round(minimum)
        sample=now
        count=0

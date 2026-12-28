@@ -8,15 +8,16 @@ const WaterLevelQuiz=(()=>{
    return base+(inside?-1:1)*16*n*r**3/(3*w*w)
  }
  function draw(base,game){
-   const cfg=QuestionSettings.get(base.skill)
-   const mode=Number(cfg.reversible)+2*Number(cfg.negation)
+   const settings=QuestionSettings.get(base.skill)
+   const mode=Number(settings.reversible)+2*Number(settings.negation)
    const decks=game.waterLevelDecks??={}
    if(!decks[mode]?.length)decks[mode]=shuffle([0,1,2,3].filter(n=>(n&mode)===n))
    const flags=decks[mode].pop(),reverse=!!(flags&1),negation=!!(flags&2)
    const remove=pick([true,false]),high=pick([true,false]),inside=remove!==reverse
    const size=base.level===1?false:base.level===2?true:pick([true,false])
-   const w=pick([74,96]),h=pick([96,122]),water=h-pick([23,25,27]),radius=pick([14,15,16])
-   const values=size?(base.level===3?[12,15,18,21]:[pick([7,8]),pick([11,12]),pick([17,18]),pick([23,24])]):[1,2,3,4]
+   const cfg=QuestionConfig.waterLevel
+   const w=pick(cfg.widths),h=pick(cfg.heights),water=h-pick(cfg.headroom),radius=pick(cfg.radii)
+   const values=size?(base.level===3?cfg.hardRadii.slice():cfg.mediumRadii.map(pair=>pick(pair))):cfg.counts.slice()
    const views=shuffle(values).map(v=>({w,h,base:water,r:size?v:radius,n:size?1:v}))
    const levels=views.map(v=>result(v,inside))
    const k=levels.indexOf((high?Math.max:Math.min)(...levels))

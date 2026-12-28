@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
-const source=fs.readFileSync('outputs/paper-craft/ui/fps-monitor.js','utf8')
+const source=fs.readFileSync('outputs/paper-craft/ui/config.js','utf8')+fs.readFileSync('outputs/paper-craft/ui/fps-monitor.js','utf8')
 const data=new Map()
 function scene(popover){
   let raf=0,observer,modal=null,naval=false
@@ -39,7 +39,7 @@ for(const popover of [true,false]){
   const home=advanced.slice(advanced.indexOf('function home(){'),advanced.indexOf('function masterButton('))
   const buttons=[]
   vm.runInNewContext(home+';home()',{
-    FpsMonitor:a.monitor,clearTimeout,memoryTimer:null,box(){},gate:{classList:{add(){}}},block(){},
+    size:10,FpsMonitor:a.monitor,clearTimeout,memoryTimer:null,box(){},gate:{classList:{add(){}}},block(){},
     miniGames(){},categories(){},chestMenu(){},menuBack(){},close(){},
     button(parent,label,onclick){
       const b={textContent:label,onclick,setAttribute(k,v){this[k]=v}}

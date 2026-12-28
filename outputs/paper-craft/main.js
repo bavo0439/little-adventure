@@ -21,7 +21,7 @@ function init(previous){
  for(let j=state.life;j<maxLife;j++)$('lives').children[j].classList.add('lost');
  const water=$('water');
  if(!water.firstElementChild)water.innerHTML=Array.from({length:204},(_,i)=>'<use href="#wave" opacity=".48" transform="translate('+(i%17*150+65)+' '+(Math.floor(i/17)*130+65+30*Math.sin(i))+') scale(.68)"/>').join('');
- draw();RoyalNavy.start();save();
+ draw();MerchantShip.place();RoyalNavy.start();save();
  const prize=state.islands[skullIndex(state)].bonuses?.find(item=>item.opened);
  if(prize)return showSkullVictory(prize);
  const pending=state.islands[state.ashore];

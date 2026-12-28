@@ -22,7 +22,7 @@ function setGunImage(m,broken){
   m.sprite.setAttribute('href','cannon-'+m.side+'-'+(broken?'broken':'normal')+'.png')
   if(broken)m.group.setAttribute('transform','translate(0 0)')
 }
-const reachMs=220,burnMs=2000
+const {reachMs,burnMs}=NavalConfig
 function cannonball(parent,x,y,r){
   return add(parent,'use',{href:'#ball',transform:'translate('+x+' '+y+') scale('+(r/224)+')','pointer-events':'none'})
 }
@@ -175,7 +175,7 @@ piratePositions.forEach(([x,y],i)=>{
   gun('pirate',i+1,x,y)
   targets['pirate'+(i+1)]=[x,y]
 })
-const flight=1230
+const flight=NavalConfig.flightMs
 // One transparent layer follows the SVG viewBox, including its letterboxing.
 const surface=document.createElement('canvas')
 surface.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);height:auto;pointer-events:none;display:none'
@@ -414,15 +414,35 @@ function voyageHp(){
 }
 const practice=navalParams.get('advanced')==='1'&&!voyage
 const remainingHp=practice?null:voyageHp()
+function remainingFlees(){
+  if(practice)return null
+  if(typeof window.frameElement?.fleesLeft==='number')return Math.max(0,Math.floor(window.frameElement.fleesLeft))
+  if(typeof window.frameElement?.canFlee==='boolean')return window.frameElement.canFlee?null:0
+  if(!voyage)return null
+  const raw=new URLSearchParams(location.hash.slice(1)).get('flee')
+  if(raw===null)return 2
+  const n=Number(raw)
+  return Number.isInteger(n)&&n>=0?n:2
+}
+const fleesLeft=remainingFlees()
+const allowFlee=fleesLeft!==0
 function restoredHp(value,max,min=0){
   return Number.isInteger(value)&&value>=min&&value<=max?value:max
 }
 let hp=restoredHp(remainingHp?.navy,type.hp,1),ended=false,audio
 let storageError=false
+const maxCannonHp=navalCannons.map(spec=>spec.hp)
+let savedCannonHp=maxCannonHp.slice()
 let previouslyBroken=[]
-try{if(!practice)previouslyBroken=CannonStatus.read()}catch{storageError=true}
+try{
+  if(!practice){
+    previouslyBroken=CannonStatus.read()
+    savedCannonHp=CannonStatus.readHp?CannonStatus.readHp(maxCannonHp):maxCannonHp.map((m,i)=>previouslyBroken.includes(mounts[i].side)?0:m)
+  }
+}catch{storageError=true}
 const cannons=navalCannons.map((spec,i)=>{
-  const current=previouslyBroken.includes(mounts[i].side)?0:restoredHp(remainingHp?.cannons?.[i],spec.hp)
+  const current=previouslyBroken.includes(mounts[i].side)?0:
+    Number.isInteger(remainingHp?.cannons?.[i])?restoredHp(remainingHp.cannons[i],spec.hp):savedCannonHp[i]
   const broken=current===0
   if(broken)guns['pirate'+(i+1)](true)
   return {...spec,max:spec.hp,i,hp:current,phase:broken?'dead':'quiz',
@@ -430,10 +450,15 @@ const cannons=navalCannons.map((spec,i)=>{
 })
 const brokenSides=()=>cannons.filter(c=>!c.hp).map(c=>mounts[c.i].side)
 ended=cannons.every(c=>!c.hp)
-function finishBattle(){
+function finishBattle(saveHp=false){
   if(ended)return
   ended=true
-  try{if(!practice)CannonStatus.record(brokenSides())}catch{storageError=true}
+  try{
+    if(!practice){
+      if(saveHp&&CannonStatus.recordHp)CannonStatus.recordHp(cannons.map(c=>c.hp),maxCannonHp)
+      else CannonStatus.record(brokenSides())
+    }
+  }catch{storageError=true}
 }
 const events=[]
 // Synthesize once, before play. Rotate distinct noise samples for a volley.
@@ -495,7 +520,7 @@ function leaveClash(){
   else location.replace('../index.html?advanced=1&miniGames=1')
 }
 function flee(){
-  if(ended)return
+  if(ended||!allowFlee)return
   finishBattle()
   const scene=window.frameElement
   const remaining={navy:hp,cannons:cannons.map(c=>c.hp)}
@@ -511,7 +536,7 @@ function flee(){
 let pausedAt=null,pausedDuration=0
 function battleTime(){return (pausedAt??performance.now())-pausedDuration}
 function confirmFlee(){
-  if(ended||pausedAt!==null)return
+  if(ended||!allowFlee||pausedAt!==null)return
   const dialog=document.getElementById('retreat')
   const scene=document.querySelector('#deckLayer')||document.querySelector('svg')
   pausedAt=performance.now()
@@ -526,23 +551,39 @@ function confirmFlee(){
   dialog.showModal()
 }
 function fleeButton(){
-  const b=button(ui,'หนี',confirmFlee)
-  rect(b,18,14,218,90,'#62351f',24)
-  rect(b,21,15,212,82,'#ffe6a3',22)
-  rect(b,26,20,202,72,'#b44729',18)
+  const numbered=fleesLeft!==null
+  const b=button(ui,numbered?'หนี เหลือ '+fleesLeft+' ครั้ง':'หนี',confirmFlee)
+  const w=numbered?296:218
+  rect(b,18,14,w,90,'#62351f',24)
+  rect(b,21,15,w-6,82,'#ffe6a3',22)
+  rect(b,26,20,w-16,72,'#b44729',18)
   const icon=add(b,'g',{transform:'translate(39 24)',fill:'none',stroke:'#fff5cc','stroke-linecap':'round','stroke-linejoin':'round','stroke-width':7})
   circle(icon,28,9,8,'#fff5cc')
   add(icon,'path',{d:'M12 36 19 24 35 22 46 33 56 31 M34 23 42 39 26 44 18 60 M42 39 52 52 67 48'})
   add(icon,'path',{d:'M46 12h19 M61 23h12','stroke-width':4})
-  textAt(b,166,55,'หนี',46)
+  textAt(b,numbered?207:166,55,numbered?'หนี ('+fleesLeft+')':'หนี',numbered?42:46)
 }
 let voyageResult
+function openRepairDialog(scene){
+  if(practice||!scene?.repairInfo||typeof CannonRepair==='undefined')return false
+  const info=scene.repairInfo()
+  if(!info)return false
+  return CannonRepair.open({
+    info,
+    title:hp?'ปืนใหญ่พังหมดแล้ว':'ชนะแล้ว กัปตัน!',
+    rewardText:voyageResult||'',
+    showBread:!hp,
+    maxHp:maxCannonHp,
+    onRepair:()=>scene.repairCannons?.(),
+    onClose:()=>scene.leave?.()
+  })
+}
 // Keep each cannon's controls in the same paint order, even when its phase changes.
 let hud
 function draw(){
   if(!hud||ended||hud.ended!==ended){
     ui.replaceChildren()
-    if(!ended)fleeButton()
+    if(!ended){if(allowFlee)fleeButton()}
     else if(!window.frameElement?.settle){
       const back=button(ui,'Back to Mini Games',leaveClash)
       rect(back,18,14,304,72,'#fff2c5',18)
@@ -616,8 +657,10 @@ function draw(){
     }
     textAt(ui,800,396,hp?'ปืนใหญ่พังหมดแล้ว':'ชนะแล้ว กัปตัน!',48)
     if(window.frameElement?.settle){
-      if(voyageResult==null)voyageResult=window.frameElement.settle(!hp)
-      const back=button(ui,'กลับแผนที่',()=>window.frameElement.leave())
+      const scene=window.frameElement
+      if(voyageResult==null)voyageResult=scene.settle(!hp,{cannons:cannons.map(c=>c.hp)})
+      if(openRepairDialog(scene))return
+      const back=button(ui,'กลับแผนที่',()=>scene.leave())
       rect(back,530,455,540,66,'#bd6326')
       textAt(back,800,487,voyageResult+' · กลับแผนที่',34)
       return
@@ -641,7 +684,7 @@ function damage(c,amount,blast){
   if(!c.hp){
     c.phase='dead';c.q=null;c.miss=null;c.animateFuse=null;c.lit=null
     guns['pirate'+(c.i+1)](true)
-    if(cannons.every(p=>!p.hp))finishBattle()
+    if(cannons.every(p=>!p.hp))finishBattle(true)
   }
   const point=piratePositions[c.i]
   events.push({start:battleTime(),point,amount,blast:blast||!c.hp,big:!c.hp})
@@ -740,7 +783,7 @@ function update(now){
           if(e.c.hp)resetQuestion(e.c)
           hp=Math.max(0,hp-e.c.damage)
           guns[e.to](true)
-          if(!hp)finishBattle()
+          if(!hp)finishBattle(true)
           events.push({start:now,point,amount:e.c.damage})
           boom(true)
         }else damage(e.c,type.damage,true)

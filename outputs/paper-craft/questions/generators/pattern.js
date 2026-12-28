@@ -1,8 +1,7 @@
 (()=>{
  const {range,random,pictures}=VisualKit;
  function pattern(level,p,length=1){
-   const cycles=[[0,1],[0,0,1],[0,1,2],[0,1,1,2],[0,1,2,1],[0,0,1,2],[0,1,2,3]];
-   const cycle=pick(level===1?cycles.slice(0,1):level===2?cycles.slice(1,3):cycles.slice(3));
+   const cycle=pick(QuestionConfig.patternCycles[level-1]);
    const count=2*cycle.length+random(Math.min(2,cycle.length));
    const sequence=range(count).map(i=>p[cycle[i%cycle.length]].icon);
    if(length>1)return range(Math.min(length,cycle.length)).map(i=>({

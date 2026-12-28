@@ -11,6 +11,9 @@ const pirateShip = (() => {
    <path d="M-9 8Q0 13 9 8M-4 10V15M4 10V15" fill="none" stroke="#302127" stroke-width="1.8" stroke-linecap="round"/>
   </g>
  </g>`;
+ // Reuse a single vector image inside both animated cloth groups.
+ const emblemUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -24 64 48">'+emblem+'</svg>');
  const rig = `<g stroke="#914617" stroke-width="5.5" stroke-linecap="round">
   <path d="M-12-36L-19-218M61-47L52-178M-83-64L-87-149"/>
   <path d="M-35-150L-85-86M-43-105L-86-127M57-124L108-80" stroke-width="2.3"/>
@@ -52,18 +55,21 @@ const pirateShip = (() => {
    <circle cx="52" cy="-44" r="5"/><circle cx="69" cy="-49" r="5"/>
   </g>
  </g>`;
- return `<g id="ship"><defs><g id="shipEmblem">${emblem}</g></defs>
+ return `<g id="ship"><defs><g id="shipEmblem"><image x="-32" y="-24" width="64" height="48" href="${emblemUrl}"/></g></defs>
   <ellipse cy="3" rx="93" ry="16" fill="#02385980"/>
   <g id="direction">
    <g id="foam" fill="#defaff"><ellipse cx="-95" cy="3" rx="22" ry="5"/><ellipse cx="-126" cy="-8" rx="13" ry="4"/><circle cx="-145" cy="6" r="6"/></g>
    <g class="bob"><g transform="translate(0 -5) scale(1 .91)">${rig}${canvas}</g>${hull}<text id="buddy" x="-110" y="-80" font-size="47">🦜</text></g>
-   <use href="#wave" transform="translate(-43 5) scale(1.2 .75)"/><use href="#wave" transform="translate(43 5) scale(1.25 .8)"/>
+   <use href="#wave" transform="translate(-43 5) scale(1.2 .75)"/>
+   <g class="bowRipple">
+   <use href="#wave" transform="translate(43 5) scale(1.25 .8)"/>
    <g class="bowWash" display="none" transform="translate(65 4)">
     <g fill="#defaff">
      <path fill="#65c9de" d="M-20 1Q3-2 12-20Q11-6 31 0Q5 8-20 1Z"/>
      <path d="M-20 1Q3-2 12-20Q11-6 31 0Q15 0 10-9Q2 1-20 1Z"/>
      <path d="M15-18Q17-29 22-26Q26-22 15-18ZM22-13Q30-19 31-15Q31-12 22-13Z"/>
     </g>
+   </g>
    </g>
   </g>
  </g>`;

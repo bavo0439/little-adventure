@@ -184,17 +184,17 @@ const FoldGenerator=(()=>{
  }
  function draw(base,session={}){
    const history=session.foldHistory??=[]
-   const recent=history.slice(-5)
-   for(let attempt=0;attempt<45;attempt++){
+   const recent=history.slice(-QuestionConfig.paperFold.recentPatterns)
+   for(let attempt=0;attempt<QuestionConfig.paperFold.attempts;attempt++){
      const trial={lastFold:session.lastFold}
      let fallback
      // Six shape/region pairs guarantee one outside the last five.
      // Its 21 distinct positions cannot all be in the last twenty.
-     if(attempt>=24){
+     if(attempt>=QuestionConfig.paperFold.fallbackAt){
        const pool=places(base.fold===1?1:2).filter(p=>p.kind==='top'||p.kind==='inside')
        const pairs=pool.flatMap(pos=>shapes.map(shape=>({shape,pos})))
        fallback=pairs.find(({shape,pos})=>!recent.some(h=>h.pattern===shape+':'+(pos.kind==='top'?'outer':'inside')))
-       fallback.x=15+attempt-24
+       fallback.x=15+attempt-QuestionConfig.paperFold.fallbackAt
        trial.lastFold={shape:fallback.shape,kind:fallback.pos.kind}
      }
      const q=candidate(base,trial,fallback)
@@ -202,7 +202,7 @@ const FoldGenerator=(()=>{
      if(history.some(h=>h.exact===key.exact))continue
      if(recent.some(h=>h.pattern===key.pattern))continue
      session.lastFold=trial.lastFold
-     session.foldHistory=[...history.slice(-19),key]
+     session.foldHistory=[...history,key].slice(-QuestionConfig.paperFold.recentImages)
      return q
    }
    throw Error('No unique fold position')

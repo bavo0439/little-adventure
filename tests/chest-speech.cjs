@@ -20,7 +20,7 @@ const ctx={window:{speechSynthesis:synth,SpeechSynthesisUtterance},SpeechSynthes
  setTimeout(fn,ms){timers.set(++serial,{fn,at:now+ms});return serial},
  clearTimeout(id){timers.delete(id)},state:{difficulty:'easy'},gate:{},save(){},
  button(parent,label,click){return replay={click}}}
-for(const file of ['audio/speech','ui/quiz-ui'])
+for(const file of ['audio/config','questions/config','audio/speech','ui/quiz-ui'])
  vm.runInNewContext(fs.readFileSync('outputs/paper-craft/'+file+'.js','utf8'),ctx)
 function start(read){
  replay=null

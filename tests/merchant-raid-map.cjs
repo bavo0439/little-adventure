@@ -1,0 +1,497 @@
+// Permanent test suite for Merchant Raid Phase 8 map integration, rewards, save safety, spoof guards, and respawn.
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const rootDir = path.resolve(__dirname, '..');
+const baseDir = path.join(rootDir, 'outputs/paper-craft');
+const raidDir = path.join(baseDir, 'minigames/merchant-raid');
+const shipSrc = fs.readFileSync(path.join(baseDir, 'art/merchant-ship.js'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(baseDir, 'index.html'), 'utf8');
+
+function makeClassList() {
+  const set = new Set();
+  return {
+    add: (...c) => c.forEach(x => set.add(x)),
+    remove: (...c) => c.forEach(x => set.delete(x)),
+    toggle: (c, force) => {
+      const on = force !== undefined ? !!force : !set.has(c);
+      if (on) set.add(c); else set.delete(c);
+      return on;
+    },
+    contains: c => set.has(c)
+  };
+}
+
+function makeEl(tag = 'g') {
+  const listeners = new Map();
+  return {
+    tag,
+    id: '',
+    hidden: false,
+    src: '',
+    title: '',
+    style: { cssText: '', display: '' },
+    attrs: {},
+    classList: makeClassList(),
+    contentWindow: { postMessage() {} },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    querySelector() { return makeEl('g'); },
+    before() {},
+    append() {},
+    remove() {},
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    addEventListener(t, fn) {
+      if (!listeners.has(t)) listeners.set(t, []);
+      listeners.get(t).push(fn);
+    },
+    removeEventListener(t, fn) {
+      if (!listeners.has(t)) return;
+      listeners.set(t, listeners.get(t).filter(x => x !== fn));
+    }
+  };
+}
+
+function createMapEnv(opts = {}) {
+  let nowMs = 1000;
+  let saveCalls = 0;
+  let addCalls = 0;
+  let hudRefreshes = 0;
+  let rafCallback = null;
+  let messageListener = null;
+  let lastCreatedDialog = null;
+  let lastCreatedIframe = null;
+  const raidBtn = makeEl('button');
+  raidBtn.hidden = true;
+  const playerShip = makeEl('g');
+  const seaViewport = makeEl('div');
+  seaViewport.querySelector = () => ({ pauseAnimations() {}, unpauseAnimations() {}, animationsPaused: () => false });
+
+  const state = {
+    x: 500,
+    y: 500,
+    difficulty: opts.difficulty || 'normal',
+    ashore: null,
+    coins: opts.initialCoins ?? 10,
+    crew: { fish: 0, food: 5 }
+  };
+
+  let saveBehavior = opts.saveBehavior || 'ok'; // 'ok' | 'false' | 'throw'
+  let lastSavedData = null;
+
+  const CurrencyManager = {
+    get(id, data = state) {
+      return id === 'coin' ? data.coins : (data.crew?.[id] || 0);
+    },
+    add(id, count, data = state) {
+      addCalls++;
+      if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid reward');
+      data.coins = (data.coins || 0) + count;
+      return data.coins;
+    },
+    refreshHUD() { hudRefreshes++; }
+  };
+
+  const SaveManager = {
+    write(data) {
+      saveCalls++;
+      if (saveBehavior === 'throw') throw new Error('QuotaExceededError');
+      if (saveBehavior === 'false') return false;
+      lastSavedData = JSON.parse(JSON.stringify(data));
+      return true;
+    }
+  };
+
+  const ctx = {
+    globalThis: null,
+    W: 2450,
+    H: 1470,
+    land: false,
+    cam: null,
+    state,
+    Advanced: { active: !!opts.advanced },
+    FreeSail: { active: !!opts.freeSail },
+    fishingDemo: !!opts.fishingDemo,
+    BossScene: { preview: !!opts.bossPreview },
+    GameSound: { coin() {}, hookSplash() {}, answer() {}, sail() {} },
+    CurrencyManager,
+    SaveManager,
+    Coast: { water: (x, y) => x >= 0 && x <= 2450 && y >= 0 && y <= 1470 },
+    SeaRoutes: { find: (a, b) => [{ x: b.x, y: b.y }] },
+    clearLine: () => true,
+    safe: (x, y) => x >= 60 && x <= 2390 && y >= 100 && y <= 1430,
+    at() {},
+    pausePlay() {},
+    advanceShip(pos, route, spd, elapsed) {
+      if (!route.length) return;
+      const step = spd * (elapsed / 1000);
+      const target = route[0];
+      const dist = Math.hypot(target.x - pos.x, target.y - pos.y);
+      if (step >= dist) {
+        pos.x = target.x;
+        pos.y = target.y;
+        route.shift();
+      } else {
+        pos.x += ((target.x - pos.x) / dist) * step;
+        pos.y += ((target.y - pos.y) / dist) * step;
+      }
+    },
+    performance: { now: () => nowMs },
+    requestAnimationFrame: fn => { rafCallback = fn; return 1; },
+    cancelAnimationFrame() { rafCallback = null; },
+    location: { protocol: opts.protocol || 'http:', origin: opts.origin || 'http://127.0.0.1:8080' },
+    window: {
+      addEventListener(t, fn) { if (t === 'message') messageListener = fn; },
+      removeEventListener(t, fn) { if (t === 'message' && messageListener === fn) messageListener = null; }
+    },
+    document: {
+      hidden: false,
+      body: { append(el) { if (el.tag === 'dialog') lastCreatedDialog = el; } },
+      getElementById: id => (id === 'ship' ? playerShip : id === 'merchantRaidBtn' ? raidBtn : null),
+      querySelector: sel => (sel === '.seaViewport' ? seaViewport : null),
+      querySelectorAll: () => [],
+      createElement: tag => {
+        const el = makeEl(tag);
+        if (tag === 'iframe') lastCreatedIframe = el;
+        return el;
+      },
+      createElementNS: (_, tag) => makeEl(tag)
+    }
+  };
+  ctx.globalThis = ctx;
+
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(baseDir, 'core/random.js'), 'utf8'), ctx);
+  vm.runInContext('GameRandom.reset(2026);', ctx);
+  for (const f of ['config.js', 'items.js', 'engine.js', 'generator.js']) {
+    vm.runInContext(fs.readFileSync(path.join(raidDir, f), 'utf8'), ctx);
+  }
+  // Verify production export does NOT expose internal mutable fleet or findNearestEligible.
+  vm.runInContext(shipSrc, ctx);
+  const ProdShip = vm.runInContext('MerchantShip', ctx);
+  assert.strictEqual(ProdShip._getFleet, undefined, 'Production must not export _getFleet');
+  assert.strictEqual(ProdShip.findNearestEligible, undefined, 'Production must not export findNearestEligible');
+
+  // Evaluate test-only accessor copy under a separate identifier without altering production.
+  const testShipSrc = shipSrc
+    .replace('const MerchantShip=(()=>{', 'const __TestMerchantShip=(()=>{')
+    .replace(
+      'return {\n    markup,place,stop,near,openRaid,raidRadius,isLiveMainSave\n  };',
+      'return { markup,place,stop,near,openRaid,raidRadius,isLiveMainSave,__testNearest:findNearestEligible,__testFleet:()=>fleet };'
+    );
+  vm.runInContext(testShipSrc, ctx);
+  const MerchantShip = vm.runInContext('__TestMerchantShip', ctx);
+  const testCtx = ctx;
+
+  // Place deterministic fleet of 2 ships (override VM's Math.random temporarily)
+  vm.runInContext('var __origRand = Math.random; Math.random = () => 0.9;', testCtx);
+  try {
+    MerchantShip.place();
+  } finally {
+    vm.runInContext('Math.random = __origRand;', testCtx);
+  }
+  const fleet = MerchantShip.__testFleet();
+  assert.strictEqual(fleet.length, 2, 'Expected 2 merchant ships');
+
+  return {
+    ctx: testCtx,
+    state,
+    raidBtn,
+    MerchantShip,
+    fleet,
+    getIframe: () => lastCreatedIframe,
+    getDialog: () => lastCreatedDialog,
+    getMessageListener: () => messageListener,
+    setSaveBehavior: b => { saveBehavior = b; },
+    getStats: () => ({ saveCalls, addCalls, hudRefreshes, lastSavedData, coins: state.coins }),
+    advanceTime: ms => {
+      nowMs += ms;
+      if (rafCallback) {
+        const fn = rafCallback;
+        fn(nowMs);
+      }
+    }
+  };
+}
+
+function testMapIntegrationFullFlow() {
+  const env = createMapEnv({ initialCoins: 10, difficulty: 'normal' });
+  const [shipA, shipB] = env.fleet;
+
+  // Position both within range: shipB is closer to player (500, 500)
+  shipA.pos = { x: 640, y: 500 }; // dist 140
+  shipB.pos = { x: 580, y: 500 }; // dist 80
+  shipA.route = [{ x: 2450, y: 500 }];
+  shipB.route = [{ x: 2450, y: 500 }];
+  shipA.hidden = false;
+  shipB.hidden = false;
+  assert.strictEqual(env.MerchantShip.__testNearest(), shipB, 'Must pick nearest eligible ship');
+
+  // 1) Open shipB & hit Back before confirm -> NO reward, NO flee, challenge preserved!
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  const iframe1 = env.getIframe();
+  const staleClaimFn = iframe1.raidSession.claim;
+  assert.ok(iframe1.raidSound, 'Shared GameSound attached');
+  assert.ok(iframe1.raidSession, 'raidSession attached');
+  assert.strictEqual(iframe1.raidSession.liveReward, true);
+  const visitB = iframe1.raidSession.visitId;
+  const challengeB1 = JSON.stringify(iframe1.raidSession.challenge);
+  iframe1.leave();
+  assert.strictEqual(env.getStats().saveCalls, 0);
+  assert.strictEqual(env.getStats().coins, 10);
+  assert.strictEqual(shipB.raided, false);
+  assert.strictEqual(iframe1.raidSession, null, 'raidSession cleared on leave');
+
+  // Re-open shipB -> SAME challenge & visitId!
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  const iframe2 = env.getIframe();
+  assert.strictEqual(iframe2.raidSession.visitId, visitB);
+  assert.strictEqual(JSON.stringify(iframe2.raidSession.challenge), challengeB1);
+
+  const ch = iframe2.raidSession.challenge;
+  const validPick = [ch.items[0].id];
+
+  // Stale claim callback from before Back -> re-open SAME ship & SAME visitId MUST be rejected!
+  assert.strictEqual(staleClaimFn({ visitId: visitB, selectedIds: validPick }).reason, 'stale_session');
+  assert.strictEqual(env.getStats().saveCalls, 0);
+
+  // 2) Spoof defenses: wrong visitId, duplicate, unknown, empty, overweight, fake coinsEarned ignored!
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: 'wrong-visit', selectedIds: validPick }).ok, false);
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: [ch.items[0].id, ch.items[0].id] }).reason, 'invalid_selection');
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: ['fake-id'] }).reason, 'invalid_selection');
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: [] }).reason, 'empty_selection');
+  // Sum of ALL items exceeds capacity
+  assert.strictEqual(
+    iframe2.raidSession.claim({ visitId: visitB, selectedIds: ch.items.map(x => x.id) }).reason,
+    'overweight'
+  );
+
+  // Wrong origin postMessage ignored
+  let msgReplies = [];
+  iframe2.contentWindow.postMessage = (m) => msgReplies.push(m);
+  env.getMessageListener()({
+    source: iframe2.contentWindow,
+    origin: 'https://evil.example',
+    data: { type: 'merchant-raid-claim', visitId: visitB, selectedIds: validPick }
+  });
+  assert.strictEqual(msgReplies.length, 0, 'Cross-origin message must be ignored');
+
+  // 3) Save failure (returns false) -> balance unchanged, NOT raided, retry allowed!
+  env.setSaveBehavior('false');
+  const fail1 = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick, coinsEarned: 99999, stars: 3 });
+  assert.strictEqual(fail1.ok, false);
+  assert.strictEqual(fail1.reason, 'save_failed');
+  assert.strictEqual(fail1.retryable, true);
+  assert.strictEqual(env.getStats().coins, 10, 'Balance must NOT change on save failure');
+  assert.strictEqual(shipB.raided, false, 'Ship must remain eligible after save failure');
+
+  // 4) Save throw -> balance unchanged, NOT raided!
+  env.setSaveBehavior('throw');
+  const fail2 = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick });
+  assert.strictEqual(fail2.ok, false);
+  assert.strictEqual(fail2.reason, 'save_failed');
+  assert.strictEqual(env.getStats().coins, 10);
+  assert.strictEqual(shipB.raided, false);
+
+  // 5) Retry when save works -> official result computed by parent (ignores fake coinsEarned=99999!)
+  env.setSaveBehavior('ok');
+  const okRes = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick, coinsEarned: 99999, totalValue: 99999 });
+  assert.strictEqual(okRes.ok, true);
+  assert.strictEqual(okRes.saved, true);
+  assert.ok(okRes.result.coinsEarned > 0 && okRes.result.coinsEarned < 1000, 'Parent must ignore spoofed coinsEarned');
+  assert.strictEqual(env.getStats().coins, 10 + okRes.result.coinsEarned);
+  assert.strictEqual(env.getStats().lastSavedData.coins, 10 + okRes.result.coinsEarned);
+  assert.strictEqual(env.getStats().hudRefreshes, 1);
+  assert.strictEqual(shipB.raided, true);
+  assert.strictEqual(shipB.fleeing, true);
+
+  // 6) Duplicate claim on same visitId blocked!
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick }).reason, 'already_claimed');
+  assert.strictEqual(env.getStats().coins, 10 + okRes.result.coinsEarned);
+  iframe2.leave();
+
+  // 7) shipB is now ineligible (raided+fleeing); shipA (the other ship) is STILL eligible!
+  assert.strictEqual(env.MerchantShip.__testNearest(), shipA, 'Other ship must remain independently eligible');
+
+  // 8) Flee shipB off edge -> hides, then respawns after 5-10s with NEW visitId & raided=false!
+  shipB.route = [{ x: 2450, y: 500 }];
+  let sawHidden = false;
+  for (let i = 0; i < 15; i++) {
+    env.advanceTime(1000);
+    if (shipB.hidden) { sawHidden = true; break; }
+  }
+  assert.strictEqual(sawHidden, true, 'Fleeing ship must hide at edge');
+  for (let i = 0; i < 12; i++) env.advanceTime(1000);
+  assert.strictEqual(shipB.hidden, false, 'Ship respawns after 5-10s');
+  assert.strictEqual(shipB.raided, false, 'Respawned ship eligible again');
+  assert.notStrictEqual(shipB.visitId, visitB, 'Respawned ship gets fresh visitId');
+  env.MerchantShip.stop();
+}
+
+function testDetachedModesNeverTouchMainSave() {
+  for (const flag of [{ advanced: true }, { freeSail: true }, { fishingDemo: true }, { bossPreview: true }]) {
+    const env = createMapEnv({ initialCoins: 50, ...flag });
+    const ship = env.fleet[0];
+    ship.pos = { x: 540, y: 500 };
+    ship.hidden = false;
+    assert.strictEqual(env.MerchantShip.isLiveMainSave(), false);
+    assert.strictEqual(env.MerchantShip.openRaid(), true);
+    const iframe = env.getIframe();
+    assert.strictEqual(iframe.raidSession.liveReward, false);
+    const res = iframe.raidSession.claim({
+      visitId: iframe.raidSession.visitId,
+      selectedIds: [iframe.raidSession.challenge.items[0].id]
+    });
+    assert.strictEqual(res.ok, true);
+    assert.strictEqual(res.saved, false);
+    assert.strictEqual(res.demo, true);
+    assert.strictEqual(env.getStats().saveCalls, 0, 'Detached mode must never call SaveManager.write');
+    assert.strictEqual(env.getStats().addCalls, 0, 'Detached mode must never call CurrencyManager.add');
+    assert.strictEqual(env.getStats().coins, 50);
+    iframe.leave();
+    env.MerchantShip.stop();
+  }
+}
+
+function testControllerCompletedAndSaveFailRetry() {
+  const controllerApi = require(path.join(raidDir, 'controller.js'));
+  const configApi = require(path.join(raidDir, 'config.js'));
+  const itemsApi = require(path.join(raidDir, 'items.js'));
+
+  const fx = configApi.REFERENCE_FIXTURE;
+  let mode = 'fail';
+  const ctrl = controllerApi.createController({
+    session: {
+      mode: 'map',
+      visitId: 'v-1',
+      liveReward: true,
+      challenge: { difficulty: 'normal', capacity: fx.capacity, items: fx.items.map(x => ({ ...x })) },
+      claim(payload) {
+        if (mode === 'fail') return { ok: false, reason: 'save_failed', message: 'บันทึกเหรียญไม่สำเร็จ ลองกดยืนยันอีกครั้งได้' };
+        return {
+          ok: true,
+          saved: true,
+          result: { totalWeight: 10, totalValue: 25, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 1, stars: 3, bonusCoins: 3, coinsEarned: 28, tierLabel: 'Perfect', isPerfect: true }
+        };
+      }
+    },
+    config: configApi.DEFAULT_CONFIG,
+    catalog: itemsApi.DEFAULT_ITEMS
+  });
+
+  ctrl.select('fix-1');
+  ctrl.select('fix-3');
+  ctrl.select('fix-6');
+  ctrl.openConfirm();
+  ctrl.startSail();
+  const r1 = ctrl.finishSail();
+  assert.strictEqual(r1.ok, false);
+  assert.strictEqual(ctrl.getState().phase, 'confirming', 'Save failure returns to confirming for retry');
+  assert.strictEqual(ctrl.getState().result, null, 'No result/optimal reveal on save failure');
+  assert.strictEqual(ctrl.getSnapshot().claimStatus, 'failed');
+
+  // Retry succeeds!
+  mode = 'ok';
+  ctrl.startSail();
+  const r2 = ctrl.finishSail();
+  assert.strictEqual(r2.ok, true);
+  assert.strictEqual(r2.saved, true);
+  assert.strictEqual(ctrl.getSnapshot().claimStatus, 'paid');
+  assert.strictEqual(ctrl.getSnapshot().completed, true);
+  assert.strictEqual(ctrl.closeResult().reason, 'already_completed', 'Cannot reopen completed map raid');
+
+  // Async claimPending blocks concurrent finishSail/cancelConfirm/startSail while Promise is in flight
+  let resolveAsync;
+  const asyncCtrl = controllerApi.createController({
+    session: {
+      mode: 'map',
+      visitId: 'v-async',
+      liveReward: true,
+      challenge: { difficulty: 'normal', capacity: fx.capacity, items: fx.items.map(x => ({ ...x })) },
+      claim: () => new Promise(res => { resolveAsync = res; })
+    },
+    config: configApi.DEFAULT_CONFIG,
+    catalog: itemsApi.DEFAULT_ITEMS
+  });
+  asyncCtrl.select('fix-1');
+  asyncCtrl.openConfirm();
+  asyncCtrl.startSail();
+  assert.strictEqual(asyncCtrl.finishSail().pending, true);
+  assert.strictEqual(asyncCtrl.getSnapshot().claimPending, true);
+  assert.strictEqual(asyncCtrl.finishSail().reason, 'claim_in_flight');
+  assert.strictEqual(asyncCtrl.cancelConfirm().reason, 'claim_in_flight');
+  assert.strictEqual(asyncCtrl.startSail().reason, 'claim_in_flight');
+  resolveAsync({
+    ok: true,
+    saved: true,
+    result: { totalWeight: 2, totalValue: 6, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 6 / 25, stars: 1, bonusCoins: 0, coinsEarned: 6, tierLabel: 'Keep Going', isPerfect: false }
+  });
+
+  // Verify ui.js checks visitId on claim-result and uses 4000ms timeout + error state (no silent random fallback)
+  const uiSrc = fs.readFileSync(path.join(raidDir, 'ui.js'), 'utf8');
+  assert.ok(uiSrc.includes('data.visitId === activeVisitId'), 'ui.js must verify visitId on claim-result');
+  assert.strictEqual(configApi.MAP.handshakeMs, 4000);
+  assert.ok(uiSrc.includes('configApi.MAP.handshakeMs'), 'ui.js must use the configured handshake timeout');
+  assert.ok(uiSrc.includes('showConnectError'), 'ui.js must show connection error instead of silent fallback');
+}
+
+function testIndexScriptOrder() {
+  const cfgIdx = indexHtml.indexOf('minigames/merchant-raid/config.js');
+  const itemsIdx = indexHtml.indexOf('minigames/merchant-raid/items.js');
+  const engineIdx = indexHtml.indexOf('minigames/merchant-raid/engine.js');
+  const genIdx = indexHtml.indexOf('minigames/merchant-raid/generator.js');
+  const shipIdx = indexHtml.indexOf('art/merchant-ship.js');
+  assert.ok(cfgIdx > 0 && itemsIdx > cfgIdx && engineIdx > itemsIdx && genIdx > engineIdx && shipIdx > genIdx,
+    'index.html must load Merchant Raid config/items/engine/generator before art/merchant-ship.js');
+}
+
+function testFileProtocolPostMessageHandshake() {
+  const env = createMapEnv({ initialCoins: 20, protocol: 'file:', origin: 'null' });
+  const ship = env.fleet[0];
+  ship.pos = { x: 540, y: 500 };
+  ship.hidden = false;
+  assert.strictEqual(env.MerchantShip.openRaid(), true);
+  const iframe = env.getIframe();
+  const replies = [];
+  iframe.contentWindow.postMessage = (msg, origin) => replies.push({ msg, origin });
+
+  // Handshake: merchant-raid-ready -> merchant-raid-init (validates source + origin:'null')
+  env.getMessageListener()({
+    source: iframe.contentWindow,
+    origin: 'null',
+    data: { type: 'merchant-raid-ready' }
+  });
+  assert.strictEqual(replies.length, 1);
+  assert.strictEqual(replies[0].origin, '*');
+  assert.strictEqual(replies[0].msg.type, 'merchant-raid-init');
+  assert.ok(replies[0].msg.challenge && replies[0].msg.visitId);
+
+  // Claim via postMessage (spoofed coinsEarned ignored, official result returned)
+  const initMsg = replies[0].msg;
+  env.getMessageListener()({
+    source: iframe.contentWindow,
+    origin: 'null',
+    data: {
+      type: 'merchant-raid-claim',
+      visitId: initMsg.visitId,
+      selectedIds: [initMsg.challenge.items[0].id],
+      coinsEarned: 99999
+    }
+  });
+  assert.strictEqual(replies.length, 2);
+  assert.strictEqual(replies[1].msg.type, 'merchant-raid-claim-result');
+  assert.strictEqual(replies[1].msg.ok, true);
+  assert.strictEqual(replies[1].msg.saved, true);
+  assert.ok(replies[1].msg.result.coinsEarned < 1000);
+  iframe.leave();
+  env.MerchantShip.stop();
+}
+
+testIndexScriptOrder();
+testMapIntegrationFullFlow();
+testFileProtocolPostMessageHandshake();
+testDetachedModesNeverTouchMainSave();
+testControllerCompletedAndSaveFailRetry();
+console.log('PASS: Merchant Raid Phase 8 map integration, spoof guards, save rollback/retry, detached modes, two ships, flee & respawn verified.');

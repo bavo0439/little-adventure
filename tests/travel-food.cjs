@@ -3,14 +3,14 @@ const read=f=>fs.readFileSync('outputs/paper-craft/'+f+'.js','utf8')
 let now=0,frameId=0,saved
 const frames=new Map(),hud={},noop=()=>{}
 const ctx={
- state:{x:0,y:0,crew:{food:2}},land:null,frame:0,scopeStatus:'idle',shipSpeedPerSecond:200,
+ state:{x:0,y:0,crew:{food:2}},land:null,frame:0,scopeStatus:'idle',
  ship:{classList:{add:noop,remove:noop}},GameSound:{sail:noop},at:noop,
  $:()=>({removeAttribute:noop,setAttribute:noop}),document:{getElementById:id=>hud[id]??={}},
  performance:{now:()=>now},path:p=>[p],save:()=>saved=JSON.stringify(ctx.state),
  requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId},
  cancelAnimationFrame:id=>frames.delete(id)
 }
-const wallet=vm.runInNewContext(read('core/currency-manager')+';'+read('animation')+';CurrencyManager',ctx)
+const wallet=vm.runInNewContext(read('core/config')+read('navigation/config')+read('core/currency-manager')+';'+read('animation')+';CurrencyManager',ctx)
 ctx.position=noop
 function run(n){
  for(let i=0;i<n;i++){

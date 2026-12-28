@@ -1,16 +1,17 @@
 const Fishing=(()=>{
  const rod=$('fishingRod')
- const radius=170
+ const spots=FishingConfig.spots
+ const {radius}=spots
  const slots=["fishingArea","secondFishingArea","thirdFishingArea","fourthFishingArea"]
  function place(s,random=GameRandom.next){
    if(s.fishingArea!==undefined)return
    s.fishingArea=null
-   const roll=random(),count=roll<.15?1:roll<.45?2:roll<.85?3:4
+   const roll=random(),count=roll<spots.one?1:roll<spots.two?2:roll<spots.three?3:4
    const chosen=[]
-   const apart=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)>=200
+   const apart=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)>=spots.separation
    const pool=[]
-   for(let x=190;x<=W-190;x+=65)for(let y=210;y<=H-120;y+=65){
-     if(Math.hypot(x-s.bx,y-s.by)<340||Math.hypot(x-s.x,y-s.y)<300)continue
+   for(let x=spots.marginX;x<=W-spots.marginX;x+=spots.gridStep)for(let y=spots.marginTop;y<=H-spots.marginBottom;y+=spots.gridStep){
+     if(Math.hypot(x-s.bx,y-s.by)<spots.buoyClearance||Math.hypot(x-s.x,y-s.y)<spots.shipClearance)continue
      pool.push({x,y})
    }
    // Retry earlier picks if they block a valid group. Check each shoreline only once.
@@ -26,8 +27,8 @@ const Fishing=(()=>{
        if(chosen.some(q=>!apart(p,q)))continue
        if(p.open===undefined){
          p.open=true
-         for(let y=p.y-115;y<=p.y+45&&p.open;y+=10)
-           p.open=clearLine({x:p.x-130,y},{x:p.x+130,y})
+         for(let y=p.y-spots.scanAbove;y<=p.y+spots.scanBelow&&p.open;y+=spots.scanStep)
+           p.open=clearLine({x:p.x-spots.scanHalfWidth,y},{x:p.x+spots.scanHalfWidth,y})
        }
        if(!p.open)continue
        chosen.push(p)

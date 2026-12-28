@@ -1,4 +1,3 @@
-const speechPauseMs=Object.freeze({',':500,'  ':400,' ':300})
 let currentSpeech=null
 function hush(){
  const previous=currentSpeech
@@ -10,7 +9,7 @@ function hush(){
 }
 function speak(q,opts=[],fairy=null,done=null,style=null){
  const lines=[q,...opts.flatMap((v,i)=>[['กอ','ขอ','คอ','งอ'][i],v])];
- speakLines(lines,2000,fairy,done,0,0,style)
+ speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style)
 }
 function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null){
  hush()
@@ -22,7 +21,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
      }else if(part.trim())queue.push({text:part.trim(),delay:0})
    }
-   if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?firstPause:(i-promptEnd)%2?250:550
+   if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?firstPause:(i-promptEnd)%2?SpeechConfig.labelMs:SpeechConfig.choiceMs
  })
  let timer,utterance,s
  function clear(){
@@ -45,14 +44,14 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      const u=new SpeechSynthesisUtterance(queue[i].text)
      utterance=u
      const live=()=>currentSpeech===run&&utterance===u
-     u.lang='th-TH';u.rate=.88
+     u.lang=SpeechConfig.language;u.rate=SpeechConfig.rate
      const voices=s.getVoices().filter(v=>/^th/i.test(v.lang))
      const local=voices.filter(v=>v.localService)
      const thai=local.length?local:voices
      const th=(fairy&&thai.find(v=>/Premwadee|Achara|Kanya|female/i.test(v.name)))||thai[0]
      if(th)u.voice=th
-     if(fairy)u.pitch=1.12
-     if(style==='excited'){u.pitch=1.22;u.rate=1.04}
+     if(fairy)u.pitch=SpeechConfig.fairyPitch
+     if(style==='excited'){u.pitch=SpeechConfig.excitedPitch;u.rate=SpeechConfig.excitedRate}
      let started=false,ticks=0,idle=0
      u.onstart=()=>{
        if(!live())return
@@ -68,7 +67,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      // Watch only blocking reads. Count active ticks so a suspended tab
      // does not time out a long story immediately when it becomes visible.
-     const limit=Math.max(18,12+Math.ceil(u.text.length*.6))
+     const limit=Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(u.text.length*SpeechConfig.ticksPerCharacter))
      function check(){
        if(!live())return
        try{
@@ -77,11 +76,11 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
          if(s.speaking)started=true
          idle=started&&s.speaking===false&&!s.pending?idle+1:0
          if(idle>=3)return u.onend()
-         if((!started&&ticks>=12)||ticks>=limit)return hush()
-         timer=setTimeout(check,500)
+         if((!started&&ticks>=SpeechConfig.startTicks)||ticks>=limit)return hush()
+         timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
      }
-     if(done)timer=setTimeout(check,500)
+     if(done)timer=setTimeout(check,SpeechConfig.checkMs)
      s.speak(u)
    }catch{if(currentSpeech===run)hush()}
  }

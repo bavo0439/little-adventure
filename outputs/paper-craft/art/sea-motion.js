@@ -10,7 +10,7 @@ const SeaMotion=(()=>{
        target.classList.toggle('seaPaused',!isIntersecting)
      }
    },{rootMargin:'16px'});
-   for(const group of sea.querySelectorAll('#world .mentor,#world .dockDragon,#ship,#barrel')){
+   for(const group of document.querySelectorAll('#world .mentor,#world .dockDragon,#ship,#barrel')){
      observer.observe(group)
    }
  }

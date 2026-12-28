@@ -1,7 +1,7 @@
 // Generate quantities only. Text, artwork and game state belong to callers.
 const MathGenerator=(()=>{
  const between=(lo,hi)=>lo+GameRandom.integer(hi-lo+1);
- function expression({operands=2,max_add_result=null,maxResult=max_add_result??10,choiceCount=4}={}){
+ function expression({operands=MathConfig.expression.operands,max_add_result=null,maxResult=max_add_result??MathConfig.expression.maxResult,choiceCount=MathConfig.choices.count}={}){
    if(![2,3].includes(operands)||!Number.isSafeInteger(maxResult)||maxResult<1)
      throw new RangeError('Invalid expression settings');
    // Reserve one positive digit per remaining slot. An optional cap counts
@@ -13,14 +13,14 @@ const MathGenerator=(()=>{
    let answer;
    // Draw the subtrahend independently. Keep the displayed expression
    // consistent with the result, including every intermediate step.
-   for(let attempt=0;attempt<32;attempt++){
+   for(let attempt=0;attempt<MathConfig.expression.attempts;attempt++){
      numbers.length=ops.length=0;
      let budget=max_add_result??Infinity;
      answer=between(1,Math.min(digitMax,budget-operands+1));
      budget-=answer;
      numbers.push(answer);
      while(numbers.length<operands){
-       const minus=answer>0&&(answer===maxResult||GameRandom.next()<.5);
+       const minus=answer>0&&(answer===maxResult||GameRandom.next()<MathConfig.expression.minusChance);
        const available=budget-(operands-numbers.length-1);
        let value=between(1,Math.min(available,minus?digitMax:Math.min(9,maxResult-answer)));
        budget-=value;
@@ -43,8 +43,9 @@ const MathGenerator=(()=>{
    return {numbers,ops,answer,choices}
  }
  function counting(level){
-   const n=level===1?between(1,5):between(3,7);
-   const delta=level===1?0:level===2?between(1,Math.min(3,10-n)):-between(1,Math.min(n-1,3));
+   const {easy,other,maxChange}=MathConfig.counting;
+   const n=between(...(level===1?easy:other));
+   const delta=level===1?0:level===2?between(1,Math.min(maxChange,MathConfig.quiz.countMax-n)):-between(1,Math.min(n-1,maxChange));
    return {n,delta,total:n+delta}
  }
  function pair(x,y){
@@ -54,7 +55,7 @@ const MathGenerator=(()=>{
    return pair(between(1,level+2),between(1,level+1))
  }
  function inventory(level){
-   const limit=[0,6,10,15][level];
+   const limit=MathConfig.inventoryLimits[level];
    const start=between(1,Math.ceil(limit/2));
    // Swap before narrating so the purchase and remaining stock agree.
    const stock=between(start+1,limit),take=between(1,limit);

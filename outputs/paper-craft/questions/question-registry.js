@@ -27,7 +27,7 @@ const QuestionRegistry=(()=>{
    register(skill,base=>base)
  }
  for(const skill of VisualQuestions.skills){
-   const series=VisualQuestions.supportsSeries(skill)?(base,session,{count})=>VisualQuestions.series(base,count??pick([2,3])):null;
+   const series=VisualQuestions.supportsSeries(skill)?(base,session,{count})=>VisualQuestions.series(base,count??pick(QuestionConfig.storySizes)):null;
    register(skill,VisualQuestions.draw,{series})
  }
  addFoldQuestions(Skill.paperFold);
@@ -46,16 +46,16 @@ const QuestionRegistry=(()=>{
  register(Skill.backView,(base,game)=>BackViewQuiz.draw(base,game,reversible(base.skill)));
  CubeQuiz.register(Skill.cube);
  register(Skill.cube,(base,game)=>reverse(CubeQuiz.draw(base,game),game),{
-   series:(base,session,{count})=>CubeQuiz.series(base,session,count??pick([2,3])).map(q=>reverse(q,session))
+   series:(base,session,{count})=>CubeQuiz.series(base,session,count??pick(QuestionConfig.storySizes)).map(q=>reverse(q,session))
  });
  PerspectiveQuiz.register(Skill.perspective);
  register(Skill.perspective,(base,game)=>PerspectiveQuiz.draw(base,game,reversible(base.skill)),{
-   practiceLabel:'1 ฉาก 5 ด้าน',
-   series:(base,session,{practice,count})=>PerspectiveQuiz.series(base,session,count??(practice?5:pick([2,3,4,5])),reversible(base.skill))
+   practiceLabel:'1 ฉาก '+QuestionConfig.practiceSizes.at(-1)+' ด้าน',
+   series:(base,session,{practice,count})=>PerspectiveQuiz.series(base,session,count??(practice?QuestionConfig.practiceSizes.at(-1):pick(QuestionConfig.practiceSizes)),reversible(base.skill))
  });
  Listening.register(Skill.listeningSeries);
  register(Skill.listeningSeries,base=>Listening.series(base)[0],{
-   practiceLabel:'1 เรื่อง 3–5 ข้อ',seriesOnly:true,
+   practiceLabel:'1 เรื่อง '+QuestionConfig.listeningPracticeMin+'–'+QuestionConfig.practiceSizes.at(-1)+' ข้อ',seriesOnly:true,
    series:(base,session,{practice,count})=>Listening.series(base,!practice,count)
  });
  TopViewQuiz.register(Skill.topView);

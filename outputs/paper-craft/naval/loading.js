@@ -16,7 +16,7 @@
   function load(src){
     return new Promise((resolve,reject)=>{
       const image=new Image()
-      const timer=setTimeout(fail,30000)
+      const timer=setTimeout(fail,NavalConfig.loadTimeoutMs)
       function finish(){
         clearTimeout(timer)
         image.onload=image.onerror=null

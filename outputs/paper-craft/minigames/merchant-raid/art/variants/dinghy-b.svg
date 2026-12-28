@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="เรือโจรสลัดขอบทองธงดำเล็ก">
+  <defs>
+    <linearGradient id="dinghyB-hullGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c87528"/>
+      <stop offset="50%" stop-color="#9e4d18"/>
+      <stop offset="100%" stop-color="#6f3210"/>
+    </linearGradient>
+    <linearGradient id="dinghyB-innerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d2d12"/>
+      <stop offset="48%" stop-color="#87451b"/>
+      <stop offset="100%" stop-color="#a25724"/>
+    </linearGradient>
+    <linearGradient id="dinghyB-goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="45%" stop-color="#ffcf48"/>
+      <stop offset="100%" stop-color="#d4891a"/>
+    </linearGradient>
+  </defs>
+
+  <g data-layer="shadow">
+    <ellipse cx="304" cy="280" rx="224" ry="19" fill="#0b3650" opacity="0.26"/>
+    <ellipse cx="304" cy="278" rx="176" ry="11" fill="#0b3650" opacity="0.18"/>
+  </g>
+
+  <g data-layer="flag" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Short tilted stern mast with small black pirate flag -->
+    <path d="M84 128 L72 24" stroke="#6d3310" stroke-width="9"/>
+    <path d="M84 128 L72 24" stroke="#a9521a" stroke-width="4.5"/>
+    <circle cx="71" cy="21" r="6" fill="url(#dinghyB-goldGrad)" stroke="#6d3310" stroke-width="2.5"/>
+    <path d="M74 30 Q106 24 134 32 Q122 45 136 58 Q106 50 76 60 Z" fill="#342328" stroke="#1f1418" stroke-width="3"/>
+    <!-- Cute skull mark -->
+    <circle cx="104" cy="43" r="6.5" fill="#fff9e9"/>
+    <rect x="100" y="47" width="8" height="4.5" rx="1.5" fill="#fff9e9"/>
+    <circle cx="101.8" cy="43" r="1.4" fill="#342328"/>
+    <circle cx="106.2" cy="43" r="1.4" fill="#342328"/>
+  </g>
+
+  <g data-layer="rear" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear dark oar tucked behind stern-mid -->
+    <path d="M294 122 L190 66" stroke="#4f240c" stroke-width="10"/>
+    <path d="M294 122 L190 66" stroke="#b86b28" stroke-width="5.5"/>
+    <path d="M196 69 L154 44 Q142 38 136 50 Q131 60 144 65 L190 77 Z" fill="#d9943e" stroke="#4f240c" stroke-width="3"/>
+    <!-- Rear gunwale with raised stern lip & pointed bow -->
+    <path d="M56 120 L108 110 Q296 104 494 112 L554 96 L532 146 Q418 132 300 132 Q166 132 76 164 Z" fill="url(#dinghyB-goldGrad)" stroke="#5d2d12" stroke-width="4"/>
+    <!-- Broad dark timber interior -->
+    <path d="M78 162 Q170 124 302 124 Q432 124 522 144 L492 220 Q402 238 302 238 Q192 238 106 218 Z" fill="url(#dinghyB-innerGrad)" stroke="#5d2d12" stroke-width="3.2"/>
+    <!-- Interior deck planks -->
+    <path d="M108 158 Q300 140 490 156" fill="none" stroke="#4f240c" stroke-width="2.4" opacity="0.7"/>
+    <path d="M102 180 Q300 164 498 178" fill="none" stroke="#4f240c" stroke-width="2.4" opacity="0.7"/>
+    <path d="M112 204 Q300 190 488 202" fill="none" stroke="#4f240c" stroke-width="2.4" opacity="0.7"/>
+    <!-- Rear oarlock -->
+    <circle cx="294" cy="119" r="6" fill="url(#dinghyB-goldGrad)" stroke="#5d2d12" stroke-width="2.4"/>
+  </g>
+
+  <!-- Empty cargo layer for 4x2 items: rows y=107,145 cols x=182,260,338,416 -->
+  <g data-layer="cargo" id="dinghyB-cargo"></g>
+
+  <g data-layer="front" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Angular stout pirate hull with raised bow & stern -->
+    <path d="M52 124 Q138 188 302 192 Q458 192 554 102 L566 112 Q546 212 478 248 Q408 274 302 274 Q182 274 114 246 Q68 214 52 124 Z" fill="url(#dinghyB-hullGrad)" stroke="#5d2d12" stroke-width="4.5"/>
+    <!-- Teal pirate accent stripe -->
+    <path d="M72 192 Q178 228 302 228 Q426 228 526 178 L516 198 Q422 240 302 240 Q180 240 84 210 Z" fill="#2c8f7e" stroke="#184f46" stroke-width="2.5"/>
+    <!-- Bottom keel shade -->
+    <path d="M116 248 Q208 272 302 272 Q396 272 478 246 Q406 262 302 262 Q196 262 116 248 Z" fill="#3c1e0c" opacity="0.4"/>
+    <!-- Bold gold gunwale trim -->
+    <path d="M48 120 Q138 184 302 188 Q460 188 558 96 L562 114 Q462 204 302 204 Q136 200 54 140 Z" fill="url(#dinghyB-goldGrad)" stroke="#5d2d12" stroke-width="4"/>
+    <!-- Highlight streak along gold rail -->
+    <path d="M68 136 Q150 190 302 192 Q448 192 544 108" fill="none" stroke="#fff9e2" stroke-width="2.6" opacity="0.8"/>
+    <!-- Brass rivets / porthole studs -->
+    <circle cx="146" cy="214" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="212" cy="224" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="390" cy="224" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="456" cy="210" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <!-- Gold prow medallion -->
+    <path d="M548 92 Q568 88 574 102 Q568 118 550 120 Z" fill="url(#dinghyB-goldGrad)" stroke="#5d2d12" stroke-width="3"/>
+    <!-- Front short oar angled down-left outside cargo -->
+    <circle cx="302" cy="196" r="6.5" fill="url(#dinghyB-goldGrad)" stroke="#5d2d12" stroke-width="2.5"/>
+    <path d="M302 196 L192 260" stroke="#4f240c" stroke-width="11"/>
+    <path d="M302 196 L192 260" stroke="#b86b28" stroke-width="6"/>
+    <path d="M198 256 L146 274 Q130 279 130 292 Q130 302 148 300 L200 278 Z" fill="#d9943e" stroke="#4f240c" stroke-width="3.2"/>
+    <path d="M190 266 L142 288" stroke="#fff0c9" stroke-width="2" opacity="0.72"/>
+    <!-- Decorative teal shield badge at center hull -->
+    <path d="M290 214 H314 V230 Q302 242 290 230 Z" fill="#ffcf48" stroke="#5d2d12" stroke-width="2.5"/>
+  </g>
+</svg>

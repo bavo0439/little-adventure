@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>โจรสลัดน้อย • เกาะขุมทรัพย์ v1.0</title>
+<title>โจรสลัดน้อย • เกาะขุมทรัพย์ v1.12</title>
 <meta name="theme-color" content="#14766f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="ui/save-warning.css">
 <link rel="stylesheet" href="ui/advanced.css">
 <link rel="stylesheet" href="ui/offline.css">
+<link rel="stylesheet" href="ui/cannon-repair.css">
 <main>
 <div class="seaViewport">
  <template data-art="sea"></template>
@@ -47,12 +48,13 @@
 <dialog id="gate" class="paper"></dialog><header><div id="healthBar"><div id="lives" role="img"></div><span id="heldSword" hidden></span></div>
 <div id="wallet" aria-label="เหรียญทอง เข็มทิศ ปลา อาหาร และปืนใหญ่พัง"><span id="coinCount"></span><span id="compassBadge" aria-hidden="true"></span><span id="compassCount"></span>
 <button type="button" id="fishShopBtn" class="walletIconBtn" aria-label="ตลาดปลา"><svg id="fishBadge" viewBox="0 0 40 30" width="1.75em" height="1.32em" role="img" aria-label="ปลาสะสม" fill="#27baff" stroke="#004572" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="fishCount"></span>
-<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span><img src="./art/broken-cannon.svg" style="width:1.8em" alt="ปืนใหญ่พัง" title="ปืนใหญ่ที่ต้องซ่อม"><span id="brokenCannonCount">0</span></div>
+<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span><button type="button" id="cannonRepairBtn" class="walletIconBtn" aria-label="ซ่อมปืนใหญ่" title="ซ่อมปืนใหญ่"><img src="./art/broken-cannon.svg" style="width:1.8em" alt="ปืนใหญ่พัง"></button><span id="brokenCannonCount">0</span></div>
 <button id="route" class="paper" aria-label="กระเป๋าคำใบ้" hidden></button>
 <button id="advancedMenu" class="paper" aria-label="Advanced · ทดสอบเกม" title="Advanced"></button><button class="paper" id="reset" aria-label="เริ่มใหม่"></button></header>
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
 <button id="hurt" class="paper">🗺️ แผนที่</button></footer>
 <div id="seaTools">
+<button id="merchantRaidBtn" type="button" class="paper" aria-label="ปล้นเรือสินค้า" hidden>📦 ปล้นเรือสินค้า</button>
 <button id="fishingRod" class="paper" aria-label="คันเบ็ดตกปลา" disabled hidden>
 </button>
 <button id="spyglass" class="paper" aria-label="กล้องส่องทางไกล" hidden>
@@ -80,14 +82,25 @@
 </dialog>
 </main>
 <script src="./core/random.js"></script>
+<script src="./questions/math/config.js"></script>
 <script src="./questions/math/math-choices.js"></script>
 <script src="./questions/math/math-generator.js"></script>
 <script src="./questions/math/math-engine.js"></script>
 <script src="./core/config.js"></script>
+<script src="./navigation/config.js"></script>
+<script src="./naval/config.js"></script>
+<script src="./navigation/royal-navy-config.js"></script>
+<script src="./gameplay/fishing-config.js"></script>
+<script src="./battle/config.js"></script>
+<script src="./gameplay/voyage-config.js"></script>
+<script src="./audio/config.js"></script>
+<script src="./ui/config.js"></script>
 <script src="./core/cannon-status.js"></script>
+<script src="./ui/cannon-repair.js"></script>
 <script>
 CannonStatus.refresh()
 for(const event of ['storage','pageshow','focus'])window.addEventListener(event,CannonStatus.refresh)
+document.getElementById('cannonRepairBtn')?.addEventListener('click',e=>{e.stopPropagation();if(typeof RoyalNavy!=='undefined'&&RoyalNavy.openRepair)RoyalNavy.openRepair()})
 </script>
 <script src="./core/difficulty.js"></script>
 <script src="./sound-art.js"></script>
@@ -104,6 +117,11 @@ for(const event of ['storage','pageshow','focus'])window.addEventListener(event,
 <script src="./art/objects.js"></script>
 <script src="./art/dock.js"></script>
 <script src="./art/ship.js"></script>
+<script src="./minigames/merchant-raid/config.js"></script>
+<script src="./minigames/merchant-raid/items.js"></script>
+<script src="./minigames/merchant-raid/engine.js"></script>
+<script src="./minigames/merchant-raid/generator.js"></script>
+<script src="./art/merchant-ship.js"></script>
 <script src="./navigation/islands.js"></script>
 <script src="./art/dock-dragon.js"></script>
 <script src="./art/dragon-reward.js"></script>
@@ -145,6 +163,7 @@ for(const event of ['storage','pageshow','focus'])window.addEventListener(event,
 <script src="./navigation/navigation.js"></script>
 <script src="./navigation/coast.js"></script>
 <script src="./questions/skills.js"></script>
+<script src="./questions/config.js"></script>
 <script src="./questions/bank.js"></script>
 <script src="./questions/bank/classification.js"></script>
 <script src="./questions/bank/relationship.js"></script>
@@ -179,6 +198,7 @@ for(const event of ['storage','pageshow','focus'])window.addEventListener(event,
 <script src="./questions/generators/instruction.js"></script>
 <script src="./questions/question-registry.js"></script>
 <script src="./questions/question-settings.js"></script>
+<script src="./questions/settings-store.js"></script>
 <script src="./questions/question-selector.js"></script>
 <script src="./questions/question-validator.js"></script>
 <script src="./questions/question-series.js"></script>

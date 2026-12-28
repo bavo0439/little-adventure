@@ -14,7 +14,7 @@ function showClue(n=state.n){
  if(withGuardian){
    block(gate,'routeText',route.text);
  }else gate.classList.add('clueScreen');
- const narrate=()=>withGuardian?speakLines(lines,600,null,null,lines.length-1,600):speakLines(lines,1000);
+ const narrate=()=>withGuardian?speakLines(lines,VoyageConfig.phraseMs,null,null,lines.length-1,VoyageConfig.phraseMs):speakLines(lines,VoyageConfig.clueMs);
  const controls=block(gate,'','');
  button(controls,'ฟังอีกครั้ง',narrate);
  button(controls,n===state.order.length?'เก็บไว้':'จำได้แล้ว',()=>{hush();gate.close()});

@@ -24,7 +24,7 @@ const ShadowQuiz=(()=>{
    const present=pool.slice(0,n)
    const target=negation?pool[n]:present[0]
    const choices=shuffle([target,...(negation?present.slice(0,3):pool.slice(n,n+3))])
-   const gap=[0,92,86,80][level]
+   const gap=QuestionConfig.shadow.gap[level]
    const shadow=shuffle(present).map((id,i)=>({
      id,x:225+(i-(n-1)/2)*gap+pick([-3,0,3]),
      y:(i%2?106:82)+pick([-3,0,3]),size:level===1?146:pick([138,142,146])

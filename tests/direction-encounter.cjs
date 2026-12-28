@@ -8,7 +8,7 @@ for(const difficulty of ['easy','normal','hard'])for(const path of ['win','retry
  const ctx={state,save:noop,hint:noop,speak:noop,guardian:noop,button:noop,
    gate:{querySelector:()=>({before:noop})},$:()=>({children:Array(5).fill({classList:{add:noop}})}),
    quiz:(q,l,f)=>{cb=f;quiz=q},showLoss:()=>lost++}
- const run=vm.runInNewContext(['core/random','core/currency-manager','gameplay/direction-engine','gameplay/voyage-clues','gameplay/direction-encounter'].map(read).join('\n')+';directionEncounter',ctx)
+ const run=vm.runInNewContext(['core/random','core/currency-manager','gameplay/voyage-config','gameplay/direction-engine','gameplay/voyage-clues','gameplay/direction-encounter'].map(read).join('\n')+';directionEncounter',ctx)
  ctx.showCompassGift=fn=>{gifts++;fn()}
  const enter=()=>run(island,1,()=>landed++)
  enter()

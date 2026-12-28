@@ -1,0 +1,26 @@
+#repairDialog{background:#fff1c9;color:#492718;border:4px solid #65391e;border-radius:24px;padding:clamp(14px,3.5vw,28px);text-align:center;font:bold clamp(16px,3.4vw,24px) Tahoma,system-ui;box-shadow:0 12px 32px #07162d99;width:min(92vw,520px);max-height:92dvh;overflow:auto;box-sizing:border-box}
+#repairDialog::backdrop{background:#07162db5}
+#repairDialog h2{margin:0;font-size:clamp(22px,4.5vw,32px);color:#492718}
+#repairDialog .repairReward{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 12px;padding:4px 16px;border-radius:999px;background:#ffdf8c;border:2px solid #8a5624;color:#492718;font-size:clamp(15px,3vw,20px)}
+#repairDialog .repairReward[hidden]{display:none}
+#repairDialog .repairReward svg{width:30px;height:24px;flex:none}
+#repairDialog .repairList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+#repairDialog .repairItem{background:#fff8e3;border:2px solid #b8844c;border-radius:14px;padding:8px 6px;display:grid;gap:4px}
+#repairDialog .repairItem .sideName{font-size:clamp(14px,2.8vw,18px);color:#5c341d}
+#repairDialog .repairItem .sideHp{font-size:clamp(16px,3.2vw,22px);color:#2d1a10}
+#repairDialog .repairItem .sideStatus{display:inline-block;justify-self:center;padding:2px 8px;border-radius:999px;font-size:clamp(12px,2.5vw,15px);color:#fff}
+#repairDialog .repairItem[data-status=ok] .sideStatus{background:#146754}
+#repairDialog .repairItem[data-status=damaged] .sideStatus{background:#c97716}
+#repairDialog .repairItem[data-status=broken] .sideStatus{background:#af3924}
+#repairDialog .repairSummary{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;background:#f7e2aa;border:2px solid #a06b2c;border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:clamp(15px,3vw,20px)}
+#repairDialog .repairSummary .coinMark{width:22px;height:22px;vertical-align:middle;margin-right:3px}
+#repairDialog .repairNote{min-height:1.2em;margin:0 0 12px;color:#af3924;font-size:clamp(14px,2.8vw,17px)}
+#repairDialog .repairActions{display:flex;gap:12px;margin-top:8px}
+#repairDialog .repairActions button{flex:1;min-height:48px;border:2px solid #532e17;border-radius:16px;background:#af3924;color:white;font:inherit;box-shadow:0 4px #532e17;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;touch-action:manipulation;margin:0}
+#repairDialog .repairActions button.confirmRepair{background:#146754}
+#repairDialog .repairActions button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+#repairDialog .repairActions button svg{width:22px;height:22px;flex:none}
+#repairDialog .repairActions button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;background:#7e6d61}
+#repairDialog .repairActions button:focus-visible{outline:3px solid #ffce66;outline-offset:2px}
+@media (max-width:420px){#repairDialog .repairActions{flex-direction:column}#repairDialog .repairList{gap:6px}}
+body:has(#repairDialog[open]) svg *{animation-play-state:paused!important}

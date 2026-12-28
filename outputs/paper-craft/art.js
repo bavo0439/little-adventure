@@ -67,6 +67,8 @@ ${Pier.svg}
  </g>
 </g><g id="flowers" style="display:none"><use href="#flower" x="-49" y="-44"/><use href="#flower" x="98" y="-17"/><use href="#flower" x="45" y="111"/></g></g>
 <g id="target" visibility="hidden"><ellipse rx="23" ry="10" fill="none" stroke="white" stroke-width="3" stroke-dasharray="5 4"/></g>
+</svg>
+<svg id="mapShips" xmlns="http://www.w3.org/2000/svg" aria-label="เรือและถังคำใบ้">
 <defs><g id="float">
 <ellipse class="ring" rx="55" ry="17" fill="none" stroke="#c6ffff" stroke-width="3"/>
 <ellipse rx="51" ry="12" fill="#04365588"/>
@@ -106,12 +108,57 @@ for (const slot of document.querySelectorAll('template[data-art]')) {
   slot.remove();
 }
 
+const mapShips=document.getElementById('mapShips');
 const nodes=[];
 function drawShallows(islands){
  // A centered stroke extends half its width beyond the scaled shoreline.
  $('shallows').innerHTML=islands.map(({x,y,s})=>
   '<use href="#shore" transform="translate('+x+' '+y+') scale('+s+')" stroke-width="'+(2*shallowWaterDistance/s)+'"/>'
  ).join('');
+}
+// Keep the overview background in a separate native SVG paint layer.
+function syncMapBackdrop(overview){
+ const water=$('water'),shallows=$('shallows');
+ let bg=$('mapBackdrop');
+ if(!overview){
+   if(bg){
+     $('world').before(shallows,water);
+     bg.remove()
+   }
+   return
+ }
+ if(!bg){
+   bg=document.createElementNS(sea.namespaceURI,'svg');
+   bg.id='mapBackdrop';
+   bg.setAttribute('aria-hidden','true');
+   sea.after(bg);
+   bg.append(shallows,water)
+ }
+ bg.setAttribute('viewBox',sea.getAttribute('viewBox'))
+}
+// Share the static tree canopy as vector artwork. Keep the shoreline,
+// dock, paths and animated children live under their original island filter.
+function cacheIslandTrees(){
+ const trees=[...$('world').querySelectorAll('use[href="#islandTrees"]')];
+ if(!trees.length)return;
+ const {x,y,width,height}=trees[0].getBBox();
+ if(!width||!height)return;
+ // Leave a generous transparent border for nested palm shadows.
+ const bounds=[x-width/2,y-height/2,width*2,height*2];
+ const defs=['leaf','palm','bush','rock','flower','islandTrees'].map(id=>$(id).outerHTML).join('');
+ const filter=getComputedStyle($('islandTrees').querySelector('.cut')).filter;
+ const svg='<svg xmlns="'+sea.namespaceURI+'" viewBox="'+bounds.join(' ')+'"><style>.cut{filter:'+filter+'}</style><defs>'+defs+'</defs><use href="#islandTrees"/></svg>';
+ const href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ for(const tree of trees){
+   const image=document.createElementNS(sea.namespaceURI,'image');
+   ['x','y','width','height'].forEach((key,i)=>image.setAttribute(key,bounds[i]));
+   image.setAttribute('pointer-events','none');
+   image.onload=()=>{
+     if(tree.isConnected)tree.remove()
+   };
+   image.setAttribute('href',href);
+   tree.after(image)
+ }
 }
 function draw(){
  drawShallows(state.islands);
@@ -130,6 +177,7 @@ function draw(){
  if(i===skullIndex(state)&&state.dragonHP===0)BigIsland.showDefeat(el);
  at(el,o.x,o.y,o.unit);$('world').append(el)
  });
+ cacheIslandTrees();
  at(barrel,state.bx,state.by,.8);
  SeaMotion.observe();
  SeaFog.reset(state.seen);

@@ -1,0 +1,10 @@
+#loading {
+  position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:14px;
+  background:radial-gradient(ellipse at 50% 80%,#146576,#10223a 85%);
+  color:#fff5d6; font:bold clamp(18px,4vmin,32px) system-ui; text-align:center
+}
+#loading::before { content:"⚓︎"; color:#ffcf64; font:64px/1 Georgia,serif }
+#loading progress { width:min(72vw,370px); height:20px; accent-color:#ffcb54 }
+#loading button { border:2px solid #6b391d; border-radius:16px; padding:8px 26px; background:#ffcf64; color:#412617; font:inherit }
+#loading + [data-game-stage] { visibility:hidden }
+#loading + [data-game-stage] * { animation-play-state:paused!important }

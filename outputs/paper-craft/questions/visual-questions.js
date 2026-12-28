@@ -11,12 +11,12 @@ const VisualQuestions=(()=>{
    const recent=state.visualRecent??={};
    const seen=recent[base.skill]??=[];
    let result,key;
-   for(let attempt=0;attempt<16;attempt++){
+   for(let attempt=0;attempt<QuestionConfig.visual.attempts;attempt++){
      result=generators.get(base.skill).single(base.level,shuffle(pool));
      key=[result.q,result.memory,result.visual,result.steps].join('|');
      if(!seen.includes(key))break
    }
-   seen.unshift(key);seen.length=Math.min(seen.length,6);
+   seen.unshift(key);seen.length=Math.min(seen.length,QuestionConfig.visual.recent);
    return closeChoices({...base,...result})
  }
  function series(base,count){

@@ -81,13 +81,13 @@ const CurrencyManager=(()=>{
  function travel(distance){
    const crew=state.crew
    const total=(crew.travelRemainder??0)+distance
-   const step=300
+   const {distancePerTick:step,tenthsPerTick}=TravelFoodConfig
    if(total<step-1e-8){crew.travelRemainder=total;return}
    const ticks=Math.floor((total+1e-8)/step)
    crew.travelRemainder=Math.max(0,total-ticks*step)
    const food=get('food')
    if(!food)return
-   crew.food=Math.max(0,adjust('food',food,-ticks/10))
+   crew.food=Math.max(0,adjust('food',food,-ticks*tenthsPerTick/10))
    refreshHUD()
  }
  return {travel,adjust,amount,get,add,snapshot,withBalances,trade,spend,refreshHUD}

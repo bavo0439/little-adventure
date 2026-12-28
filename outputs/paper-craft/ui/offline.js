@@ -25,7 +25,7 @@ const Offline=(()=>{
  function request(worker,command){
    return new Promise((resolve,reject)=>{
      const channel=new MessageChannel();
-     const timer=setTimeout(()=>{channel.port1.close();reject(Error('Download timeout'))},180000);
+     const timer=setTimeout(()=>{channel.port1.close();reject(Error('Download timeout'))},UiConfig.offlineTimeoutMs);
      channel.port1.onmessage=e=>{
        clearTimeout(timer);channel.port1.close();resolve(e.data)
      };

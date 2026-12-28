@@ -18,8 +18,8 @@ function checkFleet(){
    createSeaRoutes:()=>({prepare(){},visible:()=>true,find:(p,q)=>{paths++;ctx.lastBoat=p;return [q]}}),
    at:(b,x,y)=>{moves++;b.x=x;b.y=y}
  })
- const start=vm.runInContext([read('core/config').split('\n').filter(l=>l.includes('_royal_navy=')||l.startsWith('const shallowWaterDistance=')).join('\n'),
-   'const W=2450,H=1470; Math.random=(()=>{let n=777;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)})();',
+ const start=vm.runInContext([['navigation/config','naval/config','navigation/royal-navy-config'].map(read).join('\n'),
+   'Math.random=(()=>{let n=777;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)})();',
    read('core/currency-manager'),read('animation'),read('navigation/royal-navy'),'()=>RoyalNavy.start([large_royal_navy,large_royal_navy])'].join('\n'),ctx)
  function step(n=1){
    while(n--){
@@ -46,9 +46,9 @@ function checkFleet(){
  moves=0;step(60);assert.equal(moves,0)
  assert.ok(a.style.display&&b.style.display)
  ctx.cam=null;step();assert.equal(moves,2)
- assert.ok(Math.abs(Math.hypot(a.x-x,a.y-y)-165.333)<2.68)
+ assert.ok(Math.abs(Math.hypot(a.x-x,a.y-y)-124)<2.01)
  ctx.state={startedSailing:true,x:a.x+400,y:a.y};const near=a.x
- step(3);assert.ok(Math.abs(a.x-near-8)<.001)
+ step(3);assert.ok(Math.abs(a.x-near-6)<.001)
  ctx.inShelter=true;ctx.state.x++
  const before=paths
  step(30);assert.equal(paths,before)
@@ -103,6 +103,7 @@ function checkFleet(){
    for(let i=0;i<200&&frames.size;i++)step()
    assert.equal(frames.size,0,'clash')
    assert.ok(scene.src.endsWith(['small','medium','large'][index]))
+   assert.equal(scene.fleesLeft,2)
    const remaining={navy:135,cannons:[0,75,90]}
    scene.settle(won,remaining);scene.settle(won)
    assert.equal(ctx.state.crew.food,won===true?1.2+5*(index+1):1.2)
@@ -110,16 +111,42 @@ function checkFleet(){
    if(won==='flee'){
      const [navy]=boats
      const gap=()=>Math.hypot(navy.x-ctx.state.x,navy.y-ctx.state.y)
+     assert.equal(ctx.state.navy.flees,1)
+     assert.equal(scene.canFlee,true)
+     assert.equal(scene.fleesLeft,2)
      assert.ok(Math.abs(gap()-300)<1e-6)
      step(120);assert.ok(Math.abs(gap()-300)<1e-6)
      ctx.state.x++;const before=gap();step(3);assert.ok(gap()<before)
-     const previous=scene
+     let previous=scene
      for(let i=0;i<200&&frames.size;i++)step()
      assert.notEqual(scene,previous)
      assert.ok(gap()<=75 && gap()>50, "contact near 75 units")
      assert.deepEqual(scene.remainingHp,remaining)
+     assert.equal(scene.canFlee,true)
+     assert.equal(scene.fleesLeft,1)
+     assert.ok(scene.src.includes('flee=1'))
+     const second={navy:90,cannons:[0,60,70]}
+     assert.equal(scene.settle('flee',second),'หนีสำเร็จ')
+     assert.equal(ctx.state.navy.flees,2)
+     assert.ok(Math.abs(gap()-300)<1e-6)
+     step(120);assert.ok(Math.abs(gap()-300)<1e-6)
+     ctx.state.x++;step(3)
+     previous=scene
+     for(let i=0;i<200&&frames.size;i++)step()
+     assert.notEqual(scene,previous)
+     assert.equal(scene.canFlee,false)
+     assert.equal(scene.fleesLeft,0)
+     assert.ok(scene.src.includes('flee=0'))
+     assert.deepEqual(scene.remainingHp,second)
+     assert.equal(scene.settle('flee',{navy:10,cannons:[0,0,0]}),undefined)
+     assert.equal(ctx.state.navy.flees,2)
+     assert.deepEqual(ctx.state.navy.remainingHp,second)
+     assert.equal(boats.size,1)
      scene.settle(true)
      assert.equal(ctx.state.navy.remainingHp,undefined)
+     assert.equal(ctx.state.navy.flees,undefined)
+     assert.equal(ctx.state.navy.done,true)
+     assert.equal(boats.size,0)
      continue
    }
    auto();step();assert.equal(boats.size,0);assert.equal(frames.size,0)
@@ -128,6 +155,131 @@ function checkFleet(){
  console.log('Two flagships: shared frame, staggered paths, facing, 30 Hz, offscreen travel, near and resume passed')
 }
 checkFleet()
+function checkRepair(){
+ const assert=require('node:assert/strict'),vm=require('vm')
+ const read=f=>fs.readFileSync('outputs/paper-craft/'+f+'.js','utf8')
+ function runCase(coins,outcome,hpList,failWrite=false){
+   let scene,hudRefreshed=0,brokenRefreshed=0
+   const store={map:{},getItem(k){return Object.hasOwn(this.map,k)?this.map[k]:null},
+     setItem(k,v){if(failWrite&&k.includes('cannon-hp'))throw Error('quota');this.map[k]=v},
+     removeItem(k){delete this.map[k]}}
+   function element(){
+     return {dataset:{},style:{},classList:{add(){},toggle(){}},append(){},removeAttribute(){},
+       cloneNode:element,querySelector:element,querySelectorAll:()=>[],remove(){},
+       insertAdjacentHTML(){},setAttribute(){}}
+   }
+   const ctx=vm.createContext({
+     state:{x:1000,y:700,n:1,order:[0],islands:[{open:true}],coins,crew:{food:0},navy:{index:1,leg:1,at:0}},
+     land:null,cam:null,performance:{now:()=>0},localStorage:store,URLSearchParams,
+     document:{hidden:false,createElementNS:element,querySelector:()=>null,
+       getElementById:id=>id==='coinCount'?(hudRefreshed++,{textContent:''}):id==='brokenCannonCount'?(brokenRefreshed++,{textContent:''}):null,
+       body:element(),createElement:tag=>tag==='iframe'?(scene=element()):{...element(),showModal(){}}},
+     $:element,ship:{...element(),before(){}},window:{addEventListener(){},removeEventListener(){}},
+     requestAnimationFrame:()=>1,cancelAnimationFrame(){},safe:()=>true,
+     Coast:{offshore:()=>({clear:()=>true,sheltered:()=>false})},
+     createSeaRoutes:()=>({prepare(){},visible:()=>true,find:()=>[]}),at(){},pausePlay(){},
+     save(){},SaveManager:{write(){return true}},Advanced:{active:false}
+   })
+   const cfg=['navigation/config','naval/config','navigation/royal-navy-config'].map(read).join('\n')
+   const navy=read('navigation/royal-navy').replace('return {start,repairInfo,repairCannons,openRepair}','return {start,repairInfo,repairCannons,openRepair,openClash(b){clash(b)}}')
+   vm.runInContext([cfg,'const location={search:""};',read('core/cannon-status'),read('core/currency-manager'),read('animation'),navy].join('\n'),ctx)
+   vm.runInContext('RoyalNavy.openClash({vessel:{remove(){}}})',ctx)
+   const msg=scene.settle(outcome,{cannons:hpList})
+   return {ctx,scene,msg,store,getHud:()=>hudRefreshed,getBroken:()=>brokenRefreshed}
+ }
+ // Win with partial + broken cannon: reward food +10, repair costs 2, charges once
+ {
+   const {ctx,scene,msg}=runCase(6,true,[100,70,0])
+   assert.equal(msg,'อาหาร +10')
+   assert.equal(ctx.state.crew.food,10)
+   assert.deepEqual(JSON.parse(JSON.stringify(scene.repairInfo())),{cannons:[100,70,0],cost:2,coins:6,repaired:false})
+   const ok=scene.repairCannons()
+   assert.equal(ok.ok,true);assert.equal(ok.coins,4);assert.equal(ctx.state.coins,4)
+   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(CannonStatus.readHp())',ctx)),[100,100,100])
+   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(CannonStatus.read())',ctx)),[])
+   const dup=scene.repairCannons()
+   assert.equal(dup.ok,false);assert.equal(dup.reason,'already');assert.equal(ctx.state.coins,4)
+ }
+ // Lose with 6 coins: penalty 5 first -> 1 coin left -> cannot afford cost 3
+ {
+   const {ctx,scene,msg}=runCase(6,false,[0,0,0])
+   assert.equal(msg,'ทอง −5')
+   assert.equal(ctx.state.coins,1)
+   assert.equal(scene.repairInfo().cost,3)
+   assert.equal(scene.repairInfo().coins,1)
+   const res=scene.repairCannons()
+   assert.equal(res.ok,false);assert.equal(res.reason,'insufficient')
+   assert.equal(ctx.state.coins,1)
+   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(CannonStatus.read())',ctx)),['left','center','right'])
+ }
+ // Storage write failure after coin debit refunds coins atomically
+ {
+   const {ctx,scene,store}=runCase(6,true,[100,100,100])
+   store.setItem=(k,v)=>{if(k.includes('cannon-hp'))throw Error('quota');store.map[k]=v}
+   const ctx2=runCase(6,true,[50,100,100])
+   ctx2.store.setItem=(k,v)=>{if(k.includes('cannon-hp'))throw Error('quota');ctx2.store.map[k]=v}
+   const res=ctx2.scene.repairCannons()
+   assert.equal(res.ok,false);assert.equal(res.reason,'storage-failed')
+   assert.equal(ctx2.ctx.state.coins,6)
+   assert.equal(res.coins,6)
+ }
+ console.log('Repair settlement, insufficient coins, double-debit guard and storage refund passed')
+ // Pirate Map repair: uses state.navy.remainingHp.cannons, preserves navy HP & flees, no win/lose title
+ {
+   let saved=0,hudRefreshed=0,brokenRefreshed=0
+   const store={map:{},getItem(k){return Object.hasOwn(this.map,k)?this.map[k]:null},
+     setItem(k,v){this.map[k]=v},removeItem(k){delete this.map[k]}}
+   const domNodes={}
+   function dnode(id){
+     return domNodes[id]??={id,children:[],open:false,disabled:false,hidden:false,textContent:'',innerHTML:'',dataset:{},className:'',style:{},
+       append(...kids){this.children.push(...kids)},replaceChildren(){this.children=[]},
+       setAttribute(k,v){this[k]=v},querySelector(){return null},showModal(){this.open=true},close(){this.open=false}}
+   }
+   for(const id of ['repairDialog','repairTitle','repairReward','repairList','repairCost','repairCoins','repairNote','confirmRepairBtn','skipRepairBtn'])dnode(id)
+   const ctx=vm.createContext({
+     state:{x:1000,y:700,n:1,order:[0],islands:[{open:true}],coins:6,crew:{food:0},
+       navy:{index:1,leg:1,at:0,flees:1,remainingHp:{navy:120,cannons:[100,60,80]}}},
+     land:null,cam:null,performance:{now:()=>0},localStorage:store,URLSearchParams,
+     document:{hidden:false,createElementNS:dnode,querySelector:()=>null,
+       getElementById:id=>id==='coinCount'?(hudRefreshed++,{textContent:''}):id==='brokenCannonCount'?(brokenRefreshed++,{textContent:''}):domNodes[id]||null,
+       body:dnode('body'),createElement:tag=>dnode(Symbol())},
+     $:dnode,ship:{...dnode('ship'),before(){}},window:{addEventListener(){},removeEventListener(){}},
+     requestAnimationFrame:()=>1,cancelAnimationFrame(){},safe:()=>true,
+     Coast:{offshore:()=>({clear:()=>true,sheltered:()=>false})},
+     createSeaRoutes:()=>({prepare(){},visible:()=>true,find:()=>[]}),at(){},pausePlay(){},
+     save(){saved++},SaveManager:{write(){saved++;return true}},Advanced:{active:false}
+   })
+   const cfg=['navigation/config','naval/config','navigation/royal-navy-config'].map(read).join('\n')
+   vm.runInContext([cfg,'const location={search:""};',read('core/cannon-status'),read('core/currency-manager'),read('ui/cannon-repair'),read('animation'),read('navigation/royal-navy')].join('\n'),ctx)
+   const beforeInfo=JSON.parse(vm.runInContext('JSON.stringify(RoyalNavy.repairInfo())',ctx))
+   assert.deepEqual(beforeInfo,{cannons:[100,60,80],cost:1,coins:6,repaired:false})
+   assert.equal(vm.runInContext('RoyalNavy.openRepair()',ctx),true)
+   assert.equal(domNodes.repairDialog.open,true)
+   assert.equal(domNodes.repairTitle.textContent,'ซ่อมปืนใหญ่')
+   assert.equal(domNodes.repairReward.hidden,true)
+   assert.equal(domNodes.repairCost.textContent,'1')
+   assert.equal(domNodes.repairCoins.textContent,'6')
+   assert.deepEqual(domNodes.repairList.children.map(c=>c.dataset.status),['ok','damaged','damaged'])
+   // Cancel keeps everything intact
+   domNodes.skipRepairBtn.onclick()
+   assert.equal(domNodes.repairDialog.open,false)
+   assert.equal(ctx.state.coins,6)
+   assert.deepEqual(JSON.parse(JSON.stringify(ctx.state.navy.remainingHp.cannons)),[100,60,80])
+   // Reopen and confirm repair: syncs remainingHp.cannons, preserves navy HP & flees
+   assert.equal(vm.runInContext('RoyalNavy.openRepair()',ctx),true)
+   domNodes.confirmRepairBtn.onclick()
+   assert.equal(domNodes.repairDialog.open,false)
+   assert.equal(ctx.state.coins,5)
+   assert.equal(ctx.state.navy.remainingHp.navy,120)
+   assert.equal(ctx.state.navy.flees,1)
+   assert.deepEqual(JSON.parse(JSON.stringify(ctx.state.navy.remainingHp.cannons)),[100,100,100])
+   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(CannonStatus.readHp())',ctx)),[100,100,100])
+   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(CannonStatus.read())',ctx)),[])
+   assert.ok(saved>0&&hudRefreshed>0&&brokenRefreshed>0)
+   console.log('Pirate Map repair dialog, encounter sync and preserve-navy/flees passed')
+ }
+}
+checkRepair()
 function checkShore(){
  const assert=require('node:assert/strict'),vm=require('vm')
  const coast=vm.runInNewContext(fs.readFileSync('outputs/paper-craft/navigation/coast.js','utf8')+';Coast')
@@ -177,8 +329,8 @@ try{
    check(samples.every(p=>(p.x-x)**2+(p.y-y)**2>=shallowWaterDistance**2),'too close')
    if(prev){
      const d=Math.hypot(x-prev.x,y-prev.y)
-     check(d<=9.501,'speed')
-     if(d>9.49)full++
+     check(d<=7.501,'speed')
+     if(d>7.49)full++
    }
    prev={x,y}
  }

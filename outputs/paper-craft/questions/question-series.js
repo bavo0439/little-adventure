@@ -2,7 +2,7 @@ const QuestionSeries=(()=>{
  function create(skill,options={}){
    const {series}=QuestionRegistry.get(skill);
    if(!series||!QuestionSettings.enabled(skill))return null;
-   for(let attempt=0;attempt<5;attempt++){
+   for(let attempt=0;attempt<QuestionConfig.generationAttempts;attempt++){
      const base=chooseTemplate(skill,[],options.level);
      if(!base)return null;
      try{
@@ -25,13 +25,13 @@ const QuestionSeries=(()=>{
    const series=enabled.filter(s=>QuestionSettings.supports(s,'series')&&QuestionRegistry.get(s).series);
    const singles=enabled.filter(s=>!QuestionRegistry.get(s).seriesOnly);
 
-   // Balance question slots, not stories. A 2–3 question story averages 2.5 slots.
-   const averageStorySize=2.5;
+   const {storySizes}=QuestionConfig;
+   const averageStorySize=storySizes.reduce((sum,n)=>sum+n,0)/storySizes.length;
    const storyChance=CHEST_SIZE*series.length/(enabled.length*averageStorySize);
    const questions=[];
    if(series.length&&(!singles.length||GameRandom.next()<storyChance)){
      const skill=pick(series);
-     const count=singles.length?pick([2,3]):CHEST_SIZE;
+     const count=singles.length?pick(storySizes):CHEST_SIZE;
      const group=create(skill,{count});
      if(group)questions.push(...group)
    }
@@ -45,7 +45,7 @@ const QuestionSeries=(()=>{
      if(!q)return [];
      questions.push(q)
    }
-   state.crew.history=state.crew.history.concat([...new Set(questions.map(q=>q.skill))]).slice(-30);
+   state.crew.history=state.crew.history.concat([...new Set(questions.map(q=>q.skill))]).slice(-QuestionConfig.recentSkills);
    return questions
  }
 

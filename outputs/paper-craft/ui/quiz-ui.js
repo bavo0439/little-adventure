@@ -85,7 +85,7 @@ function present(q,label,finish,required=null,teacher=null,chest=null,onBack=nul
  button(gate,'จำได้แล้ว',reveal);
  if(onBack)menuBack(onBack);
  speak(memo+'นะ',[],chest?chestFairy(gate,'quiz'):null);
- memoryTimer=setTimeout(reveal,8500-q.level*900)
+ memoryTimer=setTimeout(reveal,QuestionConfig.memory.baseMs-q.level*QuestionConfig.memory.perLevelMs)
 }
 
 function quiz(q,label,finish,required=null,chest=null){

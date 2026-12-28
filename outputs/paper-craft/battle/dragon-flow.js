@@ -40,8 +40,8 @@ function dragonDock(disembark){
    GameSound.flame();
    GameSound.result('defeat');
    speak(defeat);
-   timer=setTimeout(restartMenu,4200)
+   timer=setTimeout(restartMenu,DragonConfig.restartMs)
  }]]);
  gate.insertAdjacentHTML('afterbegin',DragonArt.guardian(false));
- speakLines([question,status],450)
+ speakLines([question,status],DragonConfig.speechPauseMs)
 }

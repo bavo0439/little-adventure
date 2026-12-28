@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="ดาดฟ้าเรือสินค้าแบบ 2 ทรงโค้งหัวท้ายแหลม">
+  <defs>
+    <linearGradient id="deck-seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1ca6be"/>
+      <stop offset="52%" stop-color="#0e7da4"/>
+      <stop offset="100%" stop-color="#085379"/>
+    </linearGradient>
+    <linearGradient id="deck-floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2be6c"/>
+      <stop offset="50%" stop-color="#e39d42"/>
+      <stop offset="100%" stop-color="#cb7d28"/>
+    </linearGradient>
+    <linearGradient id="deck-hullGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c87528"/>
+      <stop offset="52%" stop-color="#9e4d18"/>
+      <stop offset="100%" stop-color="#6b300f"/>
+    </linearGradient>
+    <linearGradient id="deck-goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3b5"/>
+      <stop offset="46%" stop-color="#ffcf48"/>
+      <stop offset="100%" stop-color="#cf8419"/>
+    </linearGradient>
+    <linearGradient id="deck-sailCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbf0"/>
+      <stop offset="72%" stop-color="#f6e7c3"/>
+      <stop offset="100%" stop-color="#dec698"/>
+    </linearGradient>
+    <linearGradient id="deck-sailTeal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3fb39e"/>
+      <stop offset="75%" stop-color="#2c8f7e"/>
+      <stop offset="100%" stop-color="#1c6154"/>
+    </linearGradient>
+    <radialGradient id="deck-sunGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#fff6cf" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#ffe7a3" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffe7a3" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="deck-innerClip">
+      <path d="M62 292 Q216 142 400 142 Q584 142 738 292 Q584 446 400 446 Q216 446 62 292 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Ocean water visible all around the curved ship hull -->
+  <g data-layer="water" stroke-linecap="round">
+    <rect x="0" y="0" width="800" height="560" fill="url(#deck-seaGrad)"/>
+    <!-- Water drop shadow beneath hull -->
+    <path d="M26 308 Q210 538 400 538 Q590 538 774 308 Q590 486 400 486 Q210 486 26 308 Z" fill="#043452" opacity="0.42"/>
+    <ellipse cx="400" cy="482" rx="348" ry="52" fill="#043452" opacity="0.28"/>
+    <!-- Subtle ocean foam arcs around bow, stern & sides -->
+    <path d="M18 332 Q58 378 112 414 M782 332 Q742 378 688 414 M220 518 Q400 554 580 518" fill="none" stroke="#c8f6ff" stroke-width="3.5" opacity="0.6"/>
+    <path d="M60 116 Q104 102 150 114 M650 114 Q696 102 740 116 M34 218 Q54 206 72 214 M728 214 Q746 206 766 218" fill="none" stroke="#8ce7f2" stroke-width="2.8" opacity="0.48"/>
+  </g>
+
+  <!-- Dark timber backing seam closing gaps under lower gunwales without covering rivets or gold rail -->
+  <path d="M22 272 Q196 466 400 466 Q604 466 778 272 L700 240 L100 240 Z" fill="#6b300f"/>
+
+  <!-- Outer curved hull body, side thickness, gold rail rim, teal stripe & brass studs -->
+  <g data-layer="rails" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear curved gunwale lip (upper edge) -->
+    <path d="M22 268 Q196 112 400 112 Q604 112 778 268 L746 294 Q586 146 400 146 Q214 146 54 294 Z" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="4.2"/>
+    <path d="M52 252 Q212 122 400 122 Q588 122 748 252" fill="none" stroke="#fff9de" stroke-width="2.6" opacity="0.72"/>
+    <!-- Front curved outer hull belly (visible depth from slightly top-down angle) -->
+    <path d="M20 272 Q196 462 400 462 Q604 462 780 272 Q768 358 684 434 Q556 520 400 520 Q244 520 116 434 Q32 358 20 272 Z" fill="url(#deck-hullGrad)" stroke="#5d2d12" stroke-width="4.5"/>
+    <!-- Teal merchant stripe matching dinghy-b.svg & MerchantShip style 2 -->
+    <path d="M44 338 Q206 490 400 490 Q594 490 756 338 L744 364 Q590 504 400 504 Q210 504 56 364 Z" fill="#2c8f7e" stroke="#184f46" stroke-width="2.5"/>
+    <!-- Bottom keel shadow -->
+    <path d="M126 442 Q256 516 400 516 Q544 516 674 442 Q552 502 400 502 Q248 502 126 442 Z" fill="#3c1e0c" opacity="0.34"/>
+    <!-- Front curved layered gold cap rail -->
+    <path d="M18 268 Q196 458 400 458 Q604 458 782 268 L774 288 Q600 474 400 474 Q200 474 26 288 Z" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="4"/>
+    <path d="M46 290 Q210 462 400 462 Q590 462 754 290" fill="none" stroke="#fff9e2" stroke-width="2.8" opacity="0.78"/>
+    <!-- Brass rivets / porthole studs along front hull -->
+    <circle cx="152" cy="422" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="236" cy="462" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="322" cy="482" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="478" cy="482" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="564" cy="462" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <circle cx="648" cy="422" r="6" fill="#462b22" stroke="#ffcf48" stroke-width="2.8"/>
+    <!-- Pointed upturned stern (left) & bow (right) gold medallions -->
+    <path d="M14 262 Q24 242 48 256 L58 294 Q28 296 14 276 Z" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="3.2"/>
+    <path d="M786 262 Q776 242 752 256 L742 294 Q772 296 786 276 Z" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="3.2"/>
+    <!-- Bow & stern center wooden shield accent -->
+    <path d="M388 474 H412 V490 Q400 502 388 490 Z" fill="#ffcf48" stroke="#5d2d12" stroke-width="2.5"/>
+    <!-- Coiled hemp mooring ropes tucked inside pointed stern & bow tips -->
+    <path d="M84 282 c0-8 16-8 16 0 c0 6-12 6-12 0 M700 282 c0-8 16-8 16 0 c0 6-12 6-12 0" fill="none" stroke="#6d3310" stroke-width="5.2"/>
+    <path d="M84 282 c0-8 16-8 16 0 c0 6-12 6-12 0 M700 282 c0-8 16-8 16 0 c0 6-12 6-12 0" fill="none" stroke="#f7e8c4" stroke-width="2.8"/>
+  </g>
+
+  <!-- Curved open wooden deck floor (planks clipped cleanly to gunwale contour) -->
+  <g data-layer="floor" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62 292 Q216 142 400 142 Q584 142 738 292 Q584 446 400 446 Q216 446 62 292 Z" fill="url(#deck-floorGrad)" stroke="#5d2d12" stroke-width="3.5"/>
+    <g clip-path="url(#deck-innerClip)">
+      <!-- Soft radial sunlit wash (no hard edge) -->
+      <rect x="60" y="140" width="680" height="310" fill="url(#deck-sunGlow)"/>
+      <!-- Longitudinal plank seams following ship length -->
+      <path d="M40 184 H760 M40 228 H760 M40 272 H760 M40 316 H760 M40 360 H760 M40 404 H760" fill="none" stroke="#99501c" stroke-width="2.2" opacity="0.56"/>
+      <!-- Staggered butt joints across planks -->
+      <path d="M290 140 V184 M518 140 V184 M206 184 V228 M428 184 V228 M620 184 V228 M152 228 V272 M356 228 V272 M564 228 V272 M248 272 V316 M476 272 V316 M668 272 V316 M184 316 V360 M392 316 V360 M592 316 V360 M282 360 V404 M506 360 V404 M350 404 V448" fill="none" stroke="#99501c" stroke-width="2" opacity="0.46"/>
+      <!-- Light wood grain streaks & small edge knots -->
+      <path d="M214 206 Q312 198 396 208 M466 206 Q556 198 642 208 M124 250 Q222 244 318 252 M408 250 Q502 244 606 252 M162 294 Q256 288 348 296 M432 294 Q528 288 626 296" fill="none" stroke="#fff3c9" stroke-width="2" opacity="0.28"/>
+      <path d="M196 338 Q284 332 372 340 M448 338 Q542 332 628 340 M234 382 Q336 376 438 384 M496 382 Q568 378 618 384 M262 174 c7-4 13 3 4 7 c-5 2-8-4-4-7 M524 410 c7-4 13 3 4 7 c-5 2-8-4-4-7" fill="none" stroke="#99501c" stroke-width="1.6" opacity="0.38"/>
+      <!-- Inner rim shadow along rear gunwale curve -->
+      <path d="M62 292 Q216 142 400 142 Q584 142 738 292" fill="none" stroke="#5d2d12" stroke-width="14" opacity="0.2"/>
+    </g>
+    <!-- Crisp inner contour line over clipped planks -->
+    <path d="M62 292 Q216 142 400 142 Q584 142 738 292 Q584 446 400 446 Q216 446 62 292 Z" fill="none" stroke="#5d2d12" stroke-width="3.2"/>
+  </g>
+
+  <!-- Billowing teal-cream striped sail centered above upper gunwale (clear of cargo deck) -->
+  <g data-layer="sail" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left/right side mast stays curving to upper rail -->
+    <path d="M192 28 L128 192 M608 28 L672 192" fill="none" stroke="#5d2d12" stroke-width="6.2"/>
+    <path d="M192 28 L128 192 M608 28 L672 192" fill="none" stroke="#f7e8c4" stroke-width="3.2"/>
+    <!-- Center mast post -->
+    <rect x="386" y="10" width="28" height="118" rx="9" fill="#a9521a" stroke="#5d2d12" stroke-width="3.5"/>
+    <!-- Wooden yardarm spar -->
+    <rect x="172" y="16" width="456" height="18" rx="9" fill="#8b4518" stroke="#5d2d12" stroke-width="3.5"/>
+    <path d="M190 22 H610" fill="none" stroke="#d98c35" stroke-width="2.8" opacity="0.7"/>
+    <!-- Cream billowing sail base -->
+    <path d="M194 30 Q400 16 606 30 L586 112 Q492 94 400 116 Q308 94 214 112 Z" fill="url(#deck-sailCream)" stroke="#4f331c" stroke-width="3.4"/>
+    <!-- Teal merchant stripes matching style 2 -->
+    <path d="M254 27 Q302 24 338 25 L330 105 Q286 98 242 108 Z" fill="url(#deck-sailTeal)"/>
+    <path d="M462 25 Q498 24 546 27 L558 108 Q514 98 470 105 Z" fill="url(#deck-sailTeal)"/>
+    <path d="M194 30 Q400 16 606 30 L586 112 Q492 94 400 116 Q308 94 214 112 Z" fill="none" stroke="#4f331c" stroke-width="3.4"/>
+    <path d="M214 42 Q400 28 586 42" fill="none" stroke="#ffffff" stroke-width="2.8" opacity="0.55"/>
+    <!-- Hemp rope wrapped 3 turns on center mast base -->
+    <path d="M383 102 Q400 108 417 102 M383 111 Q400 117 417 111 M383 120 Q400 126 417 120" fill="none" stroke="#5d2d12" stroke-width="6.5"/>
+    <path d="M383 102 Q400 108 417 102 M383 111 Q400 117 417 111 M383 120 Q400 126 417 120" fill="none" stroke="#e9cfa0" stroke-width="3.6"/>
+    <!-- Gold rope ties & yardarm caps -->
+    <circle cx="222" cy="25" r="4.5" fill="#ffcf48" stroke="#5d2d12" stroke-width="2"/>
+    <circle cx="356" cy="25" r="4.5" fill="#ffcf48" stroke="#5d2d12" stroke-width="2"/>
+    <circle cx="444" cy="25" r="4.5" fill="#ffcf48" stroke="#5d2d12" stroke-width="2"/>
+    <circle cx="578" cy="25" r="4.5" fill="#ffcf48" stroke="#5d2d12" stroke-width="2"/>
+    <circle cx="174" cy="25" r="7" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="2.8"/>
+    <circle cx="626" cy="25" r="7" fill="url(#deck-goldGrad)" stroke="#5d2d12" stroke-width="2.8"/>
+  </g>
+</svg>

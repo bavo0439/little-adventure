@@ -2,7 +2,7 @@
 function directionEncounter(island,monster,disembark){
  if(!island.directionAttempt){
    const [,,q,...a]=VoyageClues.riddle(state)
-   island.directionAttempt={q,a,k:0,commaPause:600,choiceOrder:shuffle(a),retry:false}
+   island.directionAttempt={q,a,k:0,commaPause:VoyageConfig.phraseMs,choiceOrder:shuffle(a),retry:false}
    save()
  }
  const attempt=island.directionAttempt
@@ -37,7 +37,7 @@ function directionEncounter(island,monster,disembark){
      if(!state.life){save();hint();showLoss();return}
    }
    island.directionPassed=true
-   if(ok&&!attempt.retry)CurrencyManager.add('compass',1,state)
+   if(ok&&!attempt.retry)CurrencyManager.add('compass',VoyageConfig.firstTryCompasses,state)
    save();hint()
    if(ok&&!attempt.retry)return showCompassGift(disembark)
    disembark()
@@ -55,12 +55,12 @@ function showCompassGift(disembark){
  dialog.innerHTML=PrizeCompass.reward
  const title=document.createElement('h2')
  title.id='coinTitle'
- title.textContent='เก่งมาก! ได้รับเข็มทิศ 1 ชิ้น'
+ title.textContent='เก่งมาก! ได้รับเข็มทิศ '+VoyageConfig.firstTryCompasses+' ชิ้น'
  dialog.append(title)
  block(dialog,'coinTotal','สะสมแล้ว '+state.compasses+' ชิ้น')
  button(dialog,'เก็บไว้',()=>dialog.close())
  dialog.onclose=()=>{hush();disembark()}
  dialog.showModal()
  GameSound.coin()
- speak('เจ้าตอบถูกตั้งแต่ครั้งแรก รับเข็มทิศไปหนึ่งชิ้น')
+ speak('เจ้าตอบถูกตั้งแต่ครั้งแรก รับเข็มทิศไป'+(VoyageConfig.firstTryCompasses===1?'หนึ่ง':VoyageConfig.firstTryCompasses)+'ชิ้น')
 }

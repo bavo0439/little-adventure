@@ -2,7 +2,7 @@
  const {range,random,pictures}=VisualKit;
  function instructions(level,p,start=random(4)){
    const move=pick([-1,1]);
-   const lengths=level===1?[1]:level===2?[2]:[2,3];
+   const lengths=QuestionConfig.instructionLengths[level-1];
    const end=pick(lengths.flatMap(n=>[start+move*n,start-move*n]).filter(i=>i>=0&&i<4));
    const back=level===3?1+random(Math.abs(end-start)-1):0;
    const k=end-Math.sign(end-start)*back;

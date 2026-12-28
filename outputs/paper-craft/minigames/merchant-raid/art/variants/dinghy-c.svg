@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="เรือไม้ทรงอ้วนกลมน่ารัก">
+  <defs>
+    <linearGradient id="dinghyC-hullGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0a84c"/>
+      <stop offset="48%" stop-color="#d9832c"/>
+      <stop offset="100%" stop-color="#a9521a"/>
+    </linearGradient>
+    <linearGradient id="dinghyC-innerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#85451b"/>
+      <stop offset="50%" stop-color="#ad602a"/>
+      <stop offset="100%" stop-color="#c97d3b"/>
+    </linearGradient>
+    <linearGradient id="dinghyC-rimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff5db"/>
+      <stop offset="55%" stop-color="#f2c47d"/>
+      <stop offset="100%" stop-color="#c87d32"/>
+    </linearGradient>
+  </defs>
+
+  <g data-layer="shadow">
+    <ellipse cx="300" cy="276" rx="198" ry="22" fill="#0b3650" opacity="0.24"/>
+    <ellipse cx="300" cy="274" rx="152" ry="13" fill="#0b3650" opacity="0.18"/>
+  </g>
+
+  <g data-layer="rear" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cute stubby rear paddle tucked at top-left outside cargo -->
+    <path d="M214 106 L144 62" stroke="#6d3310" stroke-width="11"/>
+    <path d="M214 106 L144 62" stroke="#d9943e" stroke-width="6"/>
+    <ellipse cx="122" cy="48" rx="28" ry="14" transform="rotate(32 122 48)" fill="#f2c47d" stroke="#6d3310" stroke-width="3.2"/>
+    <!-- Rounded plump rear gunwale -->
+    <path d="M84 150 C96 92 204 78 300 78 C396 78 504 92 516 150 L492 170 C474 128 390 112 300 112 C210 112 126 128 108 170 Z" fill="url(#dinghyC-rimGrad)" stroke="#6d3310" stroke-width="4.2"/>
+    <!-- Wide cozy oval deck interior -->
+    <ellipse cx="300" cy="162" rx="206" ry="64" fill="url(#dinghyC-innerGrad)" stroke="#6d3310" stroke-width="3.5"/>
+    <!-- Curved wooden floorboards -->
+    <path d="M122 146 Q300 124 478 146" fill="none" stroke="#6d3310" stroke-width="2.4" opacity="0.58"/>
+    <path d="M112 168 Q300 148 488 168" fill="none" stroke="#6d3310" stroke-width="2.4" opacity="0.58"/>
+    <path d="M126 190 Q300 174 474 190" fill="none" stroke="#6d3310" stroke-width="2.4" opacity="0.58"/>
+    <!-- Cute round brass cleat behind -->
+    <circle cx="214" cy="100" r="6" fill="#ffcf48" stroke="#6d3310" stroke-width="2.4"/>
+  </g>
+
+  <!-- Empty cargo layer for 4x2 items: rows y=125,165 cols x=184,260,336,412 -->
+  <g data-layer="cargo" id="dinghyC-cargo"></g>
+
+  <g data-layer="front" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Chubby rounded tub belly -->
+    <path d="M78 146 C94 198 190 214 300 214 C410 214 506 198 522 146 C530 220 474 274 300 274 C126 274 70 220 78 146 Z" fill="url(#dinghyC-hullGrad)" stroke="#6d3310" stroke-width="4.5"/>
+    <!-- Soft cream-gold belly highlight -->
+    <path d="M100 176 C150 214 224 228 300 228 C376 228 450 214 500 176 C494 202 470 224 434 236 C382 246 218 246 166 236 C130 224 106 202 100 176 Z" fill="#ffcf48" opacity="0.28"/>
+    <!-- Teal rope belt around plump hull -->
+    <path d="M86 194 Q300 244 514 194" fill="none" stroke="#184f46" stroke-width="11"/>
+    <path d="M86 194 Q300 244 514 194" fill="none" stroke="#2e9b88" stroke-width="7"/>
+    <path d="M98 197 Q300 242 502 197" fill="none" stroke="#fff5db" stroke-width="2" stroke-dasharray="7 7" opacity="0.8"/>
+    <!-- Rounded plank ribs -->
+    <path d="M148 192 Q156 232 174 260 M220 208 Q224 244 232 270 M380 208 Q376 244 368 270 M452 192 Q444 232 426 260" fill="none" stroke="#7f3d16" stroke-width="2.4" opacity="0.52"/>
+    <!-- Lower round shadow -->
+    <path d="M146 252 Q300 278 454 252 Q390 272 300 272 Q210 272 146 252 Z" fill="#6d3310" opacity="0.34"/>
+    <!-- Thick cushioned front gunwale rim -->
+    <path d="M74 142 C90 198 190 218 300 218 C410 218 510 198 526 142 L522 162 C504 214 408 234 300 234 C192 234 96 214 78 162 Z" fill="url(#dinghyC-rimGrad)" stroke="#6d3310" stroke-width="4.2"/>
+    <!-- Cozy rim shine -->
+    <path d="M108 168 Q300 230 492 168" fill="none" stroke="#fffef5" stroke-width="3.2" opacity="0.78"/>
+    <!-- Cute round brass buttons on front rim -->
+    <circle cx="136" cy="200" r="5" fill="#ffcf48" stroke="#6d3310" stroke-width="2"/>
+    <circle cx="464" cy="200" r="5" fill="#ffcf48" stroke="#6d3310" stroke-width="2"/>
+    <!-- Cute stubby front paddle tucked low -->
+    <circle cx="386" cy="218" r="6.5" fill="#ffcf48" stroke="#6d3310" stroke-width="2.4"/>
+    <path d="M386 218 L472 268" stroke="#6d3310" stroke-width="11"/>
+    <path d="M386 218 L472 268" stroke="#d9943e" stroke-width="6"/>
+    <ellipse cx="496" cy="282" rx="28" ry="13" transform="rotate(28 496 282)" fill="#f2c47d" stroke="#6d3310" stroke-width="3.2"/>
+    <path d="M474 272 L516 290" stroke="#fff5db" stroke-width="2" opacity="0.72"/>
+  </g>
+</svg>

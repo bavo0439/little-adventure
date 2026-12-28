@@ -30,7 +30,7 @@ function enter(i){
  const legacy=Array.isArray(saved);
  const [,,q,...a]=sky??(legacy?(legacyPictures.find(item=>item[1]===saved[1])??saved):
    [null,null,'คำใบ้ที่ได้มา'+objects[saved][1],...objects[saved].slice(2,6)]);
- quiz({q,a,k:0,commaPause:sky&&state.n>0?600:0},'',(ok)=>{
+ quiz({q,a,k:0,commaPause:sky&&state.n>0?VoyageConfig.phraseMs:0},'',(ok)=>{
  if(ok){
    disembark();speak('เก่งมาก กัปตันน้อย');return
  }

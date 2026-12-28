@@ -1,4 +1,4 @@
-function visible(x,y){return FreeSail.active||state.seen.some(([a,b])=>Math.hypot(x-a,y-b)<290)}
+function visible(x,y){return FreeSail.active||state.seen.some(([a,b])=>Math.hypot(x-a,y-b)<NavigationConfig.exploration.visibilityRadius)}
 function placeBarrel(previous){
  const legacy=state.navigation;
  Object.assign(state,PirateNavigation.generate({width:W,height:H,islands:state.islands,safe,clearLine,previous,random:GameRandom.next}));

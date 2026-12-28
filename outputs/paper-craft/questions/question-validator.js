@@ -57,7 +57,7 @@ const QuestionValidator=(()=>{
    return true
  }
  function series(group){
-   if(!Array.isArray(group)||group.length<2||group.length>5||!group.every(valid))return false;
+   if(!Array.isArray(group)||!QuestionConfig.practiceSizes.includes(group.length)||!group.every(valid))return false;
    const keys=['story','memory','steps','visual','referenceIcons','scene','cells','observers','above','below','stickers'];
    const shared=q=>signature(keys.map(k=>q[k]));
    return group.every(q=>shared(q)===shared(group[0]))&&

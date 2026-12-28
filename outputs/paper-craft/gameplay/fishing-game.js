@@ -1,6 +1,6 @@
 const FishingGame=(()=>{
  const ticks={easy:fishTickSecondEasy,normal:fishTickSecondNormal,hard:fishTickSecondHard}
- const widths={small:1,medium:2,large:4.5,extraLarge:8}
+ const {widths}=FishingConfig
  let gear
  function equippedStats(crew){
   const slots=crew.fishingEquipment??={}
@@ -39,8 +39,9 @@ const FishingGame=(()=>{
   b.ariaLabel=FishingArt.types[size][variant][0]
   b.innerHTML=FishingArt.fish(size,variant)
   b.style.setProperty('--size',widths[size])
-  const dir=GameRandom.next()<.5?-1:1
-  const f={size,lane,b,dir,phase:GameRandom.next()*6.28,speed:3+GameRandom.next()*4,
+  const {minSpeed,speedSpread,leftChance}=FishingConfig.swim
+  const dir=GameRandom.next()<leftChance?-1:1
+  const f={size,lane,b,dir,phase:GameRandom.next()*6.28,speed:minSpeed+GameRandom.next()*speedSpread,
    x:entering?(dir>0?-13:113):[26,70,40][lane]+GameRandom.next()*12-6}
   fish.push(f)
   el('fschool').append(b)
@@ -77,7 +78,7 @@ const FishingGame=(()=>{
    if(GameRandom.next()*100>=fishFleeChance)return true
    f.b.disabled=true
    f.b.style.transform=fleeing
-   f.b.animate([{opacity:1},{opacity:0,translate:'180px 73px'}],{duration:420}).onfinish=()=>f.b.remove()
+   f.b.animate([{opacity:1},{opacity:0,translate:'180px 73px'}],{duration:FishingConfig.fleeMs}).onfinish=()=>f.b.remove()
    return false
   })
   if(!full)spawn(roll(),true)
@@ -85,7 +86,7 @@ const FishingGame=(()=>{
   else emptyAt??=spawnAt
  }
  let sceneSound,fightStart,splashed,biteAt
- const flightMs=2000,circleMs=3000
+ const {flightMs,circleMs}=FishingConfig
  function sceneCue(play){
   sceneSound?.source.stop()
   sceneSound=play()
@@ -98,7 +99,7 @@ const FishingGame=(()=>{
   const fraction=Math.max(0,remaining)/(fishFightLimitSeconds*1000)
   bar.firstElementChild.style.clipPath='inset(0 '+(1-fraction)*100+'% 0 0)'
   if(bar.ariaValueNow!==String(seconds))bar.ariaValueNow=String(seconds)
-  if(!energyWarned&&fraction>0&&fraction<=.2){
+  if(!energyWarned&&fraction>0&&fraction<=FishingConfig.energyWarning){
    energyWarned=true
    speak('ใกล้หมดแรงแล้ว สู้ๆนะกัปตัน',[],el('fenergy'))
   }
@@ -127,10 +128,11 @@ const FishingGame=(()=>{
   line.hidden=false;drawLine()
  }
  let lift,jerkStart,rod,hand,captain,reelFrom,swing=0
- const backswing=200,releaseAt=backswing+800,returnTime=480,swimBack=680
+ const {backswing,returnTime,swimBack}=FishingConfig
+ const releaseAt=backswing+FishingConfig.releaseDelayMs
  function rodTip(elapsed=clock-jerkStart){
   if(phase==='cast'){
-   const t=Math.min(1,(clock-castAt)/650)
+   const t=Math.min(1,(clock-castAt)/FishingConfig.castMs)
    const swing=Math.sin(Math.PI*t)*(1-t)
    captain.setAttribute('transform','rotate('+(-10*swing)+' 169 143)')
    hand.setAttribute('transform','rotate('+(-38*swing)+' 380 280)')
@@ -204,7 +206,7 @@ const FishingGame=(()=>{
   const tipPosition=rodTip(),svg=hooked.b.firstElementChild,p=panel.getBoundingClientRect()
   const x=tipPosition.x-p.left,y=tipPosition.y-p.top
   if(phase==='lift'||(phase==='end'&&panel.classList.contains('landed'))){
-   const t=Math.min(1,(clock-lift.start)/900)
+   const t=Math.min(1,(clock-lift.start)/FishingConfig.liftRiseMs)
    const turn=1-Math.pow(1-Math.min(1,t*2),3)
    const rise=t*t*(3-2*t)
    const b=hooked.b
@@ -246,7 +248,7 @@ const FishingGame=(()=>{
    if(result==='timeout')return ask()
    GameSound.answer(result==='hit')
    if(result==='retry'){b.disabled=true;el('fstatus').textContent='ลองอีกครั้ง';return}
-   pull(result==='hit'?-gear.dmg:fishStats[hooked.size].dmg/2)
+   pull(result==='hit'?-gear.dmg:fishStats[hooked.size].dmg*FishingConfig.missDamageRatio)
    if(phase==='fight')ask()
   })
  }
@@ -275,11 +277,11 @@ const FishingGame=(()=>{
    const drift=(i%2?-1:1)*(12+Math.random()*25)
    bubble.animate([{opacity:.95,transform:'translate(-50%,-50%) scale(.5)'},
     {opacity:0,transform:'translate('+drift+'px,-15vh) scale(1.3)'}],
-    {duration:950,delay:i*110,fill:'both'}).onfinish=()=>bubble.remove()
+    {duration:FishingConfig.bubbleMs,delay:i*FishingConfig.bubbleStaggerMs,fill:'both'}).onfinish=()=>bubble.remove()
   }
  }
  function remainingOffset(){
-  return reelOffset*Math.max(0,1-(clock-reelStart)/360)**2
+  return reelOffset*Math.max(0,1-(clock-reelStart)/FishingConfig.reelMs)**2
  }
  // The mouth follows the line; the body pivots around it and the tail follows a beat later.
  function struggle(){
@@ -287,7 +289,7 @@ const FishingGame=(()=>{
   const size=widths[hooked.size]
   const beat=t*17/(1+.09*size)+seed+1.2*Math.sin(3.1*t+seed)
   const burst=(1+Math.sin(3.1*t+seed))*.5
-  const effort=Math.min(1.4,.5+.5*burst+Math.max(0,(squintUntil-clock)/650))
+  const effort=Math.min(1.4,.5+.5*burst+Math.max(0,(squintUntil-clock)/FishingConfig.squintMs))
   const sway=Math.sin(4.2*t+seed+.65*Math.sin(2.3*t))
   const angle=(14*sway+5*effort*Math.sin(beat))/(1+.095*size)
   const reach=Math.min(panel.clientHeight*.034,10+size*3)
@@ -390,7 +392,7 @@ const FishingGame=(()=>{
    GameSound.fishCatch()
    const mouth=new DOMPoint(11,67).matrixTransform(hooked.b.firstElementChild.getScreenCTM())
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-   lift={start:clock-(reduced?900:0),x:mouth.x,y:mouth.y}
+   lift={start:clock-(reduced?FishingConfig.liftRiseMs:0),x:mouth.x,y:mouth.y}
    phase='lift'
    panel.classList.add('landed')
    drawLine()
@@ -415,11 +417,11 @@ const FishingGame=(()=>{
    if(clock-jerkStart>=releaseAt)startLift()
   }else if(phase==='lift'){
    drawLine()
-   if(clock-lift.start>=2200)showResult()
+   if(clock-lift.start>=FishingConfig.liftMs)showResult()
   }else if(phase==='cast'||phase==='fight'){
    if(phase==='cast'){
     drawLine()
-    if(biteAt!==null&&clock-biteAt>=1000)startFight()
+    if(biteAt!==null&&clock-biteAt>=FishingConfig.biteMs)startFight()
    }
    if(phase==='fight'){
     if(checkDeadline())return

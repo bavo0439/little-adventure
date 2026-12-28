@@ -4,7 +4,7 @@ const OverlayQuiz=(()=>{
    for(let level=1;level<=3;level++)item(skill,'ภาพซ้อน',[],{overlay:true,level})
  }
  function draw(base){
-   const side=base.level===3 ? 4 : 3
+   const side=QuestionConfig.overlaySides[base.level-1]
    const reverse=QuestionSettings.get(base.skill).reversible&&pick([true,false])
    const bits=shuffle(Array.from({length:side*side},(_,i)=>1<<i))
    const size=base.level+1

@@ -1,6 +1,5 @@
 const ClockQuiz=(()=>{
- const kinds=[['read'],['late','depart','arrive','duration','dinner','flagBefore','flagAfter','closing'],['early','before','durationOffset','leaveBeforeClose']]
- const flagHours={เช้า:8,เย็น:18}
+ const {kinds,flagHours,cutoff,earlyRange,lateRange}=QuestionConfig.clock
  const time=h=>h===12?'เที่ยงตรง':h+' นาฬิกา'
  const face=h=>h%12||12
  function register(skill){
@@ -13,8 +12,8 @@ const ClockQuiz=(()=>{
    const journey=-hourChanges.reduce((sum,n)=>sum+n,0)
    const limit=start-journey
    // Keep all four departures in one unambiguous part of the day.
-   const range=limit<14?[8,17]:[12,22]
-   const period=limit<14?'ช่วงเช้าถึงบ่าย':'ช่วงเที่ยงถึงค่ำ'
+   const range=limit<cutoff?earlyRange:lateRange
+   const period=limit<cutoff?'ช่วงเช้าถึงบ่าย':'ช่วงเที่ยงถึงค่ำ'
    return {q:text+' ไปถึงตรง'+label+' หรือก่อนหน้านั้นก็ได้ ในตัวเลือก'+period+' ออกจากบ้านเวลาใดจึงจะไปทัน',
      start,journey,range,rule:'by'}
  }

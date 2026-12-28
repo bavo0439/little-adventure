@@ -28,7 +28,7 @@ const IslandFlow = (() => {
   if(o.count===CHEST_SIZE&&s.life>0){
    o.open=true;
    o.coinEarned=o.correctCount===CHEST_SIZE;
-   if(o.coinEarned)CurrencyManager.add('coin',1,s);
+   if(o.coinEarned)CurrencyManager.add('coin',ChestConfig.coinReward,s);
    if(level.heal&&s.life<level.max){s.life++;healed=true}
   }
   return {correct,damage,healed,coinEarned:o.coinEarned===true,sword:o.open===true&&s.n===s.order.length-1,opened:o.open===true,lost:s.life===0&&o.count===CHEST_SIZE}

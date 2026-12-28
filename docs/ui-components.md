@@ -4,6 +4,7 @@
 
 | งาน | จุดเริ่มต้น | สิ่งที่ควรใช้ซ้ำ |
 |---|---|---|
+| หน้าโหลดเกมเรือ | `ui/game-loading.css` | วาง `#loading` ก่อน `[data-game-stage]` ใช้ status, progress และปุ่มลองอีกครั้ง ลบหน้าโหลดเมื่อเกมพร้อม ดู `naval/index.html` และ `minigames/merchant-raid.html` |
 | ปุ่มและปุ่มย้อนกลับ | `ui/dialog.js` | `button(parent,label,act,cls)` เรียก `labelAction` ให้แล้ว ใช้ `menuBack(previous,parent)` สำหรับ Back |
 | ไอคอนบนปุ่ม | `art/buttons.js`, `styles.css` | `labelAction`, `lineIcon` และ `.actionIcon` ตรวจชื่อปุ่มที่มีไอคอนอยู่แล้ว เช่น ฟังอีกครั้ง |
 | หน้าต่างและข้อความ | `ui/dialog.js`, `styles.css` | `box` ใช้กับ `#gate` และแทนที่เนื้อหาเดิม ส่วน `block` ใช้เพิ่มข้อความในองค์ประกอบที่ระบุ ตรวจสไตล์ `dialog button` และ `:focus-visible` |

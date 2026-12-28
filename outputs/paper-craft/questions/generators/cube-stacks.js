@@ -23,7 +23,7 @@ const CubeStacks=(()=>{
    return cells.map(([x,y,...rest])=>[x-x0,y-y0,...rest]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])
  }
  function blocks(level){
-   const n=level===3?4:3, count=2*level+pick([2,3])
+   const n=QuestionConfig.cubeStacks.sides[level-1], count=2*level+pick(QuestionConfig.cubeStacks.extra)
    let cells=[[0,0],[1,0],[0,1]]
    while(cells.length<count)cells.push(pick(border(cells).filter(p=>fits([...cells,p],n))))
    cells=normalize(cells)

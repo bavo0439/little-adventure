@@ -13,7 +13,7 @@ const BoxCountQuiz=(()=>{
  function draw(base,game){
    if(!game.boxCountDeck?.length)game.boxCountDeck=shuffle([true,false])
    const touching=game.boxCountDeck.pop()
-   const blackCount=touching?pick([[1],[1,2],[2,3]][base.level-1]):0
+   const blackCount=touching?pick(QuestionConfig.boxCount.blackCounts[base.level-1]):0
    const model=scene(base.level,blackCount),target=count(model)
    const q=touching?'มีกล่องสีอ่อนกี่กล่องที่มีด้านแนบกับกล่องสีดำ ให้นับแต่ละกล่องครั้งเดียว':'มีกล่องทั้งหมดกี่กล่อง รวมกล่องที่ถูกบังด้วย'
    const why=touching?'นับเฉพาะด้านที่แนบกัน รวมด้านใต้ นับแต่ละกล่องครั้งเดียว':
@@ -27,7 +27,7 @@ const BoxCountQuiz=(()=>{
      'ภาพใดมีกล่องทั้งหมด '+target+' กล่อง รวมกล่องที่ถูกบังด้วย'
    const blackCount=model.stacks.filter(p=>p[3]).length
    const views=[model],seen=new Set([JSON.stringify(model)])
-   for(let attempt=0;attempt<60&&views.length<4;attempt++){
+   for(let attempt=0;attempt<QuestionConfig.boxCount.viewAttempts&&views.length<4;attempt++){
      const candidate=scene(base.level,blackCount),key=JSON.stringify(candidate)
      if(seen.has(key)||count(candidate)===target)continue
      seen.add(key)

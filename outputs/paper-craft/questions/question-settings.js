@@ -1,162 +1,43 @@
-// Independent of voyage saves. A disabled level never changes learned progress.
-const QuestionSettings=(()=>{
- const key='little-adventure.question-settings.v1'
- const levels=[1,2,3]
- const mix={easy:60,normal:60,hard:60}
- const mixStep=10
- const snap=value=>Math.round(value/mixStep)*mixStep
- function weights(mode){
-   const main=mix[mode],rest=100-main
-   if(mode==='easy')return [main,rest,0]
-   if(mode==='hard')return [0,rest,main]
-   if(mode==='normal')return [rest/2,main,rest/2]
-   return null
- }
- function setMix(mode,value){
-   if(!Object.hasOwn(mix,mode)||!Number.isInteger(value)||value<0||value>100)return false
-   mix[mode]=snap(value)
-   return save()
- }
- function mixedLevel(id,mode){
-   const w=weights(mode)
-   if(!w)return null
-   // Roll the global mix first, then substitute only within the selected skill.
-   let roll=GameRandom.next()*100
-   for(const n of levels)if((roll-=w[n-1])<0)return nearest(id,n)
-   return null
- }
- // Shipped capabilities are independent of saved preferences. New skills opt in.
- const shipped={
+// Shipped defaults. Each machine applies its own saved preferences over these.
+// QuestionDefaults ค่าเริ่มต้นของโจทย์เมื่อยังไม่มีค่าที่บันทึกในเครื่อง ค่าที่ผู้เล่นเลือกไว้แล้วมีผลก่อนค่าตั้งต้น
+const QuestionDefaults=Object.freeze({
+ // levels รหัสระดับเรียงจากง่ายไปยาก (ไม่มีหน่วย) ใช้สร้างรายการที่เลือกได้และจำกัดการเลื่อนระดับ ต้องตรงกับคลังโจทย์และตารางน้ำหนัก
+ levels:Object.freeze([1,2,3]),
+ // mix โอกาสสุ่มระดับหลักในแต่ละโหมด (%) เพิ่มแล้วได้ระดับหลักบ่อยขึ้น ก่อนปรับตามระดับที่หมวดนั้นเปิดใช้
+ // easy เน้นระดับ 1 ที่เหลือเป็น 2 ส่วน normal เน้น 2 ที่เหลือแบ่งให้ 1 และ 3 เท่ากัน hard เน้น 3 ที่เหลือเป็น 2
+ mix:Object.freeze({easy:60,normal:60,hard:60}),
+ // mixStep ขนาดก้าวของแถบเลื่อน (จุดเปอร์เซ็นต์) เพิ่มแล้วเลือกได้หยาบขึ้นและค่าที่อ่านมาจะถูกปัดตามขั้น ควรใช้จำนวนบวกที่หาร 100 ลงตัว
+ mixStep:10,
+ // master สวิตช์เริ่มต้นของแต่ละหมวด true ให้ร่วมสุ่มเมื่อมีระดับเปิดอยู่ false ปิดหมวดจนกว่าจะเปิดเอง
+ master:true,
+ // Keys ending in Support enable the corresponding switch.
+ // shipped จับคู่รหัส Skill กับความสามารถรายหมวด สวิตช์ไม่มีหน่วย true คือเปิด false หรือไม่ระบุคือปิด
+ // seriesSupport อนุญาตชุดต่อเนื่อง reversibleSupport อนุญาตถามย้อนกลับ negationSupport อนุญาตคำถามปฏิเสธ ต้องมีตัวสร้างรองรับด้วย
+ // reversible และ negation เลือกว่าจะเริ่มเปิดโหมดย้อนกลับและปฏิเสธหรือไม่ มีผลเฉพาะเมื่อเปิดความสามารถนั้น
+ shipped:Object.freeze({
+   // ฟังเรื่อง เปิดให้ใช้เรื่องเดียวถามหลายข้อต่อเนื่องได้
    [Skill.listeningSeries]:{seriesSupport:true},
+   // นับกล่อง รองรับและเปิดถามย้อนกลับ เช่น ให้จำนวนแล้วเลือกภาพ
    [Skill.boxCount]:{reversibleSupport:true,reversible:true},
+   // มุมมองด้านหลัง รองรับและเปิดโจทย์ย้อนกลับตั้งแต่เริ่ม
    [Skill.backView]:{reversibleSupport:true,reversible:true},
+   // มุมมองหลายด้าน รองรับและเปิดสลับทิศทางคำถาม
    [Skill.perspective]:{reversibleSupport:true,reversible:true},
+   // กล่องและด้านที่ถูกต้อง อนุญาตให้เลือกย้อนกลับ แต่เริ่มปิดไว้
    [Skill.cube]:{reversibleSupport:true},
+   // พับกระดาษ อนุญาตให้เลือกย้อนกลับ แต่เริ่มปิดไว้
    [Skill.paperFold]:{reversibleSupport:true},
+   // ภาพกระจก อนุญาตให้เลือกย้อนกลับ แต่เริ่มปิดไว้
    [Skill.mirror]:{reversibleSupport:true},
+   // ภาพสะท้อนน้ำ อนุญาตให้เลือกย้อนกลับ แต่เริ่มปิดไว้
    [Skill.water]:{reversibleSupport:true},
+   // เทียบสิ่งของ เลือกได้ทั้งสองแบบ เริ่มเปิดย้อนกลับและปิดคำถามปฏิเสธ
    [Skill.equivalence]:{reversibleSupport:true,negationSupport:true,reversible:true,negation:false},
+   // ภาพซ้อน รองรับและเปิดย้อนกลับตั้งแต่เริ่ม
    [Skill.overlay]:{reversibleSupport:true,reversible:true},
+   // ระดับน้ำ เปิดย้อนกลับ ส่วนปฏิเสธปิดทั้งการรองรับและค่าเริ่มต้น เปลี่ยน negation อย่างเดียวจึงยังไม่มีผล
    [Skill.waterLevel]:{reversibleSupport:true,negationSupport:false,reversible:true,negation:false},
+   // เงา รองรับและเริ่มเปิดคำถามปฏิเสธ เช่น ให้เลือกสิ่งที่ไม่มีในภาพ
    [Skill.shadow]:{negationSupport:true,negation:true}
- }
- const global=Object.freeze(Object.fromEntries(activeSkillIds.map(id=>[id,Object.freeze({
-   reversibleSupport:shipped[id]?.reversibleSupport??false,
-   seriesSupport:shipped[id]?.seriesSupport??false,
-   negationSupport:shipped[id]?.negationSupport??false
- })])))
- function supports(id,feature){return global[id]?.[feature+'Support']===true}
- function flag(id,feature,value){
-   if(!supports(id,feature))return false
-   return typeof value==='boolean'?value:shipped[id]?.[feature]??false
- }
- const options=new Map()
- let lastSaved, persisted=true
- function apply(stored){
-   for(const mode of Object.keys(mix)){
-     const n=stored?.mix?.[mode]
-     mix[mode]=Number.isInteger(n)&&n>=0&&n<=100?snap(n):60
-   }
-   for(const id of activeSkillIds){
-     const entry=stored?.[id]
-     const allowed=levels.filter(level=>Array.isArray(entry?.levels)&&entry.levels.includes(level))
-     // Older saves used "reverse". An explicitly empty levels array disables the skill.
-     // Old saves wrote false placeholders before either switch existed.
-     const legacy=id===Skill.equivalence&&entry&&!stored.equivalenceFlags
-     const reversible=legacy?undefined:entry?.reversible??entry?.reverse
-     // Preserve references held by an open settings panel.
-     const config=options.get(id)||{}
-     const disabled=Array.isArray(entry?.levels)&&entry.levels.length===0
-     config.master=entry?.master!==false
-     config.levels=allowed.length||disabled?allowed:levels.slice()
-     config.reversible=flag(id,'reversible',reversible)
-     config.negation=flag(id,'negation',legacy?undefined:entry?.negation)
-     options.set(id,config)
-   }
- }
- function refresh(){
-   try{
-     const raw=localStorage.getItem(key)
-     if(raw===lastSaved)return
-     apply(JSON.parse(raw))
-     lastSaved=raw
-     persisted=true
-   }catch{return}
-   if(typeof window!=='undefined')window.dispatchEvent(new Event('question-settings-changed'))
- }
- apply(null)
- refresh()
- if(typeof window!=='undefined'){
-   window.addEventListener('storage',event=>{
-     if(event.key===key||event.key===null)refresh()
-   })
-   window.addEventListener('pageshow',refresh)
-   window.addEventListener('focus',refresh)
- }
- function save(){
-   try{
-     const raw=JSON.stringify({...Object.fromEntries(options),mix,equivalenceFlags:1})
-     localStorage.setItem(key,raw)
-     lastSaved=raw
-     persisted=true
-     return true
-   }
-   catch{persisted=false;return false}
- }
- function toggle(id,level){
-   const config=options.get(id)
-   if(!levels.includes(level))return false
-   if(config.levels.includes(level)){
-     config.levels=config.levels.filter(n=>n!==level)
-   }else config.levels.push(level)
-   save()
-   return true
- }
- function setReverse(id,value){
-   if(supports(id,'reversible')){options.get(id).reversible=!!value;save()}
- }
- function setNegation(id,value){
-   if(supports(id,'negation')){options.get(id).negation=!!value;save()}
- }
- function setAllMasters(value){
-   for(const config of options.values())config.master=value
-   return save()
- }
- function toggleMaster(id){
-   const config=options.get(id)
-   config.master=!config.master
-   return save()
- }
- // Only the synchronous Advanced category preview bypasses the saved master.
- let previewId=null
- function previewCategory(id,draw){
-   const previous=previewId
-   previewId=id
-   try{return draw(id)}finally{previewId=previous}
- }
- function enabled(id){
-   const config=options.get(id)
-   return !!(config?.levels.length&&(config.master||id===previewId))
- }
- function enabledSkills(){return activeSkillIds.filter(enabled)}
- function nearest(id,requested){
-   if(!enabled(id))return null
-   const allowed=options.get(id).levels
-   if(allowed.includes(requested))return requested
-   const distance=Math.min(...allowed.map(n=>Math.abs(n-requested)))
-   const matches=allowed.filter(n=>Math.abs(n-requested)===distance)
-   return matches.length===1?matches[0]:pick(matches)
- }
- function randomDifficulty(id){
-   if(!enabled(id))return null
-   return ['easy','normal','hard'][pick(options.get(id).levels)-1]
- }
- // console.table(QuestionSettings.report()) shows this browser's effective values.
- function report(){
-   return activeSkillIds.map(id=>{
-     const {master,levels,reversible,negation}=options.get(id)
-     return {category:skills[id],...global[id],master,reversible,negation,levels:levels.slice().sort().join(',')}
-   })
- }
- return {global,report,weights,setMix,mixStep,mixedLevel,get:id=>options.get(id),get persisted(){return persisted},supports,enabled,enabledSkills,previewCategory,setAllMasters,toggleMaster,toggle,setReverse,setNegation,nearest,randomDifficulty,save,refresh}
-})()
+ })
+});

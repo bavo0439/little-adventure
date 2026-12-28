@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="เรือกรรเชียงไม้คลาสสิกทรงเพรียว">
+  <defs>
+    <linearGradient id="dinghyA-hullGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3963c"/>
+      <stop offset="52%" stop-color="#c87222"/>
+      <stop offset="100%" stop-color="#964716"/>
+    </linearGradient>
+    <linearGradient id="dinghyA-innerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c3e18"/>
+      <stop offset="45%" stop-color="#9f5623"/>
+      <stop offset="100%" stop-color="#b76a2e"/>
+    </linearGradient>
+    <linearGradient id="dinghyA-railGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7d594"/>
+      <stop offset="100%" stop-color="#c87d32"/>
+    </linearGradient>
+  </defs>
+
+  <g data-layer="shadow">
+    <ellipse cx="302" cy="274" rx="236" ry="20" fill="#0b3650" opacity="0.24"/>
+    <ellipse cx="302" cy="272" rx="190" ry="12" fill="#0b3650" opacity="0.18"/>
+  </g>
+
+  <g data-layer="rear" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear oar angled above rear gunwale (clear of cargo area) -->
+    <g>
+      <path d="M276 116 L142 54" stroke="#6d3310" stroke-width="11"/>
+      <path d="M276 116 L142 54" stroke="#c87d32" stroke-width="6"/>
+      <path d="M150 58 L98 30 Q84 23 76 37 Q70 49 85 56 L140 66 Z" fill="#e6b66a" stroke="#6d3310" stroke-width="3.2"/>
+      <path d="M138 56 L86 35" stroke="#fff0c9" stroke-width="2" opacity="0.7"/>
+    </g>
+    <!-- Rear hull gunwale -->
+    <path d="M44 134 Q130 98 302 96 Q470 98 558 122 L532 152 Q420 128 302 128 Q170 128 68 158 Z" fill="url(#dinghyA-railGrad)" stroke="#6d3310" stroke-width="4"/>
+    <!-- Interior floor visible from slight top angle -->
+    <path d="M68 158 Q168 118 302 118 Q438 118 532 146 L502 214 Q410 232 302 232 Q186 232 96 212 Z" fill="url(#dinghyA-innerGrad)" stroke="#6d3310" stroke-width="3.2"/>
+    <!-- Floorboard planks -->
+    <path d="M108 154 Q298 134 494 152" fill="none" stroke="#6d3310" stroke-width="2.2" opacity="0.65"/>
+    <path d="M98 176 Q298 158 504 174" fill="none" stroke="#6d3310" stroke-width="2.2" opacity="0.65"/>
+    <path d="M106 198 Q298 184 494 196" fill="none" stroke="#6d3310" stroke-width="2.2" opacity="0.65"/>
+    <!-- Wooden bench seats (stern & bow edges only) -->
+    <rect x="86" y="132" width="44" height="58" rx="7" fill="#d9943e" stroke="#6d3310" stroke-width="2.6"/>
+    <rect x="466" y="132" width="40" height="50" rx="7" fill="#d9943e" stroke="#6d3310" stroke-width="2.6"/>
+    <!-- Brass oarlock rear -->
+    <circle cx="276" cy="112" r="6" fill="#ffcf48" stroke="#6d3310" stroke-width="2.5"/>
+  </g>
+
+  <!-- Empty cargo layer for 4x2 items: rows y=108,146 cols x=175,255,335,415 -->
+  <g data-layer="cargo" id="dinghyA-cargo"></g>
+
+  <g data-layer="front" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer sleek hull body -->
+    <path d="M40 136 Q130 186 302 188 Q468 188 564 126 Q550 202 486 244 Q414 270 302 270 Q176 270 104 242 Q56 212 40 136 Z" fill="url(#dinghyA-hullGrad)" stroke="#6d3310" stroke-width="4.5"/>
+    <!-- Upper warm paper highlight band -->
+    <path d="M52 152 Q138 198 302 200 Q462 200 550 142 Q536 174 510 198 Q420 220 302 220 Q178 220 84 198 Q62 178 52 152 Z" fill="#f0a84c" opacity="0.58"/>
+    <!-- Horizontal plank seams -->
+    <path d="M62 188 Q170 222 302 222 Q434 222 536 184" fill="none" stroke="#7f3d16" stroke-width="2.6" opacity="0.72"/>
+    <path d="M88 222 Q188 248 302 248 Q416 248 506 220" fill="none" stroke="#7f3d16" stroke-width="2.6" opacity="0.72"/>
+    <!-- Lower keel shadow -->
+    <path d="M108 244 Q202 268 302 268 Q402 268 486 242 Q410 258 302 258 Q194 258 108 244 Z" fill="#6d3310" opacity="0.34"/>
+    <!-- Vertical ribs -->
+    <path d="M168 184 L172 254 M254 192 L254 266 M348 192 L348 266 M432 182 L428 254" fill="none" stroke="#7f3d16" stroke-width="2" opacity="0.45"/>
+    <!-- Front curved gunwale rim -->
+    <path d="M38 134 Q130 184 302 186 Q468 186 566 122 L560 138 Q468 200 302 200 Q132 198 44 150 Z" fill="url(#dinghyA-railGrad)" stroke="#6d3310" stroke-width="4"/>
+    <!-- Rim specular highlight -->
+    <path d="M56 142 Q142 188 302 190 Q456 190 546 132" fill="none" stroke="#fff5db" stroke-width="3" opacity="0.72"/>
+    <!-- Bow metal cap & stern cap -->
+    <path d="M542 126 Q558 122 566 122 Q562 134 548 142 Z" fill="#ffcf48" stroke="#6d3310" stroke-width="2.5"/>
+    <path d="M38 134 Q48 132 58 138 L52 152 Q44 148 40 142 Z" fill="#ffcf48" stroke="#6d3310" stroke-width="2.5"/>
+    <!-- Rope bow loop -->
+    <path d="M538 156 Q554 176 534 192" fill="none" stroke="#f7e8c4" stroke-width="5"/>
+    <path d="M538 156 Q554 176 534 192" fill="none" stroke="#85501f" stroke-width="1.8" stroke-dasharray="4 4"/>
+    <!-- Front oar tucked low along exterior hull -->
+    <circle cx="298" cy="193" r="6.5" fill="#ffcf48" stroke="#6d3310" stroke-width="2.5"/>
+    <path d="M298 193 L148 256" stroke="#6d3310" stroke-width="11"/>
+    <path d="M298 193 L148 256" stroke="#c87d32" stroke-width="6"/>
+    <path d="M156 252 L98 268 Q80 272 78 286 Q76 298 96 296 L154 274 Z" fill="#e6b66a" stroke="#6d3310" stroke-width="3.2"/>
+    <path d="M148 262 L92 284" stroke="#fff0c9" stroke-width="2" opacity="0.72"/>
+    <!-- Stern wood badge -->
+    <rect x="386" y="210" width="22" height="10" rx="4" fill="#2e9b88" stroke="#184f46" stroke-width="2"/>
+  </g>
+</svg>

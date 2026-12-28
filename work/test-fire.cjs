@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({assert});
 const read=f=>fs.readFileSync('outputs/paper-craft/'+f,'utf8');
-for(const f of ['core/config.js','core/random.js','questions/math/math-choices.js','questions/math/math-generator.js','questions/math/math-engine.js','battle/fire-math.js','art/fireballs.js','battle/fire-fight.js'])vm.runInContext(read(f),ctx);
+for(const f of ['core/config.js','battle/config.js','core/random.js','questions/math/config.js','questions/math/math-choices.js','questions/math/math-generator.js','questions/math/math-engine.js','battle/fire-math.js','art/fireballs.js','battle/fire-fight.js'])vm.runInContext(read(f),ctx);
 vm.runInContext(`
 for(const [mode,limit,base,count] of [['easy',10,8000,4],['normal',12,7000,4],['hard',12,6000,4]]){
  const kinds=new Set();

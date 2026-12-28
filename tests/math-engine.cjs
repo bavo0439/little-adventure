@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const ctx=vm.createContext({})
-for(const file of ['core/random','questions/math/math-choices','questions/math/math-generator','questions/math/math-engine']){
+for(const file of ['core/random','questions/math/config','questions/math/math-choices','questions/math/math-generator','questions/math/math-engine']){
  vm.runInContext(fs.readFileSync('outputs/paper-craft/'+file+'.js','utf8'),ctx)
 }
 const engine=vm.runInContext('GameRandom.reset(501); MathEngine',ctx)
@@ -33,7 +33,7 @@ for(const [mode,min,max] of [['groups',0,10],['count',1,10],['story',0,15],['pos
 // Supply the digits directly to exercise swaps without relying on a lucky seed.
 function subtraction(digits,operands){
  const isolated=vm.createContext({digits:[...digits],operands})
- for(const file of ['core/random','questions/math/math-choices','questions/math/math-generator']){
+ for(const file of ['core/random','questions/math/config','questions/math/math-choices','questions/math/math-generator']){
    vm.runInContext(fs.readFileSync('outputs/paper-craft/'+file+'.js','utf8'),isolated)
  }
  return vm.runInContext(`

@@ -6,7 +6,7 @@
      return {q:'ภาพใดอยู่ด้าน'+directions[start]+'ของ'+p[4].name,visual,...pictures(p.slice(0,4),start),
        why:p[start].name+'อยู่ด้าน'+directions[start]+'ของ'+p[4].name}
    }
-   const turn=rotation??pick([-1,1])*(level===2?1:pick([2,3]));
+   const turn=rotation??pick([-1,1])*(level===2?1:pick(QuestionConfig.direction.hardTurns));
    const k=(start+turn+4)%4;
    const steps=range(Math.abs(turn)+1).map(i=>directions[(start+i*Math.sign(turn)+4)%4]);
    return {q:'หมุนลูกศรไปทาง'+(turn>0?'ขวา':'ซ้าย')+'ทีละหนึ่งในสี่รอบ '+Math.abs(turn)+' ครั้ง จะชี้ไปทางไหน',
@@ -15,7 +15,7 @@
  function sequence(level,p,count){
      const start=random(4);
      return level===1?shuffle(range(4)).map(i=>direction(level,p,i)):
-       shuffle(level===2?[-1,1,2]:[-2,1,3]).map(turn=>direction(level,p,start,turn))
+       shuffle(QuestionConfig.direction.seriesTurns[level-1]).map(turn=>direction(level,p,start,turn))
  }
  VisualQuestions.define(Skill.direction,direction,sequence)
 })();

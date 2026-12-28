@@ -11,7 +11,8 @@ const QuestionEngine=(()=>{
        if(!Number.isInteger(level))throw RangeError('Unknown difficulty')
      }
      if(series){
-       if(count!==undefined&&(!Number.isInteger(count)||count<2||count>5))throw RangeError('Series size must be 2–5');
+       const sizes=QuestionConfig.practiceSizes;
+       if(count!==undefined&&!sizes.includes(count))throw RangeError('Series size must be '+sizes[0]+'–'+sizes.at(-1));
        return QuestionSeries.create(typeof category==='string'?Skill[category]:category,{level,count})
      }
      id=category
@@ -19,7 +20,7 @@ const QuestionEngine=(()=>{
    const skill=typeof id==='string'?Skill[id]:id;
    const entry=QuestionRegistry.get(skill);
    if(!QuestionSettings.enabled(skill))return null;
-   for(let attempt=0;attempt<5;attempt++){
+   for(let attempt=0;attempt<QuestionConfig.generationAttempts;attempt++){
      const template=chooseTemplate(skill,excluded,level);
      if(!template)return null;
      try{

@@ -1,9 +1,9 @@
 function rollSkullBonuses(){
- const amount=()=>3+GameRandom.integer(3);
+ const amount=({min,max}=ChestConfig.bonus)=>min+GameRandom.integer(max-min+1);
  return GameRandom.shuffle([
   {name:'Small Bonus',food:amount(),coin:0},
   {name:'Medium Bonus',food:amount(),coin:amount()},
-  {name:'Large Bonus',food:0,coin:5+GameRandom.integer(6)}
+  {name:'Large Bonus',food:0,coin:amount(ChestConfig.largeCoinBonus)}
  ])
 }
 
@@ -45,7 +45,7 @@ function chestLoss(onDone){
    end.querySelector('div').textContent=message;
    showLoss()
  }
- speak(message,[],null,null,600)
+ speak(message,[],null,null,ChestConfig.speechMs)
 }
 function chestRun(onDone=null){
  if(FreeSail.active)return FreeSail.chest(land.i);
@@ -69,7 +69,7 @@ function chestRun(onDone=null){
  function narrate(id,lines,next){
    box('',[]);
    const fairy=chestFairy(gate);
-   const reading=chestReading(o,id,done=>speakLines(lines,600,fairy,done));
+   const reading=chestReading(o,id,done=>speakLines(lines,ChestConfig.speechMs,fairy,done));
    const open=button(gate,'เปิดหีบ',next);
    if(onDone)menuBack(onDone);
    reading(busy=>open.disabled=busy)
@@ -108,7 +108,7 @@ function chestRun(onDone=null){
        if(result.coinEarned)TreasureArt.celebrate(gate);
        gate.scrollTop=0;ChestSound.play(result.coinEarned);
        const next=gate.querySelector('button');
-       next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coinEarned)},1800)
+       next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coinEarned)},ChestConfig.giftDelayMs)
      }
    },symbol,null,o,onDone)
  }

@@ -1,5 +1,6 @@
 const JumpingFish=(()=>{
  function create(canvas){
+ const timing=FishingConfig.jump
  const g=canvas.getContext('2d')
  g.scale(2,2)
  let time=0,start=0,timer,frame,fish,active=false
@@ -38,7 +39,7 @@ function draw(f){
    const d=Math.random()<.5?1:-1
    const w=106+Math.random()*54
    fish={x:150-d*w/2+Math.random()*24-12,y:132+Math.random()*20,d,w,h:57+Math.random()*36,
-     color:colors[Math.floor(Math.random()*3)],duration:.95+Math.random()*.25,start:0}
+     color:colors[Math.floor(Math.random()*colors.length)],duration:timing.minSeconds+Math.random()*timing.secondsSpread,start:0}
    start=performance.now()
    paint(start)
  }
@@ -48,7 +49,7 @@ function draw(f){
    if(time<fish.duration*1.75){
      draw(fish)
      frame=requestAnimationFrame(paint)
-   }else timer=setTimeout(jump,450+Math.random()*1500)
+   }else timer=setTimeout(jump,timing.minDelayMs+Math.random()*timing.delaySpreadMs)
  }
  function show(point,view){
    const scale=view.w/view.width

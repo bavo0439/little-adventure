@@ -61,7 +61,7 @@ const Listening=(()=>{
  }
  function series(base,chest=false,size=null){
    const {story,main,facts}=base.topic==='pack'?pack(base.level):food(base.level);
-   const count=size??(chest?num(2,3):num(3,5));
+   const count=size??(chest?num(QuestionConfig.storySizes[0],QuestionConfig.storySizes.at(-1)):num(QuestionConfig.listeningPracticeMin,QuestionConfig.practiceSizes.at(-1)));
    const follow=shuffle(facts);
    // Include a spatial question even in a two-question packing set.
    if(base.topic==='pack'&&!follow.slice(0,count-1).some(q=>q.a.some(v=>isNaN(Number(v))))){

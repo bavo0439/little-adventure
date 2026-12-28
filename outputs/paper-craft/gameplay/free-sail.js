@@ -31,12 +31,12 @@ const FreeSail=(()=>{
   if(o.open)return hint('เปิดหีบนี้แล้ว');
   const first=!hasDragonSword(state);
   o.open=true;
-  CurrencyManager.add('coin',1,state);
+  CurrencyManager.add('coin',ChestConfig.coinReward,state);
   TreasureArt.setMap(nodes[i].querySelector('.chest'),true);
   save();hint();ChestSound.play();
   box('เปิดหีบสมบัติแล้ว',[]);
   TreasureArt.celebrate(gate);
-  setTimeout(()=>{gate.close();showCoinGift(first)},1800)
+  setTimeout(()=>{gate.close();showCoinGift(first)},ChestConfig.giftDelayMs)
  }
  return {active,hintText,destinations,chest}
 })();

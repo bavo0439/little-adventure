@@ -23,7 +23,7 @@ const FoldSymmetryQuiz=(()=>{
    }
  }
  function variant(kind,error,level,len,sign,t){
-   const step=[0,.32,.24,.18][level]
+   const step=QuestionConfig.foldSymmetry.step[level]
    const wide=kind==='kite'||kind==='notch'
    const p=wide?pick([.60,.65,.68]):pick([.30,.34,.38])
    // Move one or both endpoints along the boundary, never off the paper.
@@ -35,7 +35,7 @@ const FoldSymmetryQuiz=(()=>{
    // A straight segment crosses the crease. Bit 1 changes the motif,
    // bit 2 tilts the segment while keeping its endpoints inside the diamond.
    const center=pick([.42,.48,.54])
-   const tilt=(error&2)?pick([-1,1])*[0,.18,.14,.10][level]:0
+   const tilt=(error&2)?pick([-1,1])*QuestionConfig.foldSymmetry.tilt[level]:0
    const lines=[[1,-1].map(s=>{
      const u=center+s*tilt
      return [sign*u*len,s*(1-u)*len]

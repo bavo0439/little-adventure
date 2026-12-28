@@ -2,7 +2,7 @@
 const Advanced=(()=>{
  const params=typeof location==='undefined'?null:new URLSearchParams(location.search);
  const active=params?.get('advanced')==='1'&&!FreeSail.active;
- const size=10;
+ const size=QuestionConfig.previewCount;
  // Carry only known menu names across isolated demo sessions.
  const from=params?.get('from')||'start';
  const demo=params?.get('returnDemo')==='1';
@@ -45,19 +45,12 @@ const Advanced=(()=>{
    button(list,'⚓ Royal Navy Clash',()=>{
      location.href='naval/index.html?advanced=1&miniGames=1'+origin(from,demo)
    });
+   button(list,'📦 ปล้นเรือสินค้า',()=>{
+     location.href='minigames/merchant-raid.html?advanced=1&miniGames=1'+origin(from,demo)
+   });
    menuBack(home)
  }
- const rewards=[
-   ['chocolate-cone','ไอศกรีมช็อกโกแลต',10],
-   ['corn','ข้าวโพด',15],
-   ['chocolate-donut','โดนัทช็อกโกแลต',20],
-   ['excavator','รถตักสีเหลือง',30],
-   ['toy-target','ปืนของเล่น / Kidzoona',50],
-   ['monster-truck-box','กล่องรถบิ๊กฟุต',100],
-   ['robot-kit-box','กล่องหุ่นยนต์กันดั้ม',150],
-   ['water-slide','สไลเดอร์น้ำ',200],
-   ['passenger-jet','เครื่องบิน',1000]
- ];
+ const rewards=AdvancedRewards;
  // Keep the Advanced wallet and unclaimed items in one isolated write.
  const rewardKey='little-adventure.advanced.rewards.v1';
  function rewardExchange(chest=false,selected=null,message=''){
@@ -68,7 +61,7 @@ const Advanced=(()=>{
    let wallet,previous;
    try{
      previous=localStorage.getItem(rewardKey);
-     wallet=previous===null?{gold:2000,items:{}}:JSON.parse(previous);
+     wallet=previous===null?{gold:UiConfig.advancedStartingGold,items:{}}:JSON.parse(previous);
      const valid=n=>Number.isSafeInteger(n)&&n>=0;
      if(!valid(wallet.gold)||!wallet.items||wallet.items.constructor!==Object||
         !Object.values(wallet.items).every(valid))throw Error();
@@ -157,15 +150,15 @@ const Advanced=(()=>{
  }
  function home(){
    clearTimeout(memoryTimer);
-   box('Advanced · ทดสอบเกม',[]);
+   box('Advanced · ทดสอบเกม v'+GAME_VERSION,[]);
    gate.classList.add('book');
    block(gate,'total','โหมดทดสอบแยกจากเซฟเกมหลัก');
    const list=block(gate,'levelList','');
    button(list,'Mini Games',miniGames);
    button(list,'Shops',()=>CurrencyTrading.open(home));
    button(list,'🎁 แลกรางวัล',()=>rewardExchange());
-   button(list,'สุ่มคละทุกหมวด · 10 ข้อ',()=>gallery(null));
-   button(list,'เลือกหมวดโจทย์ · 10 ข้อ',categories);
+   button(list,'สุ่มคละทุกหมวด · '+size+' ข้อ',()=>gallery(null));
+   button(list,'เลือกหมวดโจทย์ · '+size+' ข้อ',categories);
    button(list,'⚙ Settings · ตั้งค่าโจทย์',()=>overview());
    const fps=button(list,'',()=>{FpsMonitor.toggle();refreshFps()});
    function refreshFps(){
@@ -310,12 +303,13 @@ const Advanced=(()=>{
      const id=ids[result.length];
      if(skill===Skill.listeningSeries){
        const left=size-result.length;
-       const count=left>5?pick([2,3,4,5].filter(n=>left-n>=2)):left;
+       const sizes=QuestionConfig.practiceSizes;
+       const count=left>sizes.at(-1)?pick(sizes.filter(n=>left-n>=sizes[0])):left;
        result.push(...QuestionEngine.generate({category:id,series:true,count,difficulty:QuestionSettings.randomDifficulty(id)}));
        continue
      }
      let q,key;
-     for(let attempt=0;attempt<20;attempt++){
+     for(let attempt=0;attempt<QuestionConfig.previewAttempts;attempt++){
        q=QuestionEngine.generate({category:id,difficulty:QuestionSettings.randomDifficulty(id)});
        if(!q)return result;
        key=JSON.stringify([q.q,q.story,q.visual,q.memory,q.steps,q.scene,q.child,q.waterLevel&&q.views,q.grid,q.foldSymmetry&&q.views,q.shadow,q.model,q.cells,q.stickers,q.paper,q.a]);
@@ -353,7 +347,7 @@ const Advanced=(()=>{
        groups.push(sync);sync()
      }
    }
-   group('ระดับ',[1,2,3].map(n=>[n,String(n)]),n=>config.levels.includes(n),n=>QuestionSettings.toggle(skill,n));
+   group('ระดับ',QuestionDefaults.levels.map(n=>[n,String(n)]),n=>config.levels.includes(n),n=>QuestionSettings.toggle(skill,n));
    if(QuestionSettings.supports(skill,'reversible')){
      group('คำถามย้อนกลับ',[[true,'Enabled'],[false,'Disabled']],v=>config.reversible===v,v=>QuestionSettings.setReverse(skill,v))
    }
@@ -374,7 +368,7 @@ const Advanced=(()=>{
    gate.querySelector('p').remove();
    const tools=block(gate,'testTools','');
    const title=block(tools,'testTitle','');
-   const generate=button(tools,'สุ่มใหม่ 10 ข้อ',drawBatch);
+   const generate=button(tools,'สุ่มใหม่ '+size+' ข้อ',drawBatch);
    menuBack(previous,tools);
    if(skill!==null)settings(tools,skill,drawBatch);
    const list=block(gate,'testList','');
@@ -396,7 +390,7 @@ const Advanced=(()=>{
  }
  function card(list,q,index){
    const panel=block(list,'testCard','');
-   block(panel,'topic',(index+1)+' / 10 · '+skills[q.skill]+' · ระดับ '+q.level+((q.reverse||q.fromBack)?' · ย้อนกลับ':''));
+   block(panel,'topic',(index+1)+' / '+size+' · '+skills[q.skill]+' · ระดับ '+q.level+((q.reverse||q.fromBack)?' · ย้อนกลับ':''));
    if(q.story)block(panel,'testStory',q.story);
    if(q.memory)quizPicture(panel,q.memory,q.skill,q.referenceIcons);
    const prompt=q.q+(q.exactPicture?' เลือกภาพที่ตรงทุกรายละเอียด':'');
@@ -427,7 +421,7 @@ const Advanced=(()=>{
  function chestMenu(){
    box('ทดสอบเปิดหีบสมบัติ',[]);
    gate.classList.add('book');
-   block(gate,'total','เริ่มหลังชนะผู้เฝ้าเกาะ · ตอบ 5 ข้อ');
+   block(gate,'total','เริ่มหลังชนะผู้เฝ้าเกาะ · ตอบ '+CHEST_SIZE+' ข้อ');
    const list=block(gate,'levelList','');
    for(const [id,level] of Object.entries(levels))button(list,level.name,()=>startChest(id));
    menuBack(home)

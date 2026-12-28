@@ -4,13 +4,14 @@ function progress(skill){
 function record(q,right){
  if(!q.id)return;
  const p=progress(q.skill);
- p.recent=[q.id,...p.recent.filter(id=>id!==q.id)].slice(0,12);
+ p.recent=[q.id,...p.recent.filter(id=>id!==q.id)].slice(0,QuestionConfig.recentTemplates);
  p.miss=p.miss.filter(m=>m.id!==q.id);
  if(!right)p.miss.push({id:q.id,round:state.crew.round});
  p.last.push(Number(right));
- if(p.last.length===10){
+ const {window:sampleSize,promote,demote}=QuestionConfig.progress;
+ if(p.last.length===sampleSize){
    const total=p.last.reduce((a,b)=>a+b,0);
-   p.level=Math.min(3,Math.max(1,p.level+(total>=8?1:total<=4?-1:0)));
+   p.level=Math.min(QuestionDefaults.levels.at(-1),Math.max(QuestionDefaults.levels[0],p.level+(total>=promote?1:total<=demote?-1:0)));
    p.last=[]
  }
 }

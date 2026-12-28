@@ -1,6 +1,6 @@
 // A patrol owns its coordinates and route. It never reveals fog or moves the camera.
 const RoyalNavy=(()=>{
- const spawnDistance=1000,range=800,retreatDistance=300,clashDistance=75;
+ const {spawnDistance,range,retreatDistance,clashDistance,maxFlees}=NavyPatrolConfig;
  let fleet=[],frame,last,nextRoute,offshore,lanes,player;
  const navigable=(x,y)=>safe(x,y)&&offshore.clear(x,y);
  const routes=createSeaRoutes(navigable);
@@ -23,7 +23,7 @@ const RoyalNavy=(()=>{
    const [art,w,h]=type===large_royal_navy?['flagship',336,264]:
      type===small_royal_navy?['cutter',224,208]:['brig',272,224];
    direction.insertAdjacentHTML('beforeend','<g class="bob"><image href="./art/royal-navy/'+art+'.svg" x="'+(-w/2)+'" y="'+(-h*254/280)+'" width="'+w+'" height="'+h+'"/></g>');
-   for(const part of $('direction').querySelectorAll(':scope > use,:scope > .bowWash')){
+   for(const part of $('direction').querySelectorAll(':scope > use,:scope > .bowRipple')){
      direction.append(part.cloneNode(true))
    }
    vessel.append(direction);
@@ -39,17 +39,17 @@ const RoyalNavy=(()=>{
  function patrol(pos){
    const angle=Math.random()*2*Math.PI;
    let best,span=0;
-   for(let i=0;i<16;i++){
-     const heading=angle+i*Math.PI/8;
+   for(let i=0;i<NavyPatrolConfig.patrolHeadings;i++){
+     const heading=angle+i*2*Math.PI/NavyPatrolConfig.patrolHeadings;
      const dx=Math.cos(heading),dy=Math.sin(heading);
      let p=pos;
-     for(let d=20;d<=600;d+=20){
+     for(let d=NavyPatrolConfig.patrolStep;d<=NavyPatrolConfig.patrolRadius;d+=NavyPatrolConfig.patrolStep){
        const q={x:pos.x+dx*d,y:pos.y+dy*d};
        if(!routes.visible(p,q))break;
        p=q;
        if(d>span){span=d;best=q}
      }
-     if(span>=300)break
+     if(span>=NavyPatrolConfig.minPatrolSpan)break
    }
    return best?[best]:[]
  }
@@ -87,11 +87,11 @@ const RoyalNavy=(()=>{
        boat.target=route?player:null;
        if(route)boat.route=route;
        else if(!boat.route.length)boat.route=patrol(pos);
-       boat.retry=now+(route?100:500)
+       boat.retry=now+(route?NavyPatrolConfig.routeRefreshMs:NavyPatrolConfig.routeRetryMs)
      }else{
        if(boat.route.length)continue;
        boat.route=patrol(pos);
-       boat.retry=boat.route.length?0:now+500
+       boat.retry=boat.route.length?0:now+NavyPatrolConfig.routeRetryMs
      }
      boat.vessel.classList.toggle('moving',!!boat.route.length);
      break
@@ -107,12 +107,12 @@ const RoyalNavy=(()=>{
      if(!route.length)vessel.classList.toggle('moving',false)
    }
    // Include the hull and wake so they don't disappear at the viewport edge.
-   if(cam&&(Math.abs(pos.x-cam.cx)>cam.width/2+120||Math.abs(pos.y-cam.cy)>cam.height/2+120)){
+   if(cam&&(Math.abs(pos.x-cam.cx)>cam.width/2+NavyPatrolConfig.renderMargin||Math.abs(pos.y-cam.cy)>cam.height/2+NavyPatrolConfig.renderMargin)){
      if(!vessel.style.display)vessel.style.display='none';
      return
    }
-   const far=(pos.x-state.x)**2+(pos.y-state.y)**2>450**2;
-   if(!vessel.style.display&&far&&now-boat.painted<1000/30-.1)return;
+   const far=(pos.x-state.x)**2+(pos.y-state.y)**2>NavyPatrolConfig.farDistance**2;
+   if(!vessel.style.display&&far&&now-boat.painted<1000/NavyPatrolConfig.farFps-.1)return;
    if(vessel.style.display)vessel.style.display='';
    if(boat.shownFacing!==boat.facing){
      direction.setAttribute('transform','scale('+boat.facing+' 1)');
@@ -128,7 +128,7 @@ const RoyalNavy=(()=>{
    if(state.navy?.index==null){
      const roll=Math.random();
      const remaining=state.order.length-state.n+1;
-     state.navy={index:roll<.5?0:roll<.8?1:2,leg:state.n+Math.floor(Math.random()*remaining)};
+     state.navy={index:roll<NavyPatrolConfig.smallThreshold?0:roll<NavyPatrolConfig.mediumThreshold?1:2,leg:state.n+Math.floor(Math.random()*remaining)};
      save()
    }
    const encounter=state.navy;
@@ -136,7 +136,7 @@ const RoyalNavy=(()=>{
    if(state.n<encounter.leg)return;
    const finalLeg=state.n===state.order.length;
    if(encounter.at==null){
-     encounter.at=Date.now()+(finalLeg?0:1000+Math.floor(Math.random()*14000));
+     encounter.at=Date.now()+(finalLeg?0:NavyPatrolConfig.minDelayMs+Math.floor(Math.random()*NavyPatrolConfig.delaySpreadMs));
      save()
    }
    // Never let the delay carry past the final departure for Skull Island.
@@ -185,12 +185,37 @@ const RoyalNavy=(()=>{
    scene.title='Royal Navy Clash';
    scene.src='naval/index.html?voyage=1&ship='+['small','medium','large'][encounter.index];
    if(Advanced.active)scene.src+='&advanced=1';
+   const fleeCount=Number.isInteger(encounter.flees)&&encounter.flees>0?encounter.flees:0;
+   const fleesLeft=Math.max(0,maxFlees-fleeCount);
+   scene.fleesLeft=fleesLeft;
+   scene.canFlee=fleesLeft>0;
    scene.remainingHp=encounter.remainingHp;
    // Local file pages can have opaque origins, hiding frameElement from the fight.
-   if(encounter.remainingHp)scene.src+='#hp='+encodeURIComponent(JSON.stringify(encounter.remainingHp));
+   const hash=[];
+   if(encounter.remainingHp)hash.push('hp='+encodeURIComponent(JSON.stringify(encounter.remainingHp)));
+   if(fleesLeft<maxFlees)hash.push('flee='+fleesLeft);
+   if(hash.length)scene.src+='#'+hash.join('&');
+   let repairState=null;
+   scene.repairInfo=()=>repairState?{...repairState,cannons:repairState.cannons.slice()}:null;
+   scene.repairCannons=()=>{
+     if(!repairState||repairState.repaired)return {ok:false,reason:repairState?'already':'unsettled'};
+     const maxHp=maxCannonHp();
+     const res=CannonStatus.chargeAndRepair(repairState.cost,maxHp,()=>{
+       CannonStatus.refresh();
+     });
+     if(!res.ok){
+       repairState={...repairState,coins:res.coins??CurrencyManager.get('coin'),error:res.reason};
+       return res;
+     }
+     repairState={...repairState,cannons:res.cannons.slice(),cost:0,coins:res.coins,repaired:true,error:null};
+     return res;
+   };
    scene.settle=(outcome,remainingHp)=>{
      if(encounter.done||encounter.retreat||state.navy!==encounter)return;
      if(outcome==='flee'){
+       const used=Number.isInteger(encounter.flees)&&encounter.flees>0?encounter.flees:0;
+       if(used>=maxFlees)return;
+       encounter.flees=used+1;
        encounter.remainingHp=remainingHp;
        retreat(boat,encounter);
        CannonStatus.refresh();
@@ -198,11 +223,18 @@ const RoyalNavy=(()=>{
        return 'หนีสำเร็จ'
      }
      delete encounter.remainingHp;
+     delete encounter.flees;
      encounter.done=true;
      const won=outcome===true;
-     const amount=won?(encounter.index+1)*5:Math.min(5,CurrencyManager.get('coin'));
+     const amount=won?(encounter.index+1)*NavalConfig.coinsPerTier:Math.min(NavalConfig.lossCap,CurrencyManager.get('coin'));
      if(won)CurrencyManager.add('food',amount);
      else state.coins=CurrencyManager.get('coin')-amount;
+     const maxHp=maxCannonHp();
+     const finalCannons=Array.isArray(remainingHp?.cannons)&&remainingHp.cannons.length===3?
+       (CannonStatus.recordHp?CannonStatus.recordHp(remainingHp.cannons,maxHp):remainingHp.cannons.slice()):
+       (CannonStatus.readHp?CannonStatus.readHp(maxHp):maxHp.slice());
+     const cost=CannonStatus.repairCost?CannonStatus.repairCost(finalCannons,maxHp):0;
+     repairState={cannons:finalCannons,cost,coins:CurrencyManager.get('coin'),repaired:false};
      CurrencyManager.refreshHUD();
      CannonStatus.refresh();
      save();
@@ -283,7 +315,8 @@ const RoyalNavy=(()=>{
    player=null;
    routes.prepare();
    lanes=[];
-   for(let y=100;y<=H-40;y+=20)for(let x=60;x<=W-60;x+=20){
+   const {top,bottom,side,step}=NavigationConfig.routes;
+   for(let y=top;y<=H-bottom;y+=step)for(let x=side;x<=W-side;x+=step){
      if(navigable(x,y))lanes.push({x,y})
    }
    if(!lanes.length)return;
@@ -291,5 +324,45 @@ const RoyalNavy=(()=>{
    last=performance.now();
    frame=requestAnimationFrame(tick)
  }
- return {start}
+ function maxCannonHp(){
+   return navalCannons.map(c=>c.hp);
+ }
+ function repairInfo(){
+   const maxHp=maxCannonHp();
+   const saved=CannonStatus.readHp?CannonStatus.readHp(maxHp):maxHp.slice();
+   const enc=state.navy?.remainingHp?.cannons;
+   const cannons=maxHp.map((max,i)=>{
+     if(saved[i]===0)return 0;
+     if(Array.isArray(enc)&&enc.length===3&&Number.isInteger(enc[i]))return Math.max(0,Math.min(max,enc[i]));
+     return saved[i];
+   });
+   const cost=CannonStatus.repairCost?CannonStatus.repairCost(cannons,maxHp):0;
+   return {cannons,cost,coins:CurrencyManager.get('coin'),repaired:false};
+ }
+ function repairCannons(){
+   const info=repairInfo();
+   const maxHp=maxCannonHp();
+   return CannonStatus.chargeAndRepair(info.cost,maxHp,full=>{
+     if(state.navy?.remainingHp?.cannons){
+       state.navy.remainingHp.cannons=full.slice();
+       save();
+     }
+     CurrencyManager.refreshHUD();
+     CannonStatus.refresh();
+   });
+ }
+ function openRepair(){
+   if(typeof CannonRepair==='undefined')return false;
+   const info=repairInfo();
+   return CannonRepair.open({
+     info,
+     title:'ซ่อมปืนใหญ่',
+     rewardText:'',
+     showBread:false,
+     maxHp:maxCannonHp(),
+     onRepair:repairCannons,
+     onClose:()=>{}
+   });
+ }
+ return {start,repairInfo,repairCannons,openRepair}
 })();

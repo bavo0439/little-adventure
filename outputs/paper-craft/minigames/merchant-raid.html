@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Adventure · ปล้นเรือสินค้า</title>
+<link rel="stylesheet" href="merchant-raid/style.css">
+<link rel="stylesheet" href="../ui/game-loading.css">
+</head>
+<body>
+<div id="loading">
+  <span role="status">กำลังเตรียมเรือสินค้า…</span>
+  <progress aria-label="ความคืบหน้าการโหลด" max="1"></progress>
+  <button type="button" hidden>ลองอีกครั้ง</button>
+</div>
+<div class="mrApp" data-game-stage>
+  <header class="mrHeader">
+    <button id="backToMiniGames" type="button" class="backBtn">‹ Mini Games</button>
+    <div class="mrTitleWrap">
+      <h1>ปล้นเรือสินค้า</h1>
+      <p class="mrSubtitle">เลือกสินค้าให้ได้มูลค่าสูงสุดโดยไม่เกินความจุเรือ</p>
+    </div>
+  </header>
+  <main id="raidMain" aria-label="ปล้นเรือสินค้า" style="display:contents"></main>
+</div>
+<script src="../core/random.js"></script>
+<script src="../art/quiz-icons.js"></script>
+<script src="../art/currency-icons.js"></script>
+<script>
+  // Reuse shared GameSound injected by map openRaid() (scene.raidSound) to avoid creating a duplicate AudioContext.
+  (function () {
+    let hasSharedSound = false;
+    try {
+      hasSharedSound = !!(window.frameElement && window.frameElement.raidSound);
+    } catch {}
+    if (!hasSharedSound) {
+      document.write('<script src="../sound-art.js"><\/script><script src="../sound-effects.js"><\/script>');
+    }
+  })();
+</script>
+<script src="merchant-raid/config.js"></script>
+<script src="merchant-raid/items.js"></script>
+<script src="merchant-raid/engine.js"></script>
+<script src="merchant-raid/generator.js"></script>
+<script src="merchant-raid/art/cargo.js"></script>
+<script src="merchant-raid/animation.js"></script>
+<script src="merchant-raid/controller.js"></script>
+<script src="merchant-raid/interaction.js"></script>
+<script src="merchant-raid/ui.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const screen = document.getElementById('loading');
+    const main = document.getElementById('raidMain');
+    const config = window.MerchantRaidConfig;
+    // Map sessions may arrive asynchronously. Reveal connection errors as well.
+    const observer = new MutationObserver(finish);
+    const timeout = setTimeout(finish, (config?.MAP?.handshakeMs || 0) + 500);
+    function finish() {
+      observer.disconnect();
+      clearTimeout(timeout);
+      if (!main.childElementCount) {
+        screen.querySelector('[role=status]').textContent = 'เตรียมเรือไม่สำเร็จ กรุณาลองอีกครั้ง';
+        const retry = screen.querySelector('button');
+        retry.hidden = false;
+        retry.onclick = () => location.reload();
+        return;
+      }
+      screen.querySelector('progress').value = 1;
+      setTimeout(() => screen.remove(), Math.max(0, config.loadingMinMs - performance.now()));
+    }
+    if (main.childElementCount) finish();
+    else observer.observe(main, { childList: true });
+  }, { once: true });
+</script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const fromMap = params.get('from') === 'map' && params.get('miniGames') !== '1';
+  const backBtn = document.getElementById('backToMiniGames');
+  if (fromMap) backBtn.textContent = '‹ กลับ';
+  backBtn.onclick = () => {
+    window.MerchantRaidUI?.getInstance?.()?.destroy?.();
+    if (fromMap) {
+      if (window.frameElement?.leave) { window.frameElement.leave(); return; }
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'merchant-raid-close' }, location.protocol === 'file:' || location.origin === 'null' ? '*' : location.origin);
+        return;
+      }
+    }
+    const query = location.search || '?advanced=1&miniGames=1';
+    location.replace('../index.html' + query);
+  };
+</script>
+</body>
+</html>

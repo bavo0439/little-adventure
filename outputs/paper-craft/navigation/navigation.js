@@ -5,8 +5,7 @@ const PirateNavigation = (() => {
   // Both north and the island bearing use clockwise quarter turns.
   const directions = ['เหนือ','ตะวันออก','ใต้','ตะวันตก'];
   const vectors = [[0,-1],[1,0],[0,1],[-1,0]];
-  const minDistance = 520, maxDistance = 820, minChange = 100;
-  const revealRange = 170;
+  const {minDistance,maxDistance,minChange,revealRange,start:placement}=NavigationConfig;
 
   function generate({width, height, islands, safe, clearLine, previous, random = Math.random}) {
     const integer = (min, max) => min + Math.floor(random() * (max - min + 1));
@@ -21,15 +20,16 @@ const PirateNavigation = (() => {
     const north = old ? (old.north + integer(1, 3)) % 4 : integer(0, 3);
     const bearings = shuffle(directions.map((_, i) => i).filter(i => i !== old?.bearing));
     const references = shuffle(islands.slice(0,-1).map((_,i)=>i)); // Animal islands only.
-    const water = (x, y) => x >= 110 && x <= width - 110 && y >= 165 && y <= height - 110
-      && safe(x, y) && safe(x - 32, y) && safe(x + 32, y)
-      && safe(x, y - 50) && safe(x, y + 22);
+    const water = (x, y) => x >= placement.margin && x <= width - placement.margin
+      && y >= placement.topMargin && y <= height - placement.margin
+      && safe(x, y) && safe(x - placement.clearanceX, y) && safe(x + placement.clearanceX, y)
+      && safe(x, y - placement.clearanceAbove) && safe(x, y + placement.clearanceBelow);
 
     // Search outwards from a potential barrel for a navigable starting point.
     function findStart(bx, by) {
       const phase = integer(0, 359);
-      for (let i = 0; i < 72; i++) {
-        const angle = (phase + i * 137.5) * Math.PI / 180;
+      for (let i = 0; i < placement.attempts; i++) {
+        const angle = (phase + i * placement.angleStep) * Math.PI / 180;
         const distance = integer(minDistance + 1, maxDistance - 1);
         const x = Math.round(bx + distance * Math.cos(angle));
         const y = Math.round(by + distance * Math.sin(angle));
@@ -41,7 +41,7 @@ const PirateNavigation = (() => {
     // Try other islands and offsets if the ray hits land or the map edge.
     for (const bearing of bearings) {
       const [dx, dy] = vectors[(north + bearing) % 4];
-      const offsets = shuffle(Array.from({length: 16}, (_, i) => 245 + i * 9));
+      const offsets = shuffle(Array.from({length: placement.offsetCount}, (_, i) => placement.minOffset + i * placement.offsetStep));
       for (const reference of references) {
         const origin = islands[reference];
         for (const step of offsets) {

@@ -1,14 +1,14 @@
-#sea .seaPaused,#sea .seaPaused *{animation-play-state:paused}
+:is(#sea,#mapShips) .seaPaused,:is(#sea,#mapShips) .seaPaused *{animation-play-state:paused}
 /* Both the briefing and the map use the same animated barrel definition. */
-body:not(:has(#briefing[open])) #sea:not(:has(#barrel.found:not(.seaPaused))) #float *{animation-play-state:paused}
+body:not(:has(#briefing[open])) #mapShips:not(:has(#barrel.found:not(.seaPaused))) #float *{animation-play-state:paused}
 .lost .left{animation:breakL .72s forwards}.lost .right{animation:breakR .72s forwards}
 @keyframes breakL{20%{transform:translate(2px,-6px)}100%{transform:translate(-14px,24px) rotate(-36deg);opacity:0}}
 @keyframes breakR{20%{transform:translate(-2px,-6px)}100%{transform:translate(14px,24px) rotate(36deg);opacity:0}}
 .bob{animation:bob 3s ease-in-out infinite}.moving .bob{animation-duration:1.25s}
 @keyframes bob{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 /* Keep the waterline pivot and wave phase when sailing starts or stops. */
-:is(#ship,.royalNavy){--swell:3.8s}
-:is(#ship,.royalNavy) > :is(#direction,.navyDirection) > .bob{
+:is(#ship,.royalNavy,.merchantShip){--swell:3.8s}
+:is(#ship,.royalNavy,.merchantShip) > :is(#direction,.navyDirection,.merchantDirection) > .bob{
  transform-origin:0 0;
  animation-name:shipLift,shipRoll;
  animation-duration:var(--swell);
@@ -17,7 +17,7 @@ body:not(:has(#briefing[open])) #sea:not(:has(#barrel.found:not(.seaPaused))) #f
 @keyframes shipLift{0%,100%{translate:0 2px}50%{translate:0 -4px}}
 @keyframes shipRoll{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
 @media(prefers-reduced-motion:reduce){
- :is(#ship,.royalNavy) > :is(#direction,.navyDirection) > .bob,#ship .flag{animation:none}
+ :is(#ship,.royalNavy,.merchantShip) > :is(#direction,.navyDirection,.merchantDirection) > .bob,#ship .flag{animation:none}
 }
 .flag{transform-box:view-box;transform-origin:0 0;animation:flag 1.8s ease-in-out infinite alternate}
 @keyframes flag{to{transform:skewY(5deg) scaleX(.9)}}
@@ -27,26 +27,33 @@ body:not(:has(#briefing[open])) #sea:not(:has(#barrel.found:not(.seaPaused))) #f
  #ship .flag > path{animation:flagEdge calc(var(--swell) / 4) ease-in-out -.24s infinite alternate}
  @keyframes flagEdge{to{d:path("M0 0C16 7 29-8 45 2L40 13L47 26C30 17 17 32 1 25Z")}}
  #ship :is(.aftSail,.jib,.foreSail,.topSail,.mainSail){
-  animation:var(--billow) calc(var(--swell) / 2) ease-in-out infinite alternate;
+  animation-duration:calc(var(--swell) / 2);
+  animation-timing-function:ease-in-out;
+  animation-iteration-count:infinite;
+  animation-direction:alternate;
  }
- #ship .aftSail{--billow:aftBillow;animation-delay:-.15s}
- #ship .jib{--billow:jibBillow;animation-delay:-.4s}
- #ship .foreSail{--billow:foreBillow;animation-delay:-.25s}
- #ship .topSail{--billow:topBillow;animation-delay:-.3s}
- #ship .mainSail{--billow:mainBillow}
+ #ship .aftSail{animation-name:aftBillow;animation-delay:-.15s}
+ #ship .jib{animation-name:jibBillow;animation-delay:-.4s}
+ #ship .foreSail{animation-name:foreBillow;animation-delay:-.25s}
+ #ship .topSail{animation-name:topBillow;animation-delay:-.3s}
+ #ship .mainSail{animation-name:mainBillow}
  @keyframes aftBillow{to{d:path("M-84-108L-105-75Q-77-83-51-85Z")}}
  @keyframes jibBillow{to{d:path("M56-157Q95-138 84-111L49-108Q64-132 56-157Z")}}
  @keyframes foreBillow{to{d:path("M47-104L84-109Q114-93 96-67L53-60Q68-82 47-104Z")}}
  @keyframes topBillow{to{d:path("M-50-180L12-183Q44-164 25-136Q-3-136-50-133Q-30-154-50-180Z")}}
  @keyframes mainBillow{to{d:path("M-50-128L23-133Q61-104 31-65Q2-66-51-55Q-25-88-50-128Z")}}
- :is(#ship,.royalNavy) .bowWash{
+ :is(#ship,.royalNavy,.merchantShip) .bowWash{
   display:inline;
   opacity:0;
   transition:opacity .25s ease-out;
+ }
+ /* The second wave and spray share one translation, but fade independently. */
+ :is(#direction,.navyDirection,.merchantDirection) > .bowRipple{
   animation:hullRipple var(--swell) ease-in-out calc(var(--swell) * -.9) infinite;
  }
+ .merchantShip .bowWash{opacity:.9}
  :is(#ship,.royalNavy).moving .bowWash{opacity:1}
- :is(#ship,.royalNavy) .bowWash > g{animation:bowBreak calc(var(--swell) / 4) ease-in-out infinite}
+ :is(#ship,.royalNavy,.merchantShip) .bowWash > g{animation:bowBreak calc(var(--swell) / 4) ease-in-out infinite}
  @keyframes bowBreak{
   0%,100%{transform:scale(.8,.42);opacity:.55}
   35%{transform:scale(1,1);opacity:1}
@@ -72,24 +79,23 @@ body:not(:has(#briefing[open])) #sea:not(:has(#barrel.found:not(.seaPaused))) #f
  #gate .bonusStar{animation:rewardPop .55s ease-out}
  @keyframes rewardPop{0%{opacity:0;transform:rotate(-30deg) scale(.3)}65%{transform:rotate(10deg) scale(1.22)}}
  /* The stern rises first. Keep the water moving through starts and stops. */
- :is(#direction,.navyDirection) > use[href="#wave"],:is(#ship,.royalNavy) :is(#foam,.navyFoam){
+ :is(#direction,.navyDirection,.merchantDirection) > use[href="#wave"],:is(#ship,.royalNavy,.merchantShip) :is(#foam,.navyFoam,.merchantFoam){
   animation:hullRipple var(--swell) ease-in-out infinite;
   animation-delay:calc(var(--swell) / -10);
  }
- :is(#direction,.navyDirection) > use[href="#wave"]:last-of-type{animation-delay:calc(var(--swell) * -.9)}
  @keyframes hullRipple{
   0%,100%{translate:2px 1px}
   50%{translate:-2px -3px}
  }
- :is(#ship,.royalNavy) :is(#foam,.navyFoam){transition:opacity .3s ease-out}
+ :is(#ship,.royalNavy,.merchantShip) :is(#foam,.navyFoam,.merchantFoam){transition:opacity .3s ease-out}
  :is(#ship,.royalNavy).moving :is(#foam,.navyFoam){opacity:1}
- :is(#ship,.royalNavy) :is(#foam,.navyFoam) > *{
+ :is(#ship,.royalNavy,.merchantShip) :is(#foam,.navyFoam,.merchantFoam) > *{
   transform-box:fill-box;
   transform-origin:center;
   animation:sternFoam calc(var(--swell) / 4) linear infinite;
  }
- :is(#ship,.royalNavy) :is(#foam,.navyFoam) > :nth-child(2){animation-delay:calc(var(--swell) / -12)}
- :is(#ship,.royalNavy) :is(#foam,.navyFoam) > :nth-child(3){animation-delay:calc(var(--swell) / -6)}
+ :is(#ship,.royalNavy,.merchantShip) :is(#foam,.navyFoam,.merchantFoam) > :nth-child(2){animation-delay:calc(var(--swell) / -12)}
+ :is(#ship,.royalNavy,.merchantShip) :is(#foam,.navyFoam,.merchantFoam) > :nth-child(3){animation-delay:calc(var(--swell) / -6)}
  @keyframes sternFoam{
   0%{transform:translateX(12px) scale(.55);opacity:0}
   22%{transform:translateY(-1px) scale(1);opacity:.95}

@@ -52,3 +52,8 @@ sea.onclick=e=>{
  if(destination)return sail(destination);
  hint(el?'แตะขอบเกาะหรือท่าเรือไม้นะ':'แตะในทะเลนะ')
 };
+if(typeof mapShips!=='undefined'&&mapShips){
+ mapShips.onpointerdown=sea.onpointerdown;
+ mapShips.onpointermove=sea.onpointermove;
+ mapShips.onclick=sea.onclick
+}

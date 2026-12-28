@@ -15,7 +15,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
   const angle=o=>Math.atan2(o.x-from.x,from.y-o.y)*2/Math.PI;
   const bearing=angle(s.islands[s.order[n]]),axis=Math.round(bearing);
   // Target within 22.5 degrees. Reject even a second island on the 45-degree boundary.
-  if(Math.abs(bearing-axis)>.25)return;
+  if(Math.abs(bearing-axis)>VoyageConfig.maxBearingOffset)return;
   const matches=s.islands.slice(0,s.order.length).filter((o,i)=>i!==origin&&
     Math.cos((angle(o)-axis)*Math.PI/2)>=Math.SQRT1_2-1e-8);
   if(matches.length!==1)return;
@@ -32,7 +32,7 @@ const barrelClueNames=Object.freeze({sun:'พระอาทิตย์',moon:'
       (members.includes(other)||uncertain.includes(other))))continue;
    direct.push({kind:'group',text:'เกาะที่มี'+name})
   }
-  if(direction&&(!direct.length||GameRandom.next()<.5))return direction;
+  if(direction&&(!direct.length||GameRandom.next()<VoyageConfig.directionChance))return direction;
   if(direct.length)return pick(direct);
   // Pre-v2 saved maps may have several animals from one class.
   return {kind:'riddle',text:'เกาะที่มีสัตว์ที่'+s.riddles[target]}

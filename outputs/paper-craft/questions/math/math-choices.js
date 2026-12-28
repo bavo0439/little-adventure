@@ -1,6 +1,6 @@
 // Pure numeric options. The quiz adapter uses strings, while battles use numbers.
 const MathChoices=(()=>{
- function create(answer,{min=0,max=10,count=4,radius=5}={}){
+ function create(answer,{min=MathConfig.choices.min,max=MathConfig.choices.max,count=MathConfig.choices.count,radius=MathConfig.choices.radius}={}){
    if(![answer,min,max,count,radius].every(Number.isSafeInteger)||
       min<0||answer<min||answer>max||count<2||radius<1){
      throw new RangeError('Invalid numeric choice settings')

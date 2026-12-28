@@ -171,3 +171,24 @@ vm.runInNewContext(source+`
 assert.deepEqual(QuestionSettings.weights('normal'),[15,70,15])
 assert.deepEqual(QuestionSettings.weights('hard'),[0,0,100])
 `,{assert,localStorage})
+
+// Shipped values must survive refresh and stay separate from per-machine overrides.
+{
+ let data=JSON.stringify({mix:{easy:80,normal:'invalid'}})
+ const ctx=vm.createContext({assert,localStorage:{
+   getItem:()=>data,setItem:(_,next)=>{data=next}
+ }})
+ vm.runInContext(source+`
+   assert.equal(QuestionSettings.weights('easy')[0],80)
+   assert.equal(QuestionSettings.weights('normal')[1],QuestionDefaults.mix.normal)
+   const original=QuestionDefaults.mix.easy
+   QuestionSettings.setMix('easy',20)
+   assert.equal(QuestionDefaults.mix.easy,original)
+   assert.equal(QuestionSettings.weights('easy')[0],20)
+ `,ctx)
+ data=null
+ vm.runInContext(`
+   QuestionSettings.refresh()
+   assert.equal(QuestionSettings.weights('easy')[0],QuestionDefaults.mix.easy)
+ `,ctx)
+}

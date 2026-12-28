@@ -3,9 +3,9 @@ const FireFight=(()=>{
  let frame,timer,current,question,view,hero,dragon,fire,choices,notice,active=false;
  function updateHP(){
   $('captainHP').textContent=state.life+' / '+levels[state.difficulty].max;
-  $('dragonHP').textContent=state.dragonHP+' / 7';
+  $('dragonHP').textContent=state.dragonHP+' / '+DragonConfig.hp;
   $('captainMeter').style.width=100*state.life/levels[state.difficulty].max+'%';
-  $('dragonMeter').style.width=100*state.dragonHP/7+'%';
+  $('dragonMeter').style.width=100*state.dragonHP/DragonConfig.hp+'%';
   $('lives').ariaLabel='หัวใจ '+state.life+' ดวง'
  }
  function paint(ratio){
@@ -68,7 +68,7 @@ const FireFight=(()=>{
   }
   if(result==='miss'){
    // Fast-forward the remaining flight after the second mistake.
-   const duration=Math.min(380,remaining),from=1-remaining/question.ms;
+   const duration=Math.min(DragonConfig.hitMs,remaining),from=1-remaining/question.ms;
    function rush(){
     const t=Math.min(1,(performance.now()-now)/duration);
     paint(from+(1-from)*t*t);
@@ -98,17 +98,17 @@ const FireFight=(()=>{
   if(!state.life)state.ashore=null;
   updateHP();save();
   if(!state.life){
-   timer=setTimeout(fall,450);
+   timer=setTimeout(fall,DragonConfig.fallMs);
    return
   }
-  timer=setTimeout(state.dragonHP?launch:finish,state.dragonHP?1350:1900)
+  timer=setTimeout(state.dragonHP?launch:finish,state.dragonHP?DragonConfig.nextShotMs:DragonConfig.finishMs)
  }
  function fall(){
   fire.replaceChildren();choices.replaceChildren();
   view.classList.add('captainDown');
   GameSound.result('defeat');
   notice.textContent='หัวใจหมดแล้ว';
-  timer=setTimeout(()=>view.close(),2400)
+  timer=setTimeout(()=>view.close(),DragonConfig.closeMs)
  }
  function finish(){
   active=false;
@@ -129,7 +129,7 @@ const FireFight=(()=>{
   view=$('battle');hero=view.querySelector('.battleHero');dragon=view.querySelector('.battleBeast');
   fire=$('fireRow');choices=$('fireChoices');notice=$('battleNote');
   BattleEffects.attach(hero);
-  state.dragonHP??=7;
+  state.dragonHP??=DragonConfig.hp;
   view.classList.remove('bossHurt','kidHurt','throwing','dragonDown');
   hero.classList.remove('swing');
   view.oncancel=e=>{if(active)e.preventDefault()};
@@ -146,7 +146,7 @@ const FireFight=(()=>{
   const first=FireMath.question(state.difficulty);
   $('shotTime').textContent=first.ms/1000;
   notice.textContent='เตรียมรับลูกไฟ!';
-  timer=setTimeout(()=>launch(first),950)
+  timer=setTimeout(()=>launch(first),DragonConfig.firstShotMs)
  }
  return {start}
 })();

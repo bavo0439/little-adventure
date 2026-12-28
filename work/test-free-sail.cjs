@@ -1,6 +1,6 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const ctx=vm.createContext({assert,location:{search:'?demo=1'},URLSearchParams});
-for(const f of ['core/config','gameplay/free-sail','battle/boss-scene','battle/dragon-flow','core/currency-manager','gameplay/direction-engine','gameplay/voyage-clues','gameplay/island-flow','gameplay/monster-flow','gameplay/chest-flow','gameplay/clue-flow'])vm.runInContext(fs.readFileSync('outputs/paper-craft/'+f+'.js','utf8'),ctx);
+for(const f of ['core/config','navigation/config','battle/config','gameplay/voyage-config','gameplay/free-sail','battle/boss-scene','battle/dragon-flow','core/currency-manager','gameplay/direction-engine','gameplay/voyage-clues','gameplay/island-flow','gameplay/monster-flow','gameplay/chest-flow','gameplay/clue-flow'])vm.runInContext(fs.readFileSync('outputs/paper-craft/'+f+'.js','utf8'),ctx);
 vm.runInContext(`
 assert(FreeSail.active);
 let state,land,px,py,gifts,stars;

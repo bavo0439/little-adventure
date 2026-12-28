@@ -1,9 +1,10 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
+const NavigationConfig=vm.runInNewContext(fs.readFileSync('outputs/paper-craft/navigation/config.js','utf8')+';NavigationConfig')
 const ship={x:100.5,y:255.3}
 const Coast={water:()=>true}
-const ctx=vm.createContext({state:ship,Coast,W:720,H:520})
+const ctx=vm.createContext({NavigationConfig,state:ship,Coast,W:720,H:520})
 const routes=vm.runInContext(fs.readFileSync('outputs/paper-craft/navigation/pathfinding.js','utf8')+';SeaRoutes',ctx)
 const dest={x:600.1,y:256.7}
 function verify(start,end){
@@ -47,7 +48,7 @@ console.log('A* direct paths, shoreline, detours, mid-sail rerouting, blocked ro
  const sea={classList:{toggle(){},contains:()=>false},getScreenCTM:()=>({inverse:()=>null})}
  const state={x:95,y:540,islands:[{x:560,y:530,s:1,unit:1},{x:1250,y:530,s:.45,unit:1}]}
  let result,entered
- const map=vm.createContext({W:1600,H:1100,sea,state,window:{},land:null,cam:{},visible:()=>true,
+ const map=vm.createContext({NavigationConfig,W:1600,H:1100,sea,state,window:{},land:null,cam:{},visible:()=>true,
    DOMPoint:class{constructor(x,y){this.x=x;this.y=y}matrixTransform(){return this}},
    sail:(p,done)=>result={p,done},enter:i=>entered=i,hint:assert.fail,
    Archipelago:{pier:()=>({end:{x:48,y:240}})}})

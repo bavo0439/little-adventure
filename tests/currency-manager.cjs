@@ -10,7 +10,7 @@ const ctx={state,Advanced:{active:false},BossScene:{preview:false},FreeSail:{act
    raw=value
  }}}
 let raw=JSON.stringify(state),full=true
-const {wallet,save}=vm.runInNewContext(read('currency-manager')+';'+read('save-manager')+';({wallet:CurrencyManager,save:SaveManager})',ctx)
+const {wallet,save}=vm.runInNewContext(read('config')+';'+read('currency-manager')+';'+read('save-manager')+';({wallet:CurrencyManager,save:SaveManager})',ctx)
 const deal={ok:true,debited:6,netReward:2}
 assert(!wallet.trade('fish','coin',deal))
 assert(!wallet.spend('food',1))

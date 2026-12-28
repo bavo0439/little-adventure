@@ -2,8 +2,7 @@ const ShopUI=(()=>{
  const {createDirectionQuestion,sampleRate,evaluateTrade}=ShopEngine;
  const {directionCueSvg,dealIconSvg}=ShopArt;
  const WRONG_TURN_LINE='กัปตันครับ เพราะเราเลี้ยวผิดทาง เราเสียเสบียง 1 ลัง';
- const REEL_MS=720;
- const HOLD_MS=1000;
+ const {reelMs:REEL_MS,holdMs:HOLD_MS}=UiConfig.shop;
  let speechTimer=0;
  let visitToken=0;
 
@@ -56,7 +55,7 @@ const ShopUI=(()=>{
    const fPad=fStr.padStart(width,'0');
    const tPad=tStr.padStart(width,'0');
    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-   const dur=reduced?120:REEL_MS;
+   const dur=reduced?UiConfig.shop.reducedReelMs:REEL_MS;
    el.textContent='';
    const cols=[];
    for(let i=0;i<width;i++){
@@ -103,7 +102,7 @@ const ShopUI=(()=>{
    void el.offsetWidth;
    let maxTotal=dur;
    for(const c of cols){
-     const colDur=Math.max(reduced?100:480,dur-c.delay);
+     const colDur=Math.max(reduced?UiConfig.shop.reducedColumnMs:UiConfig.shop.minColumnMs,dur-c.delay);
      maxTotal=Math.max(maxTotal,colDur+c.delay);
      c.strip.style.transition=`transform ${colDur}ms cubic-bezier(.16,.88,.32,1) ${c.delay}ms`;
      c.strip.style.transform=`translateY(${c.endY}em)`;
@@ -305,7 +304,7 @@ const ShopUI=(()=>{
        penaltyTimer=setTimeout(()=>{
          clearPenalty();
          resolve();
-       },1200);
+       },UiConfig.shop.penaltyMs);
      });
    }
    const reelTimers=[];
@@ -364,7 +363,7 @@ const ShopUI=(()=>{
      dealBtn.classList.remove('dealt');
      void dealBtn.offsetWidth;
      dealBtn.classList.add('dealt');
-     dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),260);
+     dealPulse=setTimeout(()=>dealBtn.classList.remove('dealt'),UiConfig.shop.pulseMs);
      if(dealt)return;
 
      const stock=realMode?CurrencyManager.get(inputKey):Infinity;
@@ -528,7 +527,7 @@ const ShopUI=(()=>{
        speechTimer=0;
        if(token!==visitToken||!screen.open)return;
        if(typeof speak==='function')speak(greetingLine);
-     },1000);
+     },UiConfig.shop.speechMs);
    }
    function start(){
      positionBoard();
