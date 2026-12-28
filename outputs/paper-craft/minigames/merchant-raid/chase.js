@@ -123,7 +123,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     if (!remaining) return finish();
     frame = requestAnimationFrame(tick);
   }
-  function drawAlongside() {
+  async function drawAlongside() {
     // Start from the actual sway offset so the merchant doesn't snap sideways.
     target.style.translate = getComputedStyle(target).translate;
     target.style.animation = 'none';
@@ -132,6 +132,11 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     void target.offsetWidth;
     target.style.removeProperty('translate');
     scene.classList.add('moored');
+    const docking = [player, target].flatMap(ship => ship.getAnimations())
+      .filter(animation => ['margin-left', 'translate'].includes(animation.transitionProperty));
+    await Promise.allSettled(docking.map(animation => animation.finished));
+    keys.style.removeProperty('visibility');
+    keys.inert = false;
   }
   function finish() {
     const won = gap() === 0;
@@ -144,6 +149,9 @@ window.MerchantChase = function (main, returnToMenu, openRaid) {
     keys.replaceChildren();
     scene.append(keys);
     if (won) {
+      // Reserve the button's space so revealing it won't shift the ships.
+      keys.style.visibility = 'hidden';
+      keys.inert = true;
       const alreadyLevel = scene.classList.contains('docked');
       scene.classList.add('docked');
       // A straight finish must clear the mountain pass before lining up.
