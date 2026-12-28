@@ -209,3 +209,5 @@
 - Deploy | รวม JS ทุกโมดูล ตรวจพาธ HTML/CSS กับ ZIP ก่อนแทนที่ไฟล์เดิม ทดสอบ Merchant Raid จาก ZIP โหลด JS ครบ 14 ไฟล์ ไม่มี 404
 - Dev deploy v1.12 | ตัดสำเนา JS ที่ฝังใน HTML แล้วและไม่มีหน้าอื่นเรียกแยก ลด ZIP จาก 237 เป็น 82 ไฟล์ คงสคริปต์ Merchant Raid ทั้ง 14 ไฟล์
 - GitHub Pages | เผยแพร่ outputs/paper-craft โดยตรงทุกครั้งที่ push ไป main ผ่าน GitHub Actions โดยไม่ต้อง build ในเครื่อง
+- Dev deploy | เปลี่ยนคำสั่ง dev deploy และ Deploy ที่ไม่ระบุโหมดให้ commit แล้ว push ไป main เพื่อเผยแพร่ผ่าน GitHub Pages
+- UI / FPS Monitor | แสดง overlay เดียวต่อเนื่องทุกฉาก รวม dialog และ iframe ใหม่ รองรับ Merchant Raid เมื่อเปิดแยก ตรวจด้วย tests/fps-monitor.cjs และ Edge จอแคบและกว้าง

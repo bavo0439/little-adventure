@@ -1,5 +1,9 @@
 // One preference per game origin, separate from voyage and Advanced saves.
-const FpsMonitor=(()=>{
+const FpsMonitor=window.FpsMonitor=(()=>{
+ // Embedded game screens share the outer overlay, even when loaded directly in a dialog.
+ try{
+   if(window.parent!==window&&window.parent?.FpsMonitor)return window.parent.FpsMonitor
+ }catch{} // An unrelated cross-origin host cannot supply the game monitor.
  const key='little-adventure.fps', {interval,good,normal,low}=UiConfig.fps
  let enabled=false,panel,readout,stats,observer,frame=null
  let start,sample,frames,count,minimum
@@ -12,6 +16,11 @@ const FpsMonitor=(()=>{
    stats.textContent='AVG —  MIN —'
  }
  function tick(now){
+   if(!panel.isConnected){
+     frame=null
+     sync()
+     return
+   }
    if(start===null)start=sample=now
    else{
      frames++
@@ -45,7 +54,7 @@ const FpsMonitor=(()=>{
    panel.style.top='max('+top+'px, env(safe-area-inset-top))'
  }
  function sync(){
-   if(!enabled||document.hidden||document.querySelector('dialog[open] iframe')){
+   if(!enabled||document.hidden){
      stop()
      return
    }
@@ -57,7 +66,7 @@ const FpsMonitor=(()=>{
      if(panel.matches(':popover-open'))panel.hidePopover()
      panel.showPopover()
    }else{
-     const host=modal||document.body
+     const host=modal||document.fullscreenElement||document.body
      if(panel.parentNode!==host)host.append(panel)
    }
    place()
@@ -65,6 +74,9 @@ const FpsMonitor=(()=>{
      reset()
      frame=requestAnimationFrame(tick)
    }
+ }
+ function onToggle(event){
+   if(event.target!==panel&&event.newState==='open'&&event.target.hasAttribute('popover'))sync()
  }
  function set(value,save=true){
    if(save){
@@ -74,6 +86,7 @@ const FpsMonitor=(()=>{
    enabled=value
    if(!enabled){
      observer.disconnect()
+     document.removeEventListener('toggle',onToggle,true)
      document.removeEventListener('visibilitychange',sync)
      document.removeEventListener('fullscreenchange',sync)
      window.removeEventListener('resize',place)
@@ -102,12 +115,13 @@ const FpsMonitor=(()=>{
        }
      })
    }
-   // Ignore gameplay DOM churn. Watch dialog state and removal of the naval frame.
+   // Watch new dialogs without observing every gameplay DOM update.
    observer.observe(document.documentElement,{subtree:true,attributeFilter:['open']})
    observer.observe(document.body,{childList:true})
    if(!panel.showPopover){
      for(const dialog of document.querySelectorAll('dialog'))observer.observe(dialog,{childList:true})
    }
+   document.addEventListener('toggle',onToggle,true)
    document.addEventListener('visibilitychange',sync)
    document.addEventListener('fullscreenchange',sync)
    window.addEventListener('resize',place)

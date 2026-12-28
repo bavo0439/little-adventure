@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('outputs/paper-craft/ui/config.js','utf8')+fs.readFileSync('outputs/paper-craft/ui/fps-monitor.js','utf8')
 const data=new Map()
-function scene(popover){
+function scene(popover,parent){
   let raf=0,observer,modal=null,naval=false
   const listeners={},queue=new Map()
   const events={
@@ -20,6 +20,7 @@ function scene(popover){
   const document={...events,body:element(),documentElement:element(),createElement:element,
     querySelector(s){return s.includes('iframe')?naval:s.includes('dialog')?modal:null},
     querySelectorAll(){return modal?[modal]:[]}}
+  events.parent=parent||events
   const env={document,window:events,innerHeight:768,innerWidth:1024,
     localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},
     MutationObserver:class{constructor(fn){observer=fn}observe(){}disconnect(){}},
@@ -39,7 +40,7 @@ for(const popover of [true,false]){
   const home=advanced.slice(advanced.indexOf('function home(){'),advanced.indexOf('function masterButton('))
   const buttons=[]
   vm.runInNewContext(home+';home()',{
-    size:10,FpsMonitor:a.monitor,clearTimeout,memoryTimer:null,box(){},gate:{classList:{add(){}}},block(){},
+    GAME_VERSION:'test',size:10,FpsMonitor:a.monitor,clearTimeout,memoryTimer:null,box(){},gate:{classList:{add(){}}},block(){},
     miniGames(){},categories(){},chestMenu(){},menuBack(){},close(){},
     button(parent,label,onclick){
       const b={textContent:label,onclick,setAttribute(k,v){this[k]=v}}
@@ -62,9 +63,15 @@ for(const popover of [true,false]){
   a.dialog(modal)
   assert.equal(panel.parentNode,popover?a.document.body:modal)
   a.dialog(modal,true)
-  assert.equal(a.queue.size,0)
-  const child=scene(popover)
+  a.tick(1050)
+  assert.equal(panel.parentNode,popover?a.document.body:modal)
+  const child=scene(popover,{FpsMonitor:a.monitor})
+  assert.equal(child.monitor,a.monitor)
+  assert.equal(child.queue.size,0)
   assert.equal(child.monitor.enabled,true)
+  panel.remove()
+  a.tick(1100)
+  assert.equal(panel.parentNode,popover?a.document.body:modal)
   a.dialog(null)
   a.document.hidden=true;a.listeners.visibilitychange()
   assert.equal(a.queue.size,0)
