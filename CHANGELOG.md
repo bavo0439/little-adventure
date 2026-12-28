@@ -211,3 +211,4 @@
 - GitHub Pages | เผยแพร่ outputs/paper-craft โดยตรงทุกครั้งที่ push ไป main ผ่าน GitHub Actions โดยไม่ต้อง build ในเครื่อง
 - Dev deploy | เปลี่ยนคำสั่ง dev deploy และ Deploy ที่ไม่ระบุโหมดให้ commit แล้ว push ไป main เพื่อเผยแพร่ผ่าน GitHub Pages
 - UI / FPS Monitor | แสดง overlay เดียวต่อเนื่องทุกฉาก รวม dialog และ iframe ใหม่ รองรับ Merchant Raid เมื่อเปิดแยก ตรวจด้วย tests/fps-monitor.cjs และ Edge จอแคบและกว้าง
+- Dev deploy | รวมทุกการเปลี่ยนแปลงทั้งโปรเจกต์ยกเว้นไฟล์ชั่วคราวและคีย์ และโหลด Config โจทย์ใน visual-practice.html
