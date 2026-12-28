@@ -1,6 +1,11 @@
 # Keep the first push limited to Little Adventure and its tooling.
 /*
 !/.gitignore
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/deploy.yaml
 !/AGENTS.md
 !/CHANGELOG.md
 !/GAME_MASTER.md
