@@ -237,6 +237,69 @@
   .mcOrder { font-size:16px }
   .mcHud { font-size:13px }
 }
+@media (max-width:760px), (max-height:540px), (pointer:coarse) {
+  .mrApp {
+    --left:max(10px,env(safe-area-inset-left));
+    --right:max(10px,env(safe-area-inset-right));
+    --top:max(8px,env(safe-area-inset-top));
+    --bottom:max(16px,env(safe-area-inset-bottom));
+    --key-size:clamp(48px,min(17vw,16dvh),78px);
+    position:relative; display:block; max-width:none; padding:0;
+  }
+  .mrHeader {
+    position:absolute; z-index:1; inset:var(--top) var(--right) auto var(--left);
+    pointer-events:none;
+  }
+  .mrHeader .backBtn { pointer-events:auto; padding:4px 8px; font-size:13px }
+  .mrTitleWrap { color:#074566 }
+  .mrTitleWrap h1,.mrTitleWrap .mrSubtitle { color:inherit; text-shadow:none }
+  .mrTitleWrap .mrSubtitle { font-size:12px; white-space:normal }
+  .mrApp:has(.mcSea .mcKeys,.docked,.escaped) .mrTitleWrap,
+  .mc:not(:has(.mcSea .mcKeys)):not(.docked,.escaped) .mcHud { display:none }
+  .mc,.mcSea { display:block; width:100%; height:100%; padding:0; border-radius:0; box-shadow:none }
+  .mcHud {
+    inset:calc(var(--top) + 6px) var(--right) auto calc(var(--left) + 106px);
+    justify-content:flex-end; gap:clamp(3px,1vw,10px); font-size:clamp(12px,3.4vw,16px);
+  }
+  .mcHud > * { padding:5px clamp(4px,1.4vw,12px); white-space:nowrap }
+  .mcHud output { margin-left:0 }
+  .mcOrder {
+    position:absolute; top:calc(var(--top) + 56px); left:50%; translate:-50%;
+    width:max-content; max-width:calc(100% - var(--left) - var(--right));
+    padding:3px 5px 3px 12px; background:#06486feb; border-radius:22px;
+    font-size:clamp(15px,4vw,19px); min-height:40px;
+  }
+  .mcOrder button { border-radius:50%; width:44px; padding:0 }
+  .mc .mcKeys {
+    position:absolute; inset:auto var(--right) var(--bottom) var(--left);
+    --size:var(--key-size);
+  }
+  .mcSea > .mcKeys:has([data-dir=A]) { --size:min(var(--key-size),16cqw) }
+  .mc > .mcKeys .mrBtn { min-height:clamp(44px,7dvh,64px) }
+  .mc .mcSea .mcCourse {
+    container-type:size;
+    inset:calc(var(--top) + 108px) var(--right) calc(var(--bottom) + var(--key-size) + 6px) var(--left);
+  }
+  .mcCourse .mcPlayer,.mcCourse .mcTarget { width:min(30cqh,26cqw,146px) }
+  .mcCourse .mcRock { width:min(16cqh,14cqw,84px) }
+  .mcCourse:is(.sliding,.dashing) .mcPeak { width:min(30cqw,46cqh) }
+  .mcCurrent svg { width:min(22cqw,32cqh) }
+  .mcCurrent svg:nth-child(odd) { left:max(-8cqw,-12cqh) }
+  .mcCurrent svg:nth-child(even) { right:max(-8cqw,-12cqh) }
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:540px) {
+  .mcHud { font-size:12px; gap:3px }
+  .mcHud > * { padding:5px 6px }
+  .mrApp:has(.mcSea .mcKeys,.docked,.escaped) .mcOrder {
+    top:var(--top); left:calc(var(--left) + 108px); translate:0;
+    max-width:calc(100% - var(--left) - var(--right) - 300px);
+    font-size:14px; line-height:1.15;
+  }
+  .mcOrder button { flex:none }
+  .mc:has(.mcSea .mcKeys) .mcSea .mcCourse,.mc:is(.docked,.escaped) .mcSea .mcCourse {
+    top:calc(var(--top) + 54px);
+  }
+}
 @media(prefers-reduced-motion:reduce) {
   .mc *,.mc *::before { animation:none!important; transition:none!important }
 }
