@@ -75,8 +75,12 @@ function sail(dest,done){
  cancelAnimationFrame(frame);at($('target'),dest.x,dest.y);$('target').removeAttribute('visibility');ship.classList.add('moving');GameSound.sail(true);
  let last=performance.now();
  function tick(now){
+ // Do not complete a dock/collection or charge distance while a new tap is pending.
+ if(typeof pendingSeaTap!=='undefined'&&pendingSeaTap){
+   last=now;frame=requestAnimationFrame(tick);return
+ }
  const wasInRange=scopeStatus==='ready';
- const traveled=advanceShip(state,points,shipSpeedPerSecond,now-last,$('direction'));
+ const traveled=advanceShip(state,points,shipSpeedPerSecond,Math.max(0,now-last),$('direction'));
  last=now;
  if(traveled>0&&!state.startedSailing)state.startedSailing=true;
  CurrencyManager.travel(traveled);

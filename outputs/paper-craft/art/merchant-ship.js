@@ -369,16 +369,9 @@ const MerchantShip=(()=>{
       return;
     }
     const margin=48, offset=margin+52*scale;
-    const side=boat.pos.x<state.x?-1:1;
-    const left=Math.max(margin,Math.min(cam.w-margin,x+side*offset));
-    let top=y-36*scale;
-    // Slide around the bow instead of jumping across the player at the screen edge.
-    const clearance=Math.max(0,side*(left-x));
-    if(clearance<offset){
-      const shift=Math.sqrt(offset*offset-clearance*clearance);
-      top+=top<margin+offset?shift:-shift;
-    }
-    top=Math.max(margin,Math.min(cam.h-margin,top));
+    // Keep the same anchor when the player crosses the merchant or the camera pans.
+    const left=Math.max(margin,Math.min(cam.w-margin,x+offset));
+    const top=Math.max(margin,Math.min(cam.h-margin,y-36*scale));
     const transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px) translate(-50%,-50%)';
     if(btn.style.transform!==transform)btn.style.transform=transform;
     if(btn.hidden)btn.hidden=false;

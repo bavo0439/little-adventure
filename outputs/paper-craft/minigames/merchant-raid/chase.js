@@ -95,7 +95,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   }
   let rounds = [], pattern, type, sequence, step, mistakes, locked, timer, command;
   let score = 0, deadline, frame, finished = false;
-  let position = 0, camera = 0;
+  let position = 0, camera = 0, escapeX = 0;
   const gap = () => Math.max(0, config.goal - score);
   function updateScore() {
     progress.textContent = `★ ${score} / ${config.goal}`;
@@ -148,7 +148,8 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   function escape() {
     const sign = heading(sequence[step]);
     face(target, -sign);
-    scene.style.setProperty('--merchant', camera + sign * config.stride);
+    escapeX = sign ? camera + sign * config.stride : position;
+    scene.style.setProperty('--merchant', escapeX);
     scene.style.setProperty('--turn', sign);
     course.classList.add(sign ? 'evading' : 'ahead');
     if (!gap()) {
@@ -164,7 +165,8 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
       camera = position;
       course.classList.add(correct ? 'dashing' : 'sliding');
     } else {
-      position += turn * config.stride;
+      // Follow the existing destination without moving the merchant back to the player.
+      position = correct ? escapeX : position + turn * config.stride;
       camera = position - turn * config.lead;
       course.classList.add(correct ? 'following' : 'grounded');
     }
@@ -172,15 +174,18 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     scene.style.setProperty('--turn', turn);
     scene.style.setProperty('--position', position);
     scene.style.setProperty('--camera', camera);
-    // Leave room on either side for the next escape, including a retry.
-    scene.style.setProperty('--merchant', correct ? position : camera + heading(sequence[step]) * config.lead);
+    if (!correct && !straight) {
+      // Reframe a missed turn only as the camera pans, keeping the target in sight.
+      scene.style.setProperty('--merchant', camera + heading(sequence[step]) * config.lead);
+    }
     face(player, straight ? -turn : turn);
     if (!gap()) {
       keys.hidden = true;
       replay.hidden = true;
       keys.querySelectorAll('button').forEach(key => { key.disabled = true; });
     }
-    layoutChase();
+    // Apply size and position together after leaving the escape transition.
+    updateScore();
   }
   function nextRound() {
     if (!rounds.length) {
@@ -278,7 +283,6 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     timer = setTimeout(() => follow(dir, el, correct), config.turnMs);
   }
   function follow(dir, el, correct) {
-    updateScore();
     delta.textContent = correct ? '+1' : '';
     delta.className = correct ? 'mcDelta plus' : 'mcDelta minus';
     keys.hidden = true;

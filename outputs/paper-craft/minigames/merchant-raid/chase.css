@@ -140,8 +140,10 @@
   100% { top:104%; right:-6%; transform:translate(50%,-55%) scale(-1.25,1.25); opacity:0 }
 }
 
-.evading .mcTarget,.ahead .mcTarget {
+.mcCourse:is(.evading,.ahead,.following,.grounded,.dashing,.sliding) .mcTarget {
   animation-play-state:paused;
+}
+.evading .mcTarget,.ahead .mcTarget {
   transition:left var(--run) ease-in-out, top var(--run) ease-in-out, margin-left var(--run) ease-in-out;
 }
 .evading .mcTarget svg { animation:mcBank var(--run) both }
@@ -179,7 +181,7 @@
 .mcPlayer,.mcTarget {
   --facing:1; transform-origin:50% 88%;
   transition:
-    left var(--run) ease-in-out,
+    left var(--run) var(--left-easing,ease-in-out),
     transform var(--run) ease-in-out,
     top var(--run) ease,
     margin-left var(--run) ease,
@@ -191,11 +193,14 @@
   /* ตำแหน่งเรือสินค้า: ตอนไกลท้องเรือถูกเส้นขอบฟ้าโค้งโลกบังพอดี (คำนวณจากตำแหน่งขอบฟ้าจริง) แล้วค่อย ๆ ลดต่ำและใหญ่ขึ้นเมื่อเข้าใกล้ */
   top:var(--target-top);
   translate:none;
+  /* Match width easing so scaling keeps the ship centered on its course. */
+  --left-easing:ease;
   left:calc(50% + var(--merchant) * 1% - var(--target-half));
   width:var(--merchant-width); margin-left:var(--approach-x,0px);
   clip-path:inset(-140% -140% var(--hull-clip) -140%);
   animation:mcSway var(--sway) ease-in-out infinite alternate;
 }
+.grounded .mcTarget { transition:left var(--pan) }
 @keyframes mcSway {
   from { translate:calc(-1 * min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) }
   to { translate:min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh))) }

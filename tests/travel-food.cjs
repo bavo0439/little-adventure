@@ -19,8 +19,14 @@ function run(n){
  }
 }
 wallet.refreshHUD()
-ctx.sail({x:2000,y:0})
+let docked=false
+ctx.sail({x:235,y:0},()=>{docked=true})
 run(23)
+ctx.pendingSeaTap={}
+run(10)
+assert.equal(ctx.state.x,230)
+assert.equal(ctx.state.crew.travelRemainder,230)
+ctx.pendingSeaTap=null
 assert.equal(hud.foodCount.textContent,'2.0')
 ctx.sail({x:230,y:75})
 run(6)
@@ -28,6 +34,7 @@ assert.equal(hud.foodCount.textContent,'2.0')
 run(1)
 assert.equal(hud.foodCount.textContent,'1.9')
 run(1)
+assert.equal(docked,false,'previous dock callback must not run')
 ctx.state=JSON.parse(saved)
 assert.equal(ctx.state.crew.travelRemainder,5)
 ctx.sail({x:525,y:75})

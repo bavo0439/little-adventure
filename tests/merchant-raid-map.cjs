@@ -547,6 +547,14 @@ function testRaidHintFollowsShip() {
   env.advanceTime(0);
   assert.equal(env.raidBtn.hidden, false);
   const first = env.raidBtn.style.transform;
+  env.state.x = 600;
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.style.transform, first, 'crossing the merchant must not flip the flag');
+  env.state.x = 500;
+  env.ctx.cam.w = env.ctx.cam.width = 320;
+  env.advanceTime(0);
+  assert.equal(env.raidBtn.style.transform, 'translate(272px,264px) translate(-50%,-50%)');
+  env.ctx.cam.w = env.ctx.cam.width = 800;
   boat.pos.x += 15;
   env.advanceTime(0);
   assert.notEqual(env.raidBtn.style.transform, first);

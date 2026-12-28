@@ -86,5 +86,28 @@ console.log('A* direct paths, shoreline, detours, mid-sail rerouting, blocked ro
  assert.equal(seaTap.p.y,280)
  click(560,770,0,'touch',true).done()
  assert.equal(entered,0)
+ let pans=0
+ Object.assign(map,{zoom:true,innerWidth:800,innerHeight:600,camera:()=>pans++})
+ for(const pointerType of ['mouse','touch']){
+   const down={isPrimary:true,pointerType,pointerId:7,clientX:170,clientY:280,target:{closest:q=>q==='#sea,#mapShips'}}
+   const up={...down,clientX:174}
+   sea.onpointerdown(down)
+   map.window.onpointerup(up)
+   assert.equal(result.p.x,170)
+   result=null
+   sea.onclick(up)
+   assert.equal(result,null,'no duplicate click')
+   sea.onpointerdown(down)
+   sea.onpointermove({...down,clientX:200})
+   map.window.onpointerup(up)
+   sea.onclick(up)
+   assert.equal(result,null,'drag cannot reroute')
+   sea.onpointerdown(down)
+   map.window.onpointercancel()
+   map.window.onpointerup(up)
+   sea.onclick(up)
+   assert.equal(result,null,'cancel cannot reroute')
+ }
+ assert.equal(pans,2)
  console.log('Mouse/touch inland taps, hull clearance, sailing routes, sea taps and dock entry OK')
 }
