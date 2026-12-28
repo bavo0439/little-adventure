@@ -189,15 +189,16 @@
 .mcTarget {
   z-index:2;
   /* ตำแหน่งเรือสินค้า: ตอนไกลท้องเรือถูกเส้นขอบฟ้าโค้งโลกบังพอดี (คำนวณจากตำแหน่งขอบฟ้าจริง) แล้วค่อย ๆ ลดต่ำและใหญ่ขึ้นเมื่อเข้าใกล้ */
-  top:var(--target-y,calc(var(--horizon-y) + 2%));
-  left:calc(50% + var(--merchant) * 1%);
+  top:var(--target-top);
+  translate:none;
+  left:calc(50% + var(--merchant) * 1% - var(--target-half));
   width:var(--merchant-width); margin-left:var(--approach-x,0px);
   clip-path:inset(-140% -140% var(--hull-clip) -140%);
   animation:mcSway var(--sway) ease-in-out infinite alternate;
 }
 @keyframes mcSway {
-  from { translate:calc(-50% - min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) -50% }
-  to { translate:calc(-50% + min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) -50% }
+  from { translate:calc(-1 * min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) }
+  to { translate:min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh))) }
 }
 .mcPlayer {
   z-index:4;
@@ -316,14 +317,14 @@
   30% { transform:rotate(calc(var(--turn) * -10deg)) translateY(-6%) }
   72% { transform:rotate(calc(var(--turn) * 4deg)) translateY(-3%) }
 }
-.docked .mcPlayer,.docked .mcTarget { top:var(--player-y); scale:1; clip-path:inset(-140% -140% 0% -140%) }
+.docked .mcPlayer,.docked .mcTarget { scale:1; clip-path:inset(-140% -140% 0% -140%) }
 .docked .mcPlayer { margin-left:max(calc(-18 * var(--mc-w,1cqw)),calc(-20 * var(--mc-h,1cqh))) }
 .docked .mcTarget { margin-left:min(calc(18 * var(--mc-w,1cqw)),calc(20 * var(--mc-h,1cqh))); animation-play-state:paused }
 .boarding .mcPlayer,.boarding .mcTarget {
   transition:margin-left var(--alongside) ease-in-out, translate var(--alongside) ease-in-out;
 }
 .moored .mcPlayer { margin-left:0; translate:-69% -43% }
-.moored .mcTarget { margin-left:0; translate:-31% -57% }
+.moored .mcTarget { margin-left:0; translate:19% -7% }
 .escaped .mcTarget { margin-left:calc(120 * var(--mc-w,1cqw)); transition:margin-left 1.6s ease-in }
 .mcKeys .mcGo { display:flex; gap:12px; justify-content:center; align-items:center; max-width:330px }
 .mcGo svg { width:2em; background:#39272a; padding:4px; border-radius:8px }

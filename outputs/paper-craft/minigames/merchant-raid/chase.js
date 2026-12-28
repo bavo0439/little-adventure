@@ -53,7 +53,10 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     const playerY = docked ? height * h.dockedPct / 100 : shipY;
     scene.style.setProperty('--horizon-y', horizon + '%');
     scene.style.setProperty('--player-y', playerY + 'px');
-    scene.style.setProperty('--target-y', targetY + 'px');
+    // Anchor the hull independently of Safari's animated percentage translation.
+    const merchantCenter = docked ? playerY : targetY;
+    scene.style.setProperty('--target-top', (merchantCenter - merchantW * h.shipAspect / 2) + 'px');
+    scene.style.setProperty('--target-half', merchantW / 2 + 'px');
     scene.style.setProperty('--pirate-width', pirateW + 'px');
     scene.style.setProperty('--merchant-width', merchantW + 'px');
     scene.style.setProperty('--hull-clip', clip * 100 + '%');
