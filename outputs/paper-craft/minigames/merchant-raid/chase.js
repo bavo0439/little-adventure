@@ -30,6 +30,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   const clock = find('.mcHud span');
   const delta = find('.mcDelta');
   const target = find('.mcTarget');
+  const merchantPath = find('.mcMerchantPath');
   const course = find('.mcCourse');
   const sea = find('.mcSea');
   function layoutChase() {
@@ -149,7 +150,9 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     const sign = heading(sequence[step]);
     face(target, -sign);
     escapeX = sign ? camera + sign * config.stride : position;
-    scene.style.setProperty('--merchant', escapeX);
+    // Keep this transform untouched throughout a successful pursuit. Only the
+    // parent camera pans while the child hull changes size and height.
+    merchantPath.style.transform = 'translateX(' + escapeX + '%)';
     scene.style.setProperty('--turn', sign);
     course.classList.add(sign ? 'evading' : 'ahead');
     if (!gap()) {
@@ -176,7 +179,8 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     scene.style.setProperty('--camera', camera);
     if (!correct && !straight) {
       // Reframe a missed turn only as the camera pans, keeping the target in sight.
-      scene.style.setProperty('--merchant', camera + heading(sequence[step]) * config.lead);
+      const retryX = camera + heading(sequence[step]) * config.lead;
+      merchantPath.style.transform = 'translateX(' + retryX + '%)';
     }
     face(player, straight ? -turn : turn);
     if (!gap()) {

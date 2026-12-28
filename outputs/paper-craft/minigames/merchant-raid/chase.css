@@ -7,7 +7,7 @@
   grid-template-rows:minmax(0,1fr) auto auto;
   gap:clamp(6px,1.6vh,18px);
   padding:0 5px 6px;
-  --camera:0; --position:0; --merchant:0; --bank:0; --run:1s; --gap:.5;
+  --camera:0; --position:0; --bank:0; --run:1s; --gap:.5;
   --pan:calc(var(--run) * .7) ease-in-out calc(var(--run) * .27);
   /* เส้นขอบฟ้าโค้งโลกส่งค่าจาก config.CHASE.horizon ผ่าน chase.js จุดเดียว */
   --horizon-y:29%;
@@ -143,13 +143,15 @@
 .mcCourse:is(.evading,.ahead,.following,.grounded,.dashing,.sliding) .mcTarget {
   animation-play-state:paused;
 }
-.evading .mcTarget,.ahead .mcTarget {
-  transition:left var(--run) ease-in-out, top var(--run) ease-in-out, margin-left var(--run) ease-in-out;
+.mcMerchantPath {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  transform:translateX(0%);
+  transition:transform var(--run) ease-in-out;
 }
+.grounded .mcMerchantPath { transition:transform var(--pan) }
 .evading .mcTarget svg { animation:mcBank var(--run) both }
 .ahead .mcTarget {
   transform:translateY(-10%) scale(.92);
-  transition:transform var(--run) ease-in-out,left var(--run) ease-in-out;
 }
 
 .mcHud {
@@ -184,10 +186,11 @@
     left var(--run) var(--left-easing,ease-in-out),
     transform var(--run) ease-in-out,
     top var(--run) ease,
-    margin-left var(--run) ease,
+    margin-left var(--approach-time,var(--run) ease),
     width var(--run) ease,
     clip-path var(--run) ease;
 }
+.following .mcTarget,.dashing .mcTarget { --approach-time:var(--pan) }
 .mcTarget {
   z-index:2;
   /* ตำแหน่งเรือสินค้า: ตอนไกลท้องเรือถูกเส้นขอบฟ้าโค้งโลกบังพอดี (คำนวณจากตำแหน่งขอบฟ้าจริง) แล้วค่อย ๆ ลดต่ำและใหญ่ขึ้นเมื่อเข้าใกล้ */
@@ -195,12 +198,11 @@
   translate:none;
   /* Match width easing so scaling keeps the ship centered on its course. */
   --left-easing:ease;
-  left:calc(50% + var(--merchant) * 1% - var(--target-half));
+  left:calc(50% - var(--target-half));
   width:var(--merchant-width); margin-left:var(--approach-x,0px);
   clip-path:inset(-140% -140% var(--hull-clip) -140%);
   animation:mcSway var(--sway) ease-in-out infinite alternate;
 }
-.grounded .mcTarget { transition:left var(--pan) }
 @keyframes mcSway {
   from { translate:calc(-1 * min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh)))) }
   to { translate:min(calc(5 * var(--mc-w,1cqw)),calc(5 * var(--mc-h,1cqh))) }

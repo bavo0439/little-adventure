@@ -91,7 +91,7 @@ const chaseSea = `
 <div class="mcCourse">
  <svg class="mcPeak mcWest" viewBox="-114 -154 228 180" aria-hidden="true"><use href="#mcMountain"/></svg>
  <svg class="mcPeak mcEast" viewBox="-114 -154 228 180" aria-hidden="true"><use href="#mcMountain" transform="scale(-1 1)"/></svg>
- <div class="mcTarget"><svg viewBox="-145 -200 290 234" aria-label="เรือสินค้า" role="img">${MerchantShip.markup}</svg></div>
+ <div class="mcMerchantPath"><div class="mcTarget"><svg viewBox="-145 -200 290 234" aria-label="เรือสินค้า" role="img">${MerchantShip.markup}</svg></div></div>
  <svg class="mcRock" hidden viewBox="-90 -75 180 98" aria-hidden="true"><use href="#mcReef"/></svg>
  <svg class="mcSand" viewBox="-110 -40 220 80" aria-hidden="true">
   <ellipse rx="105" ry="31" fill="#8bf8dc" opacity=".62"/>
