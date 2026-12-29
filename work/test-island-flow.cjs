@@ -46,7 +46,7 @@ for(const [mode,count] of [['easy',3],['normal',4],['hard',4]]){
      assert(IslandFlow.depart(s,i))
    }
    assert.equal(s.routes[s.n].kind,'final');
-   assert.equal(s.coins,count)
+   assert.equal(s.coins,count*2)
  }
 }
 console.log('300 voyages: difficulty-specific routes, barrel references and last sword OK')
@@ -97,7 +97,7 @@ for(let j=0;j<1000;j++){
    assert.equal(r.opened,k===4);
    assert.equal(state.n,stage);
   }
-  assert.equal(state.coins,stage+1);assert.equal(hasDragonSword(state),stage===3);
+  assert.equal(state.coins,(stage+1)*2);assert.equal(hasDragonSword(state),stage===3);
   assert(!IslandFlow.submit(state,i,true,true));
   assert(IslandFlow.depart(state,i));
   assert(!IslandFlow.depart(state,i));
@@ -105,7 +105,7 @@ for(let j=0;j<1000;j++){
   const snapshot=JSON.stringify(state);state=JSON.parse(snapshot);IslandFlow.init(state);assert.equal(JSON.stringify(state),snapshot)
  }
  assert.equal(state.routes[4].text,'สมบัติล้ำค่าซ่อนอยู่ที่เกาะกะโหลก');
- assert(hasDragonSword(state));state.compasses=7;restart();assert.equal(state.compasses,7);assert(!hasDragonSword(state));assert.equal(state.coins,4);assert.equal(state.life,5);assert.equal(state.n,0);
+ assert(hasDragonSword(state));state.compasses=7;restart();assert.equal(state.compasses,7);assert(!hasDragonSword(state));assert.equal(state.coins,8);assert.equal(state.life,5);assert.equal(state.n,0);
 }
 assert.deepEqual([...kinds].sort(),['direction','group']);assert.equal(seenAnimals.size,30);
 for(const [mode,max] of [['easy',5],['normal',5],['hard',3]]){
@@ -121,7 +121,7 @@ for(const [mode,max] of [['easy',5],['normal',5],['hard',3]]){
    const heal=mode==='easy'&&after>0&&after<max;
    assert.equal(r.healed,heal);
    assert.equal(s.life,after+Number(heal));
-   assert.equal(s.coins,Number(ok&&after>0));
+   assert.equal(s.coins,after>0?(ok?2:1):0);
    assert(!IslandFlow.submit(s,i,true,true));
    assert.equal(s.life,after+Number(heal));
  }
@@ -134,7 +134,7 @@ for(const [answer,mark] of [[false,false],[true,false],[false,true],[true,true]]
   const result=IslandFlow.submit(state,i,answer,mark);
   assert.equal(state.life,life-Number(!(answer&&mark)));
   assert.equal(result.opened,state.life>0);
-  assert.equal(state.coins,Number(result.opened&&answer&&mark));
+  assert.equal(state.coins,result.opened?(answer&&mark?2:1):0);
   assert.equal(result.lost,state.life===0)
  }
 }
@@ -150,8 +150,8 @@ for(const error of ['mark','answer','both','none']){
      s=JSON.parse(JSON.stringify(s))
    }
    assert(result.opened);
-   assert.equal(result.coinEarned,error==='none');
-   assert.equal(s.coins,Number(error==='none'));
+   assert.equal(result.coinEarned,true);
+   assert.equal(s.coins,error==='none'?2:1);
    assert.equal(s.islands[i].correctCount,error==='none'?5:4);
    assert(IslandFlow.depart(s,i))
  }
@@ -204,12 +204,12 @@ for(let n=0;n<4;n++){
   question(true,'answer',true,true);
   if(k<4)feedback()
  }
- assert.equal(plays,n+1);assert.equal(state.coins,n+1);assert.equal(state.n,n);
+ assert.equal(plays,n+1);assert.equal(state.coins,(n+1)*2);assert.equal(state.n,n);
  board();assert.equal(land,null);assert.equal(seenAt,state.teacher[i]);
  const spoken=JSON.stringify(said);assert.equal(said.length,n===3?1:4);
  state.ready=false;seenAt=null;enter(i);
  assert.equal(JSON.stringify(said),spoken);assert.equal(land,null);assert.equal(state.ready,true);
- assert.equal(seenAt,state.teacher[i]);assert.equal(state.coins,n+1);
+ assert.equal(seenAt,state.teacher[i]);assert.equal(state.coins,(n+1)*2);
 }
 assert.equal(openedMaps,4);assert.equal(celebrations,4);assert.equal(coinsShown,4);assert.equal(coinSounds,4);assert.equal(awardCalls,20);assert.equal(gifts,1);
 state=voyage();state.life=1;state.symbols=['◯'];land={i:state.order[0]};

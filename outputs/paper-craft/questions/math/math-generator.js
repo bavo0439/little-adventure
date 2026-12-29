@@ -1,7 +1,7 @@
 // Generate quantities only. Text, artwork and game state belong to callers.
 const MathGenerator=(()=>{
  const between=(lo,hi)=>lo+GameRandom.integer(hi-lo+1);
- function expression({operands=MathConfig.expression.operands,max_add_result=null,maxResult=max_add_result??MathConfig.expression.maxResult,choiceCount=MathConfig.choices.count}={}){
+ function expression({operands=MathConfig.expression.operands,max_add_result=null,maxResult=max_add_result??MathConfig.expression.maxResult,choiceCount=MathConfig.choices.count,minusChance=MathConfig.expression.minusChance}={}){
    if(![2,3].includes(operands)||!Number.isSafeInteger(maxResult)||maxResult<1)
      throw new RangeError('Invalid expression settings');
    // Reserve one positive digit per remaining slot. An optional cap counts
@@ -20,7 +20,7 @@ const MathGenerator=(()=>{
      budget-=answer;
      numbers.push(answer);
      while(numbers.length<operands){
-       const minus=answer>0&&(answer===maxResult||GameRandom.next()<MathConfig.expression.minusChance);
+       const minus=answer>0&&(answer===maxResult||GameRandom.next()<minusChance);
        const available=budget-(operands-numbers.length-1);
        let value=between(1,Math.min(available,minus?digitMax:Math.min(9,maxResult-answer)));
        budget-=value;

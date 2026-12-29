@@ -1,4 +1,5 @@
 const JumpingFish=(()=>{
+ const paths=new Map()
  function create(canvas){
  const timing=FishingConfig.jump
  const g=canvas.getContext('2d')
@@ -6,7 +7,12 @@ const JumpingFish=(()=>{
  let time=0,start=0,timer,frame,fish,active=false
  const colors=['#ff9748','#ffd049','#ff7377']
  function oval(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
-function shape(path,col,line=1.6){let p=new Path2D(path);g.fillStyle=col;g.fill(p);if(line){g.lineWidth=line;g.strokeStyle='#653c35';g.stroke(p)}}
+function shape(path,col,line=1.6){
+ let p=paths.get(path)
+ if(!p){p=new Path2D(path);paths.set(path,p)}
+ g.fillStyle=col;g.fill(p)
+ if(line){g.lineWidth=line;g.strokeStyle='#653c35';g.stroke(p)}
+}
 function splash(x,y,t){
  if(t<0||t>1)return
  g.save();g.translate(x,y);g.globalAlpha=1-t;g.strokeStyle='white';g.lineWidth=2

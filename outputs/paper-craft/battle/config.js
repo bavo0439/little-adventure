@@ -2,6 +2,13 @@
 const dragonTickSecondEasy=8,dragonTickSecondNormal=7,dragonTickSecondHard=6;
 // battleThreeNumberChance โอกาสออกโจทย์สามจำนวน (%) ในระดับที่รองรับ เพิ่มแล้วพบโจทย์สองเครื่องหมายบ่อยขึ้น
 const battleThreeNumberChance=25;
+// โอกาสเจอ A + ? = X จากโจทย์ทั้งหมดของมังกรและตกปลา (%) เพิ่มแล้วเจอบ่อยขึ้น ลดแล้วเจอน้อยลง
+// เมื่อรองรับโจทย์สามจำนวน ผลรวมกับ battleThreeNumberChance ต้องไม่เกิน 100%
+const battleMissingAddendChance=Object.freeze({
+ easy:20,   // ระดับง่าย (%)
+ normal:35, // ระดับปานกลาง (%)
+ hard:50    // ระดับยาก (%)
+});
 // battleThreeNumberExtraSeconds เวลาโบนัสต่อโจทย์สามจำนวน (วินาที) เพิ่มแล้วมีเวลาคิดมากขึ้น ใช้ร่วมกับโจทย์ตอนตกปลา
 const battleThreeNumberExtraSeconds=5;
 

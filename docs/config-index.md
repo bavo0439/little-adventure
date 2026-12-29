@@ -11,9 +11,9 @@
 | การเปิดหมอก ระยะเก็บถัง จังหวะเดินและระยะขึ้นเรือ | navigation/config.js | NavigationConfig.exploration, movement |
 | เรือรบลาดตระเวน ระยะ โอกาสพบ เวลาหาเส้นทางซ้ำและ FPS เรือไกล | navigation/royal-navy-config.js | NavyPatrolConfig |
 | สถานะเรือรบ ปืน เวลาโหลดและยิง รางวัล ค่าซ่อม โจทย์ปืน | naval/config.js | ชนิดเรือ, navalCannons, NavalConfig, NavalMathConfig |
-| สู้มังกรและโบนัสโจทย์ | battle/config.js | dragonTickSecond, battleThreeNumber, DragonConfig |
+| สู้มังกรและโจทย์ร่วมกับเกมตกปลา | battle/config.js | dragonTickSecond, battleThreeNumber, battleMissingAddendChance, DragonConfig |
 | คำใบ้ทิศทาง จังหวะพูดและรางวัลเข็มทิศ | gameplay/voyage-config.js | VoyageConfig, firstTryCompasses |
-| เวลาเปิดหีบ เหรียญและช่วงสุ่มโบนัสเกาะกะโหลก | gameplay/voyage-config.js | ChestConfig.coinReward, bonus, largeCoinBonus |
+| เวลาเปิดหีบ เหรียญและช่วงสุ่มโบนัสเกาะกะโหลก | gameplay/voyage-config.js | ChestConfig.coinReward, ChestConfig.bonus (small, food, mediumCoin, largeCoin) |
 | ตกปลา อุปกรณ์ อัตราเกิด พลัง รางวัลและเวลา | gameplay/fishing-config.js | fishStats, fishingEquipment, FishingConfig.missDamageRatio |
 | ตำแหน่งจุดตกปลา ความเร็วปลา ปลากระโดดและฟองคำตอบ | gameplay/fishing-config.js | FishingConfig.spots, swim, jump, quiz |
 | ร้านค้าและอัตราแลก | gameplay/shop-config.js | fish_conversion, food_conversion, ShopConfig |

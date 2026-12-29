@@ -1,9 +1,10 @@
-function showCoinGift(withSword,earned=true){
+function showCoinGift(withSword,coins=ChestConfig.coinReward,score){
+ const earned=coins>0;
  const dialog=$('coinGift');
  const message=earned?'พบเหรียญทองจากหีบสมบัติ':'ลองใหม่ในหีบถัดไปนะ';
- const read=()=>speak(FreeSail.active?message+' ได้รับเหรียญทอง'+(ChestConfig.coinReward===1?'หนึ่ง':ChestConfig.coinReward)+'เหรียญ':
-   earned?'เจ้าตอบปริศนาถูกทั้ง '+CHEST_SIZE+' ข้อ นี่คือรางวัลของเจ้า':
-   'พยายามใหม่ เจ้าต้องตอบปริศนาถูกทั้ง '+CHEST_SIZE+' ข้อ เพื่อรับรางวัลเหรียญทอง',[],fairy);
+ const read=()=>speak(FreeSail.active?message+' ได้รับเหรียญทอง'+(coins===1?'หนึ่ง':coins)+'เหรียญ':
+   earned?'เจ้าตอบปริศนาถูก '+score+' ข้อ ได้รับเหรียญทอง '+coins+' เหรียญ':
+   'ลองใหม่นะ ตอบถูก 4 ข้อได้ 1 เหรียญ ตอบถูก 5 ข้อได้ 2 เหรียญ',[],fairy);
  dialog.innerHTML=GoldCoinArt;
  dialog.querySelector('svg').classList.add('rewardCoin');
  if(!earned)dialog.querySelector('svg').classList.add('missedCoin');
@@ -12,7 +13,7 @@ function showCoinGift(withSword,earned=true){
  title.id='coinTitle';
  title.textContent=message;
  dialog.append(title);
- block(dialog,'coinTotal',(earned?'+'+ChestConfig.coinReward+' เหรียญ • ':'')+'สะสม '+state.coins+' เหรียญ');
+ block(dialog,'coinTotal',(earned?'+'+coins+' เหรียญ • ':'')+'สะสม '+state.coins+' เหรียญ');
  button(dialog,'ฟังอีกครั้ง',read);
  button(dialog,earned?'เก็บไว้':'ไปต่อ',()=>dialog.close());
  dialog.onclose=()=>{

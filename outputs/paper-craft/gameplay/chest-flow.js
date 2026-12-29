@@ -1,9 +1,10 @@
 function rollSkullBonuses(){
- const amount=({min,max}=ChestConfig.bonus)=>min+GameRandom.integer(max-min+1);
+ const {small,food,mediumCoin,largeCoin}=ChestConfig.bonus;
+ const amount=({min,max})=>min+GameRandom.integer(max-min+1);
  return GameRandom.shuffle([
-  {name:'Small Bonus',food:amount(),coin:0},
-  {name:'Medium Bonus',food:amount(),coin:amount()},
-  {name:'Large Bonus',food:0,coin:amount(ChestConfig.largeCoinBonus)}
+  {name:'Small Bonus',food:amount(small),coin:amount(small)},
+  {name:'Medium Bonus',food:amount(food),coin:amount(mediumCoin)},
+  {name:'Large Bonus',food:amount(food),coin:amount(largeCoin)}
  ])
 }
 
@@ -108,7 +109,7 @@ function chestRun(onDone=null){
        if(result.coinEarned)TreasureArt.celebrate(gate);
        gate.scrollTop=0;ChestSound.play(result.coinEarned);
        const next=gate.querySelector('button');
-       next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coinEarned)},ChestConfig.giftDelayMs)
+       next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coins,o.correctCount)},ChestConfig.giftDelayMs)
      }
    },symbol,null,o,onDone)
  }

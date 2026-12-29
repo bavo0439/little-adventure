@@ -123,7 +123,50 @@ ctx.window.navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
 start(intro);assert.equal(current().voice,thai)
 current().onerror({error:'voice-unavailable'})
 assert(!busy);assert.equal(timers.size,0)
-start(intro);advance(6000);assert(!busy)
+start(intro);advance(12500);assert(!busy)
+// WebKit may report speaking before the platform has actually started.
+for(const nav of [
+ {userAgent:'iPhone'},
+ {userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)',platform:'MacIntel',maxTouchPoints:5}
+]){
+ ctx.window.navigator=nav
+ for(let round=0;round<5;round++){
+   const parts=['เสียใจด้วยกัปตัน','เธอตอบปริศนาไม่ผ่าน','พยายามใหม่นะ','ลองนึกถึงภาพคำใบ้ที่ได้รับ','ถ้าเป็นดาว','ให้ดูว่าลูกศรชี้ไปทางไหน']
+   const results=[]
+   ctx.speak('เสียใจด้วยกัปตัน, เธอตอบปริศนาไม่ผ่าน, พยายามใหม่นะ  ลองนึกถึงภาพคำใบ้ที่ได้รับ ถ้าเป็นดาว ให้ดูว่าลูกศรชี้ไปทางไหน',[],null,ok=>results.push(ok))
+   for(const [i,part] of parts.entries()){
+     assert.equal(current().text,part)
+     if(i===round+1){
+       const stalled=current()
+       synth.speaking=true
+       advance(6500)
+       assert.notEqual(current(),stalled,'iOS should retry when speaking is true without start')
+       assert.equal(current().text,part)
+       stalled.onend();stalled.onerror()
+     }
+     current().onstart();current().onend()
+     advance([800,800,400,300,300,0][i])
+   }
+   assert.deepEqual(results,[true])
+ }
+ start(intro);const progressing=current()
+ synth.speaking=true;progressing.onstart()
+ advance(7000);progressing.onboundary({charIndex:2});advance(4000)
+ assert(busy&&current()===progressing)
+ progressing.onend();assert(!busy)
+ start(intro);const interrupted=current()
+ interrupted.onstart();interrupted.onerror({error:'interrupted'})
+ advance(500);assert(busy&&current()!==interrupted)
+ current().onstart();current().onerror({error:'interrupted'})
+ assert(!busy)
+ start(intro);current().onstart();synth.speaking=true
+ advance(9500);assert(busy)
+ current().onend();assert(!busy)
+ start(intro);current().onstart();current().onerror({error:'interrupted'})
+ const beforeStop=spoken.length
+ ctx.hush();advance(1000);assert.equal(spoken.length,beforeStop)
+ assert.equal(timers.size,0)
+}
 ctx.window.speechSynthesis=null
 start(intro);assert(!busy)
 assert.equal(timers.size,0)

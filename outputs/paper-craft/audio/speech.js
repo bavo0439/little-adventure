@@ -15,6 +15,9 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  hush()
  // Keep line and choice timing tied to the original line indices.
  const android=/Android/i.test(window.navigator?.userAgent||'')
+ const nav=window.navigator
+ const ios=/iPhone|iPad|iPod/i.test(nav?.userAgent||'')||
+   (nav?.platform==='MacIntel'&&nav.maxTouchPoints>1)
  const queue=[]
  lines.forEach((line,i)=>{
    for(const part of String(line).split(/(,| {1,2})/)){
@@ -61,14 +64,23 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      if(fairy)u.pitch=SpeechConfig.fairyPitch
      if(style==='excited'){u.pitch=SpeechConfig.excitedPitch;u.rate=SpeechConfig.excitedRate}
      let started=false,ticks=0,idle=0
+     // WebKit sets speaking when it hands off an utterance, before audible start.
+     let reported=false,lastBoundary=-1
+     if(ios)u.onboundary=e=>{
+       if(!live()||!(e.charIndex>lastBoundary))return
+       lastBoundary=e.charIndex
+       started=true
+       ticks=idle=0
+     }
      u.onstart=()=>{
        if(!live())return
+       if(ios&&!started)ticks=0
        started=true
        fairy?.classList.add('speaking')
      }
-     function retryStart(){
+     function retrySegment(){
        if(!live())return
-       if((!android&&!i)||started||retried)return hush()
+       if(retried||(!ios&&((!android&&!i)||started)))return hush()
        if(android)useSystemVoice=true
        clear()
        try{s.cancel()}catch{return hush()}
@@ -76,8 +88,9 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      u.onerror=e=>{
        if(!live())return
-       if(android&&['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error))return retryStart()
-       if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retryStart()
+       if(ios&&e?.error==='interrupted')return retrySegment()
+       if(android&&['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error))return retrySegment()
+       if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retrySegment()
        hush()
      }
      u.onend=()=>{
@@ -95,11 +108,11 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        try{
          ticks++
          if(s.paused)s.resume()
-         if(s.speaking)started=true
-         idle=started&&s.speaking===false&&!s.pending?idle+1:0
+         if(s.speaking){reported=true;if(!ios)started=true}
+         idle=(started||reported)&&s.speaking===false&&!s.pending?idle+1:0
          if(idle>=3)return u.onend()
-         if(!started&&ticks>=SpeechConfig.startTicks)return retryStart()
-         if(ticks>=limit)return hush()
+         if(!started&&ticks>=SpeechConfig.startTicks)return retrySegment()
+         if(ticks>=limit)return ios?retrySegment():hush()
          timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
      }
@@ -107,7 +120,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      timer=setTimeout(check,SpeechConfig.checkMs)
      try{s.speak(u)}catch(err){
        if(!android)throw err
-       retryStart()
+       retrySegment()
      }
    }catch{if(currentSpeech===run)hush()}
  }

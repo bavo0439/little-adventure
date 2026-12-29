@@ -273,3 +273,14 @@
 - audio | outputs/paper-craft/audio/speech.js, tests/chest-speech.cjs | Android ลองเสียงตามภาษาไทยเมื่อเสียงเริ่มไม่ได้ คงพฤติกรรม iOS | node tests/chest-speech.cjs ผ่านแบบจำลอง ยังไม่ได้ลองเครื่องจริง
 - v1.18 | บันทึกจุดย้อนรุ่นพร้อมหน้าโหลด Merchant Chase และการปรับเสียงอ่าน Android
 - settings | outputs/paper-craft/ui/advanced.js, gameplay/fishing-config.js, tests/fishing-game.cjs | เพิ่มหมวดเกมตกปลาแบบอ่านอย่างเดียว ปรับช่วงปลาดึงสาย Easy/Normal/Hard เป็น 13/12/11 วินาทีทั้งเกมหลักและ Advanced ไม่เปลี่ยนเซฟ | question-settings, fishing, fishing-game (test, timing, motion, deadline, advanced ทั้ง 3 ระดับ) ผ่าน
+- chest | voyage-config.js, island-flow.js, chest-flow.js, coin-flow.js, work/test-island-flow.cjs, docs/chest.md ปรับรางวัล 5/4 ข้อเป็น 2/1 เหรียญ พร้อมเสียงและยอด ผ่านจำลอง 64 กรณีและ chest-speech ชุด island-flow ติด URLSearchParams ไม่เปลี่ยน Free Sail
+- settings | gameplay/voyage-config.js, gameplay/chest-flow.js, docs/config-index.md | ปรับอาหาร/เหรียญหีบเกาะกะโหลกเล็ก 3–5/3–5 กลาง 5–10/5–8 ใหญ่ 5–10/10–15 ตรวจขอบเขตผ่าน 64 กรณี คงรางวัลหีบเกาะอื่น
+- settings | battle/config.js, battle/fire-math.js, questions/math/math-generator.js, docs/config-index.md, tests/fishing-game.cjs | Dragon Fight และ Fishing สุ่ม A + ? = X จากทุกข้อ 20/35/50% ตามระดับ คงค่าเริ่มต้นโมดูลอื่น | math-engine และ fishing-game test/timing ผ่าน ตรวจสุ่ม 120,000 ข้อทั้งสองเกม
+- Mini Games | temp/skull-maze-demo/index.html | เดโมเขาวงกต Normal 7×7 แยกจากเกมหลัก สลับหีบ 3 ครั้ง ลากผ่านกุญแจห้ามทับทางเดิม เริ่มลากใหม่ได้ เลือกหีบเดียว ตรวจ 1,000 แผนที่และลองลากด้วยเมาส์กับจอสัมผัสจำลอง
+- Pirate Map | jumping-fish.js | แชร์แคช Path2D ระหว่างปลา 4 ตัว ทดสอบ Chrome CPU 10x เวลาวาดเฉพาะปลาลดจาก 3.12 เป็น 2.18 ms/เฟรม ภาพตรงกัน 5 จังหวะ
+- Mini Games | temp/turn-maze/index.html | เดโมแยก เดินตรงจนชนผนังแล้วเลี้ยวซ้ายหรือขวาตามกติกา 60 วินาที ถึงธงรับ 10 เหรียญจำลอง ตรวจ 1,000 แผนที่ เมาส์ สัมผัสจำลอง และหมดเวลา
+- audio | outputs/paper-craft/audio/speech.js, tests/chest-speech.cjs | iOS ตรวจการเริ่มและความคืบหน้า ลองช่วงที่ค้างหรือถูกขัดจังหวะซ้ำครั้งเดียว | node tests/chest-speech.cjs ผ่าน รวมจำลอง iPhone/iPad 10 รอบและ Android ยังไม่ได้ทดสอบบน iOS จริง
+- Mini Games | temp/skull-maze-demo/index.html | เดโมหีบ Hard 9×9 บังคับดูทาง 6 วินาที ทางตันอย่างน้อย 19 จุด ช่องปิด 6 ช่อง ตรวจ 3,000 เส้นทางและลากเปิดครบสามตำแหน่ง
+- questions (direction.js, analogy.js) เปลี่ยนคำอ่านการหมุนลูกศรเป็นตามเข็มและทวนเข็มนาฬิกา คงทิศคำตอบเดิม ผ่าน 24 กรณีและ tests/analogy.cjs, tests/question-engine.cjs ไม่มีผลต่อโมดูลอื่น
+- v1.19 | บันทึกจุดย้อนรุ่นพร้อมการปรับเสียงอ่าน โจทย์ การเปิดหีบและการตกปลา
+- Mini Games | temp/skull-maze-demo/index.html | แยกทางทั้งสามที่กุญแจกลางฉาก แต่ละทางยาวอย่างน้อย 9 ก้าว ไม่มีทางเชื่อมข้ามหีบ ตรวจ 1,000 แผนที่และลากเปิดครบสามใบแยกรอบ

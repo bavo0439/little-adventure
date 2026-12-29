@@ -56,7 +56,7 @@ const AnalogyQuiz=(()=>{
    const grid=[first,transform(rule,first,turn),last]
    let why=reasons[rule]
    if(rule==='dot')why=first[2]?'เอาจุดออกโดยให้ลูกศรชี้ทางเดิม':'เพิ่มจุดทึบโดยให้ลูกศรชี้ทางเดิม'
-   if(rule==='rotate'||rule==='turnDot')why+=' • '+['','หมุนขวาหนึ่งในสี่รอบ','หมุนครึ่งรอบ','หมุนซ้ายหนึ่งในสี่รอบ'][turn]
+   if(rule==='rotate'||rule==='turnDot')why+=' • '+['','หมุนตามเข็มนาฬิกาหนึ่งในสี่รอบ','หมุนครึ่งรอบ','หมุนทวนเข็มนาฬิกาหนึ่งในสี่รอบ'][turn]
    return {...base,rule,type,turn,grid,views,k:views.indexOf(answer),a:views.map((_,i)=>'ภาพแบบที่ '+(i+1)),why}
  }
  function valid(q){

@@ -5,13 +5,20 @@ const FireMath=(()=>{
    [id,{seconds:seconds[id],choices:profile.choiceCount,max:profile.maxResult,extra:Array.isArray(profile.operands)?battleThreeNumberExtraSeconds:0}]));
  function question(level,random=GameRandom.next){
    const profile=MathEngine.levels[level],rule=rules[level];
-   const operands=Array.isArray(profile.operands)?(random()*100<battleThreeNumberChance?3:2):profile.operands;
-   const q=MathEngine.generate({...profile,operands,max_add_result:operands===3?rule.max:null});
+   // Disjoint ranges keep both probabilities relative to all questions.
+   const roll=random()*100;
+   const threeChance=Array.isArray(profile.operands)?battleThreeNumberChance:0;
+   const operands=roll<threeChance?3:2;
+   const missingB=operands===2&&roll<threeChance+battleMissingAddendChance[level];
+   const q=MathEngine.generate({...profile,operands,minusChance:missingB?0:undefined,max_add_result:operands===3?rule.max:null});
    // Generate a valid equation first, then choose which term to hide.
    const tokens=[q.numbers[0]]
    q.ops.forEach((op,i)=>tokens.push(op,q.numbers[i+1]))
    tokens.push('=',q.answer)
-   const blank=operands===2?Math.floor(random()*3)*2:tokens.length-1
+   // Other additions must never introduce another A + ? = X.
+   let blank=tokens.length-1;
+   if(missingB)blank=2;
+   else if(operands===2)blank=q.ops[0]==='+'?Math.floor(random()*2)*4:Math.floor(random()*3)*2;
    if(blank!==tokens.length-1){
     q.answer=tokens[blank]
     q.choices=MathEngine.choices(q.answer,{count:rule.choices,max:rule.max})

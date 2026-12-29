@@ -9,7 +9,7 @@
    const turn=rotation??pick([-1,1])*(level===2?1:pick(QuestionConfig.direction.hardTurns));
    const k=(start+turn+4)%4;
    const steps=range(Math.abs(turn)+1).map(i=>directions[(start+i*Math.sign(turn)+4)%4]);
-   return {q:'หมุนลูกศรไปทาง'+(turn>0?'ขวา':'ซ้าย')+'ทีละหนึ่งในสี่รอบ '+Math.abs(turn)+' ครั้ง จะชี้ไปทางไหน',
+   return {q:'ให้ลูกศรหมุน'+(turn>0?'ตามเข็มนาฬิกา':'ทวนเข็มนาฬิกา')+' ทีละหนึ่งในสี่รอบ '+Math.abs(turn)+' ครั้ง จะชี้ไปทางไหน',
      visual:arrows[start],a:directions,labels:directions,images:arrows,k,why:'ลูกศรชี้ไปทาง'+steps.join(' แล้วชี้ไปทาง')}
  }
  function sequence(level,p,count){

@@ -24,14 +24,15 @@ const IslandFlow = (() => {
   if(damage)s.life--;
   if(!s.life)o.finishChest=true;
   const level=levels[s.difficulty];
-  let healed=false;
+  let healed=false,coins=0;
   if(o.count===CHEST_SIZE&&s.life>0){
    o.open=true;
-   o.coinEarned=o.correctCount===CHEST_SIZE;
-   if(o.coinEarned)CurrencyManager.add('coin',ChestConfig.coinReward,s);
+   coins=ChestConfig.coinsByScore[o.correctCount]??0;
+   o.coinEarned=coins>0;
+   if(o.coinEarned)CurrencyManager.add('coin',coins,s);
    if(level.heal&&s.life<level.max){s.life++;healed=true}
   }
-  return {correct,damage,healed,coinEarned:o.coinEarned===true,sword:o.open===true&&s.n===s.order.length-1,opened:o.open===true,lost:s.life===0&&o.count===CHEST_SIZE}
+  return {correct,damage,healed,coins,coinEarned:o.coinEarned===true,sword:o.open===true&&s.n===s.order.length-1,opened:o.open===true,lost:s.life===0&&o.count===CHEST_SIZE}
  }
  function depart(s,i){
   const o=s.islands[i];

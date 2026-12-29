@@ -153,7 +153,7 @@ function checkGame(){
  }
  if(timing){
   for(const [level,seconds] of Object.entries({easy:8,normal:7,hard:6})){
-   let long=0
+   let long=0,missingB=0
    for(let i=0;i<100;i++){
     const q=generate(level,()=>i/100)
     const valid=q.choices.filter(n=>{
@@ -167,9 +167,11 @@ function checkGame(){
     if(q.tokens.at(-1)!=='?')check(FireArt.row(q).includes('<b>?</b>')&&FireArt.row(q).includes('>=</span>'),'dragon missing number')
     const extra=q.ops.length===2
     if(extra)long++
+    if(!extra&&q.tokens[1]==='+'&&q.tokens[2]==='?')missingB++
     const expected=(seconds+(extra?5:0))*1000
     check(FireMath.round(q,170).end===170+expected,'dragon timer reset '+level)
    }
+   check(missingB==={easy:20,normal:35,hard:50}[level],'missing second addend '+level)
    check(long===(level==='easy'?0:25),'three-number chance '+level)
   }
  }
