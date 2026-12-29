@@ -22,8 +22,8 @@ function advance(ms){
 </script>`
 function checkGame(){
  // This demo opens directly, without sailing to a spot.
- state.fishingArea={x:state.x,y:state.y}
- state.secondFishingArea=state.thirdFishingArea=state.fourthFishingArea=null
+ if(!Advanced.active)state.fishingArea={x:state.x,y:state.y}
+ if(!Advanced.active)state.secondFishingArea=state.thirdFishingArea=state.fourthFishingArea=null
  function check(condition,msg){if(!condition)throw Error(msg)}
  function cast(){
   advance(1999)
@@ -44,7 +44,11 @@ function checkGame(){
  if(Advanced.active){
   const requested=new URLSearchParams(location.search).get('difficulty')
   const level=['easy','hard'].includes(requested)?requested:'normal'
-  const seconds={easy:12,normal:8,hard:7}[level]
+  const seconds={easy:13,normal:12,hard:11}[level]
+  gate.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Settings'))b.click()})
+  const fishing=gate.querySelector('.mixPanel')
+  check(fishing&&!fishing.querySelector('input,button,select')&&['Easy · 13','Normal · 12','Hard · 11'].every(t=>fishing.textContent.includes(t)),'read-only fishing settings')
+  gate.querySelector('.testTools button').click()
   const before=localStorage.getItem(key)
   ;[...gate.querySelectorAll('button')].find(b=>b.textContent.includes('Mini Games')).click()
   const enter=()=>[...gate.querySelectorAll('button')].find(b=>b.textContent.includes('Fishing')).click()
