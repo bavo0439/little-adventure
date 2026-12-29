@@ -66,9 +66,9 @@ const chaseSea = `
 <div class="mcSky" aria-hidden="true">
  <div class="mcSun"></div>
  <div class="mcClouds">
-  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
-  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
-  <svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg>
+  <div><svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg></div>
+  <div><svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg></div>
+  <div><svg viewBox="-80 -44 160 70"><use href="#mcCloud"/></svg></div>
  </div>
  <svg class="mcFarIsles" viewBox="0 0 1000 120" preserveAspectRatio="xMidYMax slice">
   <path fill="#5eaec2" opacity=".5" d="M60 120Q110 74 160 88Q205 62 248 120ZM740 120Q790 66 845 92Q895 72 940 120Z"/>
@@ -86,7 +86,7 @@ const chaseSea = `
  </div>
 </div>
 <div class="mcCurrent" aria-hidden="true">
- ${['Isle','Reef','Reef','Isle'].map(type => `<svg viewBox="-120 -155 240 200"><use href="#mc${type}"/></svg>`).join('')}
+ ${['Isle','Reef','Reef','Isle'].map(type => `<div><svg viewBox="-120 -155 240 200"><use href="#mc${type}"/></svg></div>`).join('')}
 </div>
 <div class="mcCourse">
  <svg class="mcPeak mcWest" viewBox="-114 -154 228 180" aria-hidden="true"><use href="#mcMountain"/></svg>

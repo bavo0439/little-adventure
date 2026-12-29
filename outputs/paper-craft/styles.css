@@ -5,7 +5,7 @@ main{height:100vh;height:100dvh;position:relative;isolation:isolate;background:r
 #mapShips{position:absolute;left:0;top:0;pointer-events:none}
 #mapShips #barrel{pointer-events:visiblePainted}
 .seaViewport{position:absolute;inset:0;overflow:hidden;overflow:clip;isolation:isolate}
-#merchantRaidBtn{position:absolute;left:0;top:0;z-index:9;width:87.36px;height:87.36px;padding:0;background:transparent;border:0;opacity:.75}
+#merchantRaidBtn{position:absolute;left:0;top:0;z-index:9;padding:0;background:#000;border:0;border-radius:50%;opacity:.5}
 #merchantRaidBtn svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px #002b4999)}
 @media(prefers-reduced-motion:no-preference){
  #merchantRaidBtn .raidTapHint{animation:raidTap 1.35s ease-in-out infinite}
@@ -178,12 +178,14 @@ body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 3
 .northKey span{max-width:14em;text-align:left;text-wrap:balance}
 .northKey svg{width:clamp(80px,12vmin,104px)}
 #briefing button{font-size:clamp(16px,2.5vmin,21px);padding:10px 18px;margin:3px}
+#briefing .fleetChoices{display:flex;justify-content:center;align-items:center;gap:12px}
+#briefing .fleetChoices label{flex:0 1 auto;min-width:0;text-wrap:balance;line-height:1.25}
 #briefing .navyChoice{display:flex;align-items:center;justify-content:center;gap:10px;color:#125969;font-size:clamp(16px,2.5vmin,21px);cursor:pointer;min-height:44px}
-#navyNow{appearance:none;width:48px;height:28px;border:2px solid #665538;background:#88775d;border-radius:20px;padding:2px;box-sizing:border-box;cursor:pointer;margin:0}
-#navyNow::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff9e6}
-#navyNow:checked{background:#14766f;border-color:#09544f}
-#navyNow:checked::before{transform:translateX(20px)}
-#navyNow:focus-visible{outline:3px solid #ab3b1c;outline-offset:3px}
+.navyChoice input{flex:none;appearance:none;width:48px;height:28px;border:2px solid #665538;background:#88775d;border-radius:20px;padding:2px;box-sizing:border-box;cursor:pointer;margin:0}
+.navyChoice input::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff9e6}
+.navyChoice input:checked{background:#14766f;border-color:#09544f}
+.navyChoice input:checked::before{transform:translateX(20px)}
+.navyChoice input:focus-visible{outline:3px solid #ab3b1c;outline-offset:3px}
 #briefing #repeatCourse{background:#fffbeb;color:#14585b}
 @media(max-height:510px) and (orientation:landscape){
  #briefing[open]{width:min(96vw,810px);display:grid;grid-template-columns:38% 1fr;align-items:center;padding:10px 10px 14px}

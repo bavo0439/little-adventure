@@ -96,7 +96,7 @@
    * @property {{showTotalValue:boolean,showWeightBar:boolean,showBestSolution:boolean,showItemName:boolean}} display
    * @property {{enabled:boolean,loadMs:number,returnMs:number,bounceMs:number,warnMs:number,sailInMs:number,ladderDropMs:number,ladderPullMs:number,sailOutMs:number,countRewardMs:number,maxBoatSinkRatio:number}} animation
    * @property {{valueMultiplier:number,maxCoins:(number|null),tiers:RewardTier[]}} reward
-   * @property {{keepChallengeOnBack:boolean,fleeAfterSuccess:boolean,rewardOncePerVisit:boolean}} map
+   * @property {{keepChallengeOnBack:boolean,rewardOncePerVisit:boolean}} map
    */
 
   // MAX_ITEM_COUNT เพดานจำนวนสินค้าต่อโจทย์ (ชิ้น) เพิ่มแล้วตัวตรวจยอมรับชุดใหญ่ขึ้น แต่จำนวนชุดย่อยที่ต้องหาคำตอบเพิ่มเร็ว
@@ -233,8 +233,6 @@
     map: Object.freeze({
       // keepChallengeOnBack เปิดให้กลับมาเจอโจทย์เดิมของเรือลำเดิมในรอบที่ยังไม่จบ
       keepChallengeOnBack: true,
-      // fleeAfterSuccess เปิดให้เรือสินค้าหนีเมื่อปล้นสำเร็จ
-      fleeAfterSuccess: true,
       // rewardOncePerVisit เปิดเพื่อจ่ายรางวัลได้ครั้งเดียวต่อรหัสการพบเรือ ปิดแล้วเสียการป้องกันรับรางวัลซ้ำชั้นนี้
       rewardOncePerVisit: true
     })
@@ -479,7 +477,7 @@
     if (!isPlainObject(config.map)) {
       errors.push('map: must be an object');
     } else {
-      for (const flag of ['keepChallengeOnBack', 'fleeAfterSuccess', 'rewardOncePerVisit']) {
+      for (const flag of ['keepChallengeOnBack', 'rewardOncePerVisit']) {
         if (typeof config.map[flag] !== 'boolean') {
           errors.push('map.' + flag + ': must be a boolean');
         }
@@ -576,13 +574,17 @@
     PULSE:Object.freeze({loadMaxMs:220,returnMaxMs:200}),
     // MAP การเคลื่อนที่และการติดต่อเรือสินค้าบนแผนที่ ระยะเป็นหน่วยแผนที่ เวลาเป็นมิลลิวินาที
     MAP:Object.freeze({
-      // speed ความเร็วปกติ fleeSpeed ความเร็วตอนหนี (หน่วยแผนที่/วินาที) เพิ่มแล้วเรือแล่นเร็วขึ้น
+      // speed ความเร็วปกติ (หน่วยแผนที่/วินาที) เพิ่มแล้วเรือแล่นเร็วขึ้น
       // respawnMin เวลารอขั้นต่ำก่อนเกิดใหม่ respawnSpan ช่วงสุ่มบวกเพิ่ม เพิ่มแล้วอาจรอนานขึ้น
-      speed:110,fleeSpeed:220,respawnMin:5000,respawnSpan:5000,
+      speed:110,respawnMin:5000,respawnSpan:5000,
       // raidRadius ระยะเริ่มปล้น เพิ่มแล้วเข้าได้จากไกลขึ้น handshakeMs เพิ่มเวลารอการตอบจากแผนที่ retryMs เพิ่มช่วงรอก่อนลองวางเรือใหม่
       // singleShipChance โอกาสสุ่มเรือหนึ่งลำ (0–1) เพิ่มแล้วพบสองลำน้อยลง
-      // chaseTimeoutFleeMultiplier ตัวคูณความเร็วปกติ (speed) เมื่อไล่จับหมดเวลา (ไม่มีหน่วย) แยกจาก fleeSpeed หลังปล้นสำเร็จ เพิ่มแล้วเรือหนีเร็วขึ้น
-      raidRadius:170,handshakeMs:4000,retryMs:500,singleShipChance:.5,chaseTimeoutFleeMultiplier:3
+      // hintSize เส้นผ่านศูนย์กลางปุ่มปล้น (พิกเซล) เพิ่มแล้วปุ่มใหญ่ขึ้นและเว้นขอบมากขึ้น
+      hintSize:104.832,
+      // fleeMessage ข้อความเสียงเมื่อกลับแผนที่ (ไม่มีหน่วย) เปลี่ยนข้อความเพื่อเปลี่ยนคำพูด
+      fleeMessage:'เรือสินค้าหนีไปหมดแล้ว ไปตามหาสมบัติกันต่อเถอะ',
+      // fleeMultiplier ตัวคูณความเร็วปกติของทุกลำเมื่อจบรอบ (ไม่มีหน่วย) เพิ่มแล้วหนีเร็วขึ้น ลดแล้วหนีช้าลง
+      raidRadius:170,handshakeMs:4000,retryMs:500,singleShipChance:.5,fleeMultiplier:3
     }),
     DEFAULT_CONFIG,
     REFERENCE_FIXTURE,

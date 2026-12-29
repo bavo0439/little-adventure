@@ -37,7 +37,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    clear()
    done?.(true)
  }
- function next(i){
+ function next(i,retried=false){
    if(currentSpeech!==run)return
    if(i>=queue.length)return finish()
    try{
@@ -58,14 +58,26 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        started=true
        fairy?.classList.add('speaking')
      }
-     u.onerror=()=>{if(live())hush()}
+     function retryStart(){
+       if(!live())return
+       if(!i||started||retried)return hush()
+       clear()
+       try{s.cancel()}catch{return hush()}
+       timer=setTimeout(()=>next(i,true),SpeechConfig.checkMs)
+     }
+     u.onerror=e=>{
+       if(!live())return
+       if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retryStart()
+       hush()
+     }
      u.onend=()=>{
        if(!live())return
        clear()
        if(i+1===queue.length)return finish()
        timer=setTimeout(()=>next(i+1),queue[i].delay)
      }
-     // Watch only blocking reads. Count active ticks so a suspended tab
+     // Watch every segment, including narration without a completion callback.
+     // Count active ticks so a suspended tab
      // does not time out a long story immediately when it becomes visible.
      const limit=Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(u.text.length*SpeechConfig.ticksPerCharacter))
      function check(){
@@ -76,11 +88,13 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
          if(s.speaking)started=true
          idle=started&&s.speaking===false&&!s.pending?idle+1:0
          if(idle>=3)return u.onend()
-         if((!started&&ticks>=SpeechConfig.startTicks)||ticks>=limit)return hush()
+         if(!started&&ticks>=SpeechConfig.startTicks)return retryStart()
+         if(ticks>=limit)return hush()
          timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
      }
-     if(done)timer=setTimeout(check,SpeechConfig.checkMs)
+     if(s.paused)s.resume()
+     timer=setTimeout(check,SpeechConfig.checkMs)
      s.speak(u)
    }catch{if(currentSpeech===run)hush()}
  }

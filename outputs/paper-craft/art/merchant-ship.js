@@ -1,6 +1,6 @@
 // Patrolling merchant ships on Pirate Map (1-2 ships) with Phase 8 validated raid reward bridge.
 const MerchantShip=(()=>{
-  const {speed,fleeSpeed,respawnMin,respawnSpan,raidRadius,retryMs,singleShipChance,chaseTimeoutFleeMultiplier=3}=MerchantRaidConfig.MAP;
+  const {speed,hintSize,fleeMessage,respawnMin,respawnSpan,raidRadius,retryMs,singleShipChance,fleeMultiplier}=MerchantRaidConfig.MAP;
   // Keep the animated pivot and all water effects live. Reuse one vector image across the fleet.
   const hull=`
       <path d="M-24-40L-22-182M38-46L42-160M-62-56L-112-80" stroke="#7f4318" stroke-width="5.5" stroke-linecap="round"/>
@@ -102,7 +102,6 @@ const MerchantShip=(()=>{
     boat.challenge=null;
     boat.raided=false;
     boat.fleeing=false;
-    boat.chaseEscaped=false;
   }
   function createVessel(index){
     const ns='http://www.w3.org/2000/svg';
@@ -126,14 +125,13 @@ const MerchantShip=(()=>{
     const direction=el.querySelector('.merchantDirection');
     return {
       el,direction,pos:null,route:[],hidden:true,respawnAt:0,shownScale:null,
-      visitId:nextVisitId(),challenge:null,raided:false,fleeing:false,chaseEscaped:false
+      visitId:nextVisitId(),challenge:null,raided:false,fleeing:false
     };
   }
   function hide(boat,now){
     boat.hidden=true;
     boat.route=[];
     boat.fleeing=false;
-    boat.chaseEscaped=false;
     boat.respawnAt=now+respawnMin+Math.random()*respawnSpan;
     boat.el.style.display='none';
   }
@@ -174,7 +172,7 @@ const MerchantShip=(()=>{
     at(boat.el,boat.pos.x,boat.pos.y,.46);
   }
   function isEligible(boat){
-    return !!boat&&!boat.hidden&&!boat.raided&&!boat.fleeing&&!boat.chaseEscaped&&!!boat.pos;
+    return !!boat&&!boat.hidden&&!boat.raided&&!boat.fleeing&&!!boat.pos;
   }
   function inRange(s,p){
     return !!s&&!!p&&Math.hypot(s.x-p.x,s.y-p.y)<=raidRadius&&
@@ -233,32 +231,6 @@ const MerchantShip=(()=>{
       capacity:ch.capacity,
       items:ch.items.map(x=>({...x}))
     };
-  }
-  function startFlee(boat){
-    if(!boat||boat.hidden||!boat.pos)return;
-    const cfg=getRaidConfig();
-    if(cfg?.map?.fleeAfterSuccess===false)return;
-    boat.fleeing=true;
-    boat.chaseEscaped=false;
-    const escapeRoute=findEdgeRoute(boat.pos,null);
-    if(escapeRoute?.length){
-      boat.route=escapeRoute;
-    }else if(boat.route.length){
-      // Fallback: continue along existing route to edge.
-      boat.route=boat.route.slice();
-    }else{
-      hide(boat,performance.now());
-    }
-  }
-  function startChaseTimeoutFlee(boat){
-    if(!boat||boat.hidden||!boat.pos)return;
-    boat.chaseEscaped=true;
-    boat.fleeing=false;
-    if(!boat.route.length){
-      const escapeRoute=findEdgeRoute(boat.pos,null);
-      if(escapeRoute?.length)boat.route=escapeRoute;
-      else hide(boat,performance.now());
-    }
   }
   function handleClaim(raidCtx,payload){
     const cfg=getRaidConfig();
@@ -340,13 +312,11 @@ const MerchantShip=(()=>{
         if(cfg.map?.rewardOncePerVisit!==false)lockedBoat.raided=true;
         state.coins=staged.coins;
         CurrencyManager.refreshHUD();
-        startFlee(lockedBoat);
         return {ok:true,committed:true,saved:true,demo:false,result:official};
       }
 
       // Detached mode (Advanced / FreeSail / fishingDemo / BossScene.preview): never mutate main save.
       if(cfg.map?.rewardOncePerVisit!==false)lockedBoat.raided=true;
-      startFlee(lockedBoat);
       return {ok:true,committed:false,saved:false,demo:true,result:official};
     }finally{
       raidCtx.claimInFlight=false;
@@ -368,7 +338,7 @@ const MerchantShip=(()=>{
       btn.hidden=true;
       return;
     }
-    const margin=48, offset=margin+52*scale;
+    const margin=Math.ceil(hintSize/2)+4, offset=margin+52*scale;
     // Keep the same anchor when the player crosses the merchant or the camera pans.
     const left=Math.max(margin,Math.min(cam.w-margin,x+offset));
     const top=Math.max(margin,Math.min(cam.h-margin,y-36*scale));
@@ -441,7 +411,6 @@ const MerchantShip=(()=>{
       }
       if(result==='timeout'){
         raidCtx.phase='closed';
-        startChaseTimeoutFlee(lockedBoat);
         scene.leave();
         return {ok:true,phase:'timeout'};
       }
@@ -499,8 +468,11 @@ const MerchantShip=(()=>{
       restoreMap=null;
       activeRaid=null;
       dialogOpen=false;
+      roundClosed=true;
+      for(const boat of fleet)if(!boat.hidden)boat.fleeing=true;
       last=performance.now();
       updateButton();
+      if(typeof speak==='function')speak(fleeMessage);
     };
     window.addEventListener?.('message',receiveMessage);
     dialog.oncancel=e=>{e.preventDefault();scene.leave()};
@@ -508,11 +480,16 @@ const MerchantShip=(()=>{
     document.body.append(dialog);
     dialog.showModal();
     restoreMap=suspendMap();
+    if(isLiveMainSave()){
+      state.merchantRaidIsland=roundIsland;
+      if(typeof save==='function')save();
+    }
     return true;
   }
   function bindButton(){
     const btn=document.getElementById('merchantRaidBtn');
     if(!btn)return;
+    btn.style.width=btn.style.height=hintSize+'px';
     btn.onclick=e=>{e?.stopPropagation?.();openRaid()};
   }
   function tick(now){
@@ -525,13 +502,14 @@ const MerchantShip=(()=>{
       updateButton();
       return;
     }
+    syncRound(now);
     for(const boat of fleet){
       if(boat.hidden){
-        if(now>=boat.respawnAt)spawnFromEdge(boat,now);
+        if(!roundClosed&&now>=boat.respawnAt)spawnFromEdge(boat,now);
         continue;
       }
       if(!boat.route.length){hide(boat,now);continue}
-      const boatSpeed=boat.chaseEscaped?speed*chaseTimeoutFleeMultiplier:boat.fleeing?fleeSpeed:speed;
+      const boatSpeed=boat.fleeing?speed*fleeMultiplier:speed;
       advanceShip(boat.pos,boat.route,boatSpeed,elapsed,null);
       if(!boat.route.length){hide(boat,now);continue}
       paint(boat);
@@ -543,20 +521,33 @@ const MerchantShip=(()=>{
     const btn=document.getElementById('merchantRaidBtn');
     if(btn)btn.hidden=true;
   }
-  function place(){
-    stop();
+  let roundIsland=null,roundClosed=false;
+  function syncRound(now){
+    // n advances on departure, so the latest chest may be at n or n-1.
+    const current=state.order?.[state.n];
+    const chest=state.islands?.[current]?.open?current:state.order?.[state.n-1];
+    // The optional opening round uses a key outside the island indices.
+    const island=state.islands?.[chest]?.open?chest:state.merchantNow?'start':null;
+    if(island==null||island===roundIsland)return;
+    roundIsland=island;
+    roundClosed=isLiveMainSave()&&state.merchantRaidIsland===island;
     const playerShip=document.getElementById('ship');
-    if(!playerShip)return null;
-    for(const old of document.querySelectorAll('.merchantShip'))old.remove();
-    fleet=[];
-    buildPoints();
-    if(!edges.length)return null;
-    const count=Math.random()<singleShipChance?1:2;
-    const now=performance.now();
+    const count=roundClosed?0:Math.random()<singleShipChance?1:2;
+    while(fleet.length>count)fleet.pop().el.remove();
+    if(!count)return;
+    if(!edges.length)buildPoints();
     const used=[];
     for(let i=0;i<count;i++){
-      const boat=createVessel(i);
-      playerShip.before(boat.el);
+      let boat=fleet[i];
+      if(!boat){
+        boat=createVessel(i);
+        playerShip.before(boat.el);
+        fleet.push(boat);
+      }else{
+        resetVisit(boat);
+        boat.hidden=true;
+        boat.el.style.display='none';
+      }
       const pool=openWater.filter(p=>(typeof state==='undefined'||!state||Math.hypot(p.x-state.x,p.y-state.y)>160)&&used.every(u=>Math.hypot(p.x-u.x,p.y-u.y)>240));
       let placed=false;
       if(pool.length){
@@ -574,9 +565,18 @@ const MerchantShip=(()=>{
         }
       }
       if(!placed)spawnFromEdge(boat,now);
-      fleet.push(boat);
     }
-    last=now;
+  }
+  function place(){
+    stop();
+    if(!document.getElementById('ship'))return null;
+    for(const old of document.querySelectorAll('.merchantShip'))old.remove();
+    fleet=[];
+    edges=[];
+    roundIsland=null;
+    roundClosed=false;
+    last=performance.now();
+    syncRound(last);
     bindButton();
     updateButton();
     frame=requestAnimationFrame(tick);

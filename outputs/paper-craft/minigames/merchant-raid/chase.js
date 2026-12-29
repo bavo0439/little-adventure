@@ -47,12 +47,16 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     const shipY = Math.min(height * h.playerPct / 100, height - pirateW * h.pirateAspect / 2);
     const waterline = shipY + pirateW * h.pirateAspect * pivot;
     const hiddenHull = base * h.startScale * h.shipAspect * (h.shipPivotY - (1 - h.hullClip));
-    const initialWater = waterline - (sea.offsetHeight * h.startPct / 100 - course.offsetTop) - hiddenHull;
+    const seaWidth = sea.offsetWidth, seaHeight = sea.offsetHeight;
+    const courseLeft = course.offsetLeft, courseTop = course.offsetTop;
+    const initialWater = waterline - (seaHeight * h.startPct / 100 - courseTop) - hiddenHull;
     const distance = initialWater * (1 - (1 - h.waterRatio) * progressRatio);
     const clip = h.hullClip * (1 - progressRatio);
     const targetY = waterline - distance - merchantW * h.shipAspect * pivot;
     const playerY = docked ? height * h.dockedPct / 100 : shipY;
     scene.style.setProperty('--horizon-y', horizon + '%');
+    // Use the full sea height for scenery, independent of the inset sailing course.
+    scene.style.setProperty('--ocean-height', seaHeight * (1 - horizon / 100) + 'px');
     scene.style.setProperty('--player-y', playerY + 'px');
     // Anchor the hull independently of Safari's animated percentage translation.
     const merchantCenter = docked ? playerY : targetY;
@@ -62,19 +66,19 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     scene.style.setProperty('--merchant-width', merchantW + 'px');
     scene.style.setProperty('--hull-clip', clip * 100 + '%');
     scene.style.setProperty('--sand-y', waterline + 'px');
-    const shipX = course.offsetLeft + w * (0.5 + (position - camera) / 100);
+    const shipX = courseLeft + w * (0.5 + (position - camera) / 100);
     // Bring the merchant alongside gradually, keeping its bow on screen.
     const approach = Math.max(0, 1 - gap() / config.closeGap);
     const room = Math.max(0, w / 2 - merchantW / 2 - w * config.lead / 100);
     scene.style.setProperty('--approach-x', Math.min(room, pirateW / 2) * approach + 'px');
     const left = shipX / 2;
-    const right = (sea.offsetWidth + shipX) / 2;
+    const right = (seaWidth + shipX) / 2;
     scene.style.setProperty('--left-x', left + 'px');
     scene.style.setProperty('--right-x', right + 'px');
     scene.style.setProperty('--center-x', shipX + 'px');
-    scene.style.setProperty('--keys-y', course.offsetTop + playerY + 'px');
+    scene.style.setProperty('--keys-y', courseTop + playerY + 'px');
     scene.style.setProperty('--key-scale', config.keyScale);
-    scene.style.setProperty('--key-room', Math.min(left, sea.offsetWidth - right) + 'px');
+    scene.style.setProperty('--key-room', Math.min(left, seaWidth - right) + 'px');
   }
   const layoutObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutChase) : null;
   if (layoutObserver) {
@@ -95,7 +99,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     measure.observe(course);
   }
   let rounds = [], pattern, type, sequence, step, mistakes, locked, timer, command;
-  let score = 0, deadline, frame, finished = false;
+  let score = 0, deadline, clockTimer, finished = false;
   let position = 0, camera = 0, escapeX = 0;
   const gap = () => Math.max(0, config.goal - score);
   function updateScore() {
@@ -157,7 +161,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     course.classList.add(sign ? 'evading' : 'ahead');
     if (!gap()) {
       finished = true;
-      cancelAnimationFrame(frame);
+      clearTimeout(clockTimer);
     }
   }
   function sail(dir, correct) {
@@ -203,7 +207,8 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     promptStep();
   }
   function tick() {
-    const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+    const ms = deadline - performance.now();
+    const remaining = Math.max(0, Math.ceil(ms / 1000));
     const text = remaining + ' วิ';
     if (clock.textContent !== text) clock.textContent = text;
     if (!remaining) {
@@ -214,7 +219,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
       if (!locked) finish();
       return;
     }
-    frame = requestAnimationFrame(tick);
+    clockTimer = setTimeout(tick, ms - (remaining - 1) * 1000);
   }
   async function drawAlongside() {
     // Start from the actual sway offset so the merchant doesn't snap sideways.
@@ -324,7 +329,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   }
   function stop() {
     clearTimeout(timer);
-    cancelAnimationFrame(frame);
+    clearTimeout(clockTimer);
 
     hush();
   }

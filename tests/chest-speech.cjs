@@ -66,6 +66,31 @@ for(let i=0;i<4;i++){
  if(i<3)advance(550)
 }
 assert(!busy&&!replay.disabled)
+// Ordinary narration must recover even without a done callback.
+ctx.speak('one two  three')
+const one=current()
+one.onstart()
+advance(1500)
+synth.paused=true
+advance(300)
+assert.equal(synth.paused,false)
+const two=current()
+assert.equal(two.text,'two')
+advance(6500)
+assert.notEqual(current(),two)
+assert.equal(current().text,'two')
+two.onend();two.onerror()
+current().onend()
+advance(399);assert.equal(current().text,'two')
+advance(1);assert.equal(current().text,'three')
+current().onerror({error:'audio-busy'})
+ctx.hush()
+const count=spoken.length
+advance(1000);assert.equal(spoken.length,count)
+start(done=>ctx.speak('one two',[],null,done))
+current().onend();advance(300+6500+6000)
+assert(!busy&&!replay.disabled)
+assert.equal(timers.size,0)
 ctx.state.difficulty='hard'
 start(intro);assert(!replay&&busy)
 ctx.speak('other');assert(!busy)

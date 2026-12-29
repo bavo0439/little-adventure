@@ -1,6 +1,7 @@
 # ประวัติรุ่น
 
 ## รุ่นที่บันทึก
+- v1.17 ปรับการแสดงผล Merchant Chase เข็มทิศและเสียงอ่าน ตรวจด้วย node release.cjs 1.17 --check
 - v1.16 ปรับการเปลี่ยนเส้นทางบนแผนที่และการเทียบเรือใน Merchant Chase ตรวจด้วย node release.cjs 1.16 --check
 - v1.15 ปรับธงบนแผนที่และการตอบโจทย์ Merchant Chase ตรวจด้วย node release.cjs 1.15 --check
 - v0.14 ปรับ Pirate Map, Merchant Chase และ Merchant Raid ตรวจด้วย node release.cjs 0.14 --check
