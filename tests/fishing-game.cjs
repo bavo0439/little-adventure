@@ -138,6 +138,8 @@ function checkGame(){
  for(const [size,stat] of Object.entries(fishStats))check(counts[size]===stat.chance,size)
  if(location.search==='?swim')return
  const generate=FireMath.question
+ check([fishTickSecondEasy,fishTickSecondNormal,fishTickSecondHard].join()==='13,12,11','fishing intervals')
+ const tickMs=fishTickSecondNormal*1000
  const timing=location.search==='?timing'
  if(['?catch','?whale','?clouds'].includes(location.search)){
   // Finish the CSS camera pan before the simulated answers; the lift uses the test clock.
@@ -235,13 +237,13 @@ function checkGame(){
   const first=options()[0]
   advance(3000);answer(false)
   advance(10000)
-  check(Math.abs(x()-66.6667)<.01&&options()[0]===first,'13s bonus and retry')
+  check(Math.abs(x()-(60+40*2/12*13000/(tickMs+5000)))<.01&&options()[0]===first,'bonus and retry at 13s')
   advance(1999);check(options()[0]===first,'question remains')
   draw=.5
   advance(1);check(options()[0]!==first,'15s refresh')
-  advance(6000);check(Math.abs(x()-73.3333)<.01,'base tick unaffected by refresh')
-  draw=0;advance(2000);answer(true)
-  advance(11000);check(Math.abs(x()-72)<.01,'bonus on next long question')
+  advance(2*tickMs-10000);check(Math.abs(x()-73.3333)<.01,'base tick unaffected by refresh')
+  advance(500);draw=0;answer(true);draw=.5
+  advance(tickMs+4500);check(Math.abs(x()-72)<.01,'bonus on next long question')
   return
  }
  if(location.search==='?motion'){
@@ -251,14 +253,14 @@ function checkGame(){
   const hookEnd=new DOMPoint(31,32).matrixTransform($('fmouthHook').firstElementChild.getScreenCTM())
   check(Math.hypot(hookEnd.x-mouth.x,hookEnd.y-mouth.y)<1,'hook aligned to mouth')
   const turns=[],beats=new Set()
-  for(let i=0;i<80;i++){
+  for(let i=0;i<tickMs/100;i++){
    advance(50)
    turns.push(parseFloat(fish.style.getPropertyValue('--sway').split('rotate(')[1]))
    beats.add(getComputedStyle(tail).transform)
   }
   check(Math.min(...turns)<-5&&Math.max(...turns)>5&&beats.size>60,'body turns and tail beats')
   check(Math.abs(parseFloat(fish.style.left)-63.3333)<.001,'half tick')
-  advance(4000)
+  advance(tickMs/2)
   check(Math.abs(parseFloat(fish.style.left)-66.6667)<.001,'full tick')
   const tip=()=>new DOMPoint(352,54).matrixTransform(document.querySelector('#fboat .frod').getScreenCTM())
   const resting=tip()
@@ -278,7 +280,7 @@ function checkGame(){
   const returning=parseFloat(fish.style.left)
   advance(200)
   check(parseFloat(fish.style.left)>returning&&tip().x===resting.x,'fish swims independently')
-  check(Math.abs(parseFloat(fish.style.left)-(startX-8+40*2/12*1.68/8))<.01,'net pull and continuous drift')
+  check(Math.abs(parseFloat(fish.style.left)-(startX-8+40*2/12*1.68/fishTickSecondNormal))<.01,'net pull and continuous drift')
   check(!fish.classList.contains('squint')&&getComputedStyle(tail).transform!=='none','resume')
   check(document.querySelectorAll('.flong').length>0,'kelp')
   return
@@ -290,8 +292,8 @@ function checkGame(){
  const old=options()[0]
  answer(false);check(options()[0]===old&&swimmers()[0].style.left==='60%','retry')
  answer(false);advance(400)
- check(options()[0]!==old&&Math.abs(parseFloat(swimmers()[0].style.left)-63.6667)<.001,'half damage plus 400ms drift')
- advance(7600);check(swimmers()[0].style.left==='70%','tick')
+ check(options()[0]!==old&&Math.abs(parseFloat(swimmers()[0].style.left)-(60+40*2/12*(.5+400/tickMs)))<.001,'half damage plus 400ms drift')
+ advance(tickMs-400);check(swimmers()[0].style.left==='70%','tick')
  check(parseFloat(swimmers()[0].style.top)>55&&swimmers()[0].style.transform.includes('scaleX(-1)'),'swim down-right')
  if(location.search==='?tick')return
  function checkCatch(large){
@@ -346,14 +348,14 @@ function checkGame(){
  Fishing.update();$('fishingRod').click()
  check($('fishingGame')?.open,'rod')
  $('fexit').click()
- FishingGame.open(true);swimmers()[1].click();cast();advance(23750)
+ FishingGame.open(true);swimmers()[1].click();cast();advance(3*tickMs-250)
  check($('fend').hidden,'medium survives two ticks')
  advance(500)
  check(!$('fend').hidden&&state.crew.fish===1,'escape')
  check(results.length===1&&heard()===gone&&$('fresult').textContent===gone,'escape narration')
  $('fback').click()
  state.crew.fishingEquipment={rod:'super_fishing_rod',hook:'super_fishing_hook'}
- FishingGame.open(true);swimmers()[2].click();cast();advance(8000)
+ FishingGame.open(true);swimmers()[2].click();cast();advance(tickMs)
  check(swimmers()[0].style.left==='80%','super gear HP')
  answer(true)
  check(swimmers()[0].style.left==='77.6%','super gear damage')
@@ -362,7 +364,7 @@ function checkGame(){
  FishingGame.open(true);swimmers()[0].click();cast()
  answer(true)
  check(swimmers()[0].style.left==='48%','mixed gear damage')
- advance(8000)
+ advance(tickMs)
  check(Math.abs(parseFloat(swimmers()[0].style.left)-53.3333)<.001,'mixed gear HP')
  $('fexit').click()
  state.crew.fishingEquipment={rod:'super_fishing_rod',hook:'super_fishing_hook'}
@@ -384,7 +386,7 @@ function checkGame(){
  GameRandom.next=()=>.99
  FishingGame.open()
  check(Math.abs(parseFloat(getComputedStyle(swimmers()[0].firstElementChild).width)-8*widths[0])<1,'whale scale')
- swimmers()[0].click();cast();advance(8000)
+ swimmers()[0].click();cast();advance(tickMs)
  check(!$('fend').hidden&&state.crew.fish===1,'whale escape at exact limit')
 }
 const fixture=path.join(folder,'check.html')

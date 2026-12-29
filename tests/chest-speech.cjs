@@ -96,6 +96,34 @@ start(intro);assert(!replay&&busy)
 ctx.speak('other');assert(!busy)
 synth.getVoices=()=>{throw Error('voice unavailable')}
 start(intro);assert(!busy)
+const thai={lang:'th-TH',localService:true,name:'Thai'}
+synth.getVoices=()=>[thai]
+ctx.window.navigator={userAgent:'Mozilla/5.0 (Linux; Android 14)'}
+start(done=>ctx.speak('one two',[],null,done))
+const failed=current()
+assert.equal(failed.voice,thai)
+failed.onerror({error:'voice-unavailable'})
+advance(500)
+assert.equal(current().text,'one')
+assert.equal(current().lang,'th-TH')
+assert.equal(current().voice,undefined)
+failed.onend();failed.onerror()
+current().onstart();current().onend();advance(300)
+assert.equal(current().text,'two')
+assert.equal(current().voice,undefined)
+current().onend();assert(!busy)
+start(intro);advance(12500);assert(!busy)
+start(intro);current().onerror({error:'audio-busy'})
+ctx.hush();const stopped=spoken.length;advance(500)
+assert.equal(spoken.length,stopped);assert(!busy)
+synth.getVoices=()=>{throw Error('voice unavailable')}
+start(intro);assert(busy);current().onend();assert(!busy)
+synth.getVoices=()=>[thai]
+ctx.window.navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'
+start(intro);assert.equal(current().voice,thai)
+current().onerror({error:'voice-unavailable'})
+assert(!busy);assert.equal(timers.size,0)
+start(intro);advance(6000);assert(!busy)
 ctx.window.speechSynthesis=null
 start(intro);assert(!busy)
 assert.equal(timers.size,0)

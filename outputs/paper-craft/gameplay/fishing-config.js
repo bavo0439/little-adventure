@@ -1,5 +1,5 @@
-// fishTickSecondEasy, fishTickSecondNormal, fishTickSecondHard เวลาระหว่างปลาดึงสายแต่ละครั้ง (วินาที) ตามระดับง่าย ปกติ ยาก เพิ่มแล้วปลาดึงห่างขึ้น
-const fishTickSecondEasy=12,fishTickSecondNormal=8,fishTickSecondHard=7;
+// fishTickSecondEasy, fishTickSecondNormal, fishTickSecondHard ช่วงเวลาระหว่างปลาดึงสาย (วินาที) สำหรับระดับง่าย ปกติ และยากตามลำดับ เพิ่มแล้วปลาดึงห่างขึ้น ลดแล้วปลาดึงถี่ขึ้น
+const fishTickSecondEasy=13,fishTickSecondNormal=12,fishTickSecondHard=11;
 // fishFightLimitSeconds เวลารวมของช่วงสู้กับปลา (วินาที) เพิ่มแล้วมีเวลาจับปลาก่อนหมดแรงมากขึ้น
 const fishFightLimitSeconds=90;
 // fishQuestionSeconds เวลาตอบต่อข้อ (วินาที) เพิ่มแล้วมีเวลาคิดมากขึ้นก่อนเปลี่ยนข้อ ไม่เพิ่มเวลารวมของการต่อสู้

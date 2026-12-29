@@ -14,6 +14,7 @@ function speak(q,opts=[],fairy=null,done=null,style=null){
 function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null){
  hush()
  // Keep line and choice timing tied to the original line indices.
+ const android=/Android/i.test(window.navigator?.userAgent||'')
  const queue=[]
  lines.forEach((line,i)=>{
    for(const part of String(line).split(/(,| {1,2})/)){
@@ -23,7 +24,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    }
    if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?firstPause:(i-promptEnd)%2?SpeechConfig.labelMs:SpeechConfig.choiceMs
  })
- let timer,utterance,s
+ let timer,utterance,s,useSystemVoice=false
  function clear(){
    clearTimeout(timer)
    utterance=null
@@ -45,11 +46,18 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      utterance=u
      const live=()=>currentSpeech===run&&utterance===u
      u.lang=SpeechConfig.language;u.rate=SpeechConfig.rate
-     const voices=s.getVoices().filter(v=>/^th/i.test(v.lang))
+     // On Android a failed voice can be bypassed by requesting Thai by language.
+     let voices=[]
+     if(!useSystemVoice){
+       try{voices=s.getVoices().filter(v=>/^th/i.test(v.lang))}
+       catch(err){if(!android)throw err;useSystemVoice=true}
+     }
      const local=voices.filter(v=>v.localService)
      const thai=local.length?local:voices
      const th=(fairy&&thai.find(v=>/Premwadee|Achara|Kanya|female/i.test(v.name)))||thai[0]
-     if(th)u.voice=th
+     if(th){
+       try{u.voice=th}catch(err){if(!android)throw err;useSystemVoice=true}
+     }
      if(fairy)u.pitch=SpeechConfig.fairyPitch
      if(style==='excited'){u.pitch=SpeechConfig.excitedPitch;u.rate=SpeechConfig.excitedRate}
      let started=false,ticks=0,idle=0
@@ -60,13 +68,15 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      function retryStart(){
        if(!live())return
-       if(!i||started||retried)return hush()
+       if((!android&&!i)||started||retried)return hush()
+       if(android)useSystemVoice=true
        clear()
        try{s.cancel()}catch{return hush()}
        timer=setTimeout(()=>next(i,true),SpeechConfig.checkMs)
      }
      u.onerror=e=>{
        if(!live())return
+       if(android&&['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error))return retryStart()
        if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retryStart()
        hush()
      }
@@ -95,7 +105,10 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      if(s.paused)s.resume()
      timer=setTimeout(check,SpeechConfig.checkMs)
-     s.speak(u)
+     try{s.speak(u)}catch(err){
+       if(!android)throw err
+       retryStart()
+     }
    }catch{if(currentSpeech===run)hush()}
  }
  try{

@@ -242,6 +242,12 @@ const Advanced=(()=>{
    const tools=block(gate,'testTools','');
    menuBack(home,tools);
    block(tools,'testTitle','Settings · '+activeSkillIds.length+' หมวดโจทย์');
+   const fishing=block(gate,'mixPanel','');
+   block(fishing,'mixTitle','เกมตกปลา · ระยะเวลาระหว่างปลาดึงสายแต่ละครั้ง');
+   const intervals=block(fishing,'mixValues','');
+   for(const [mode,seconds] of [['Easy',fishTickSecondEasy],['Normal',fishTickSecondNormal],['Hard',fishTickSecondHard]]){
+     block(intervals,'',mode+' · '+seconds+' วินาที')
+   }
    const syncMix=mixPanel();
    const status=block(tools,'settingsNotice','');
    for(const [label,value] of [['เปิดทั้งหมด',true],['ปิดทั้งหมด',false]]){

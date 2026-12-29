@@ -8,3 +8,11 @@
 #loading button { border:2px solid #6b391d; border-radius:16px; padding:8px 26px; background:#ffcf64; color:#412617; font:inherit }
 #loading + [data-game-stage] { visibility:hidden }
 #loading + [data-game-stage] * { animation-play-state:paused!important }
+[data-game-ready] {
+  position:absolute; z-index:8; bottom:max(10px,env(safe-area-inset-bottom));
+  left:0; right:0; display:flex; justify-content:center; align-items:center; gap:10px;
+  pointer-events:none
+}
+[data-game-ready] > * { pointer-events:auto }
+[data-game-start] { display:inline-flex; align-items:center; justify-content:center; gap:.4em }
+[data-game-start]:active { transform:translateY(2px) }

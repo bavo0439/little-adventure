@@ -6,6 +6,8 @@
 |---|---|---|
 | ตัวนับ FPS | `ui/fps-monitor.js` | เปิดจาก Advanced ด้วย `FpsMonitor.toggle()` หน้าหลักแสดงทับทุกฉาก รวมถึง dialog และ iframe ใหม่อัตโนมัติ หน้า HTML ที่เปิดแยกได้ให้โหลด `ui/config.js` แล้วตามด้วย `ui/fps-monitor.js` เมื่อฝังในเกมจะใช้ตัวนับของหน้าหลักร่วมกัน |
 | หน้าโหลดเกมเรือ | `ui/game-loading.css` | วาง `#loading` ก่อน `[data-game-stage]` ใช้ status, progress และปุ่มลองอีกครั้ง ลบหน้าโหลดเมื่อเกมพร้อม ดู `naval/index.html` และ `minigames/merchant-raid.html` |
+| โหลดเกมและรอผู้เล่นพร้อม | `ui/game-loading.js`, `ui/game-loading.css` | ดู `minigames/merchant-chase.html` โหลด `ui/config.js` และตัวโหลดก่อนสคริปต์เกมแบบ defer แล้วเรียก `GameLoading.mount(prepare)` ท้ายหน้า ก่อน DOMContentLoaded ใช้โครงหน้าโหลดด้านบน ซ่อนปุ่มลองอีกครั้งจนโหลดผิดพลาดหรือเกินเวลารอ |
+| เริ่มเล่นจากฉากจริง | `[data-game-ready]` ภายใน `[data-game-stage]` | ให้ `prepare()` รอทรัพยากรที่จำเป็น วาดฉาก คะแนน เวลา และปุ่มที่ยังไม่รับคำตอบ แล้วคืนฟังก์ชันเริ่มเกม เมื่อครบ 100% ระบบเปิดฉากอัตโนมัติ ใช้ปุ่ม `[data-game-start]` ข้อความ “พร้อมแล้ว” กับ SVG เส้นเรียบง่ายที่สื่อถึงเกมนั้น เช่น เรือกับลูกศรสำหรับไล่จับ เริ่มจับเวลา รับคำตอบ และอ่านโจทย์ในฟังก์ชันเริ่มเกมเท่านั้น ระบบเรียกครั้งเดียวเมื่อกดพร้อม |
 | ปุ่มและปุ่มย้อนกลับ | `ui/dialog.js` | `button(parent,label,act,cls)` เรียก `labelAction` ให้แล้ว ใช้ `menuBack(previous,parent)` สำหรับ Back |
 | ไอคอนบนปุ่ม | `art/buttons.js`, `styles.css` | `labelAction`, `lineIcon` และ `.actionIcon` ตรวจชื่อปุ่มที่มีไอคอนอยู่แล้ว เช่น ฟังอีกครั้ง |
 | หน้าต่างและข้อความ | `ui/dialog.js`, `styles.css` | `box` ใช้กับ `#gate` และแทนที่เนื้อหาเดิม ส่วน `block` ใช้เพิ่มข้อความในองค์ประกอบที่ระบุ ตรวจสไตล์ `dialog button` และ `:focus-visible` |

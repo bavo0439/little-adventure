@@ -23,7 +23,7 @@
 | เวลาจำภาพ การเลี่ยงโจทย์ซ้ำ พับกระดาษ ระดับน้ำและค่ารายหมวด | questions/config.js | QuestionConfig.memory, visual, paperFold, waterLevel |
 | คณิตศาสตร์และตัวเลือกตัวเลข | questions/math/config.js | MathConfig.levels, expression, choices, quiz, counting, inventoryLimits |
 | เสียงอ่าน จังหวะและเวลารอ | audio/config.js | speechPauseMs, SpeechConfig |
-| ข้อความ FPS เวลาดาวน์โหลด จังหวะร้านค้า ทองเริ่มต้นและรางวัล Advanced | ui/config.js | UiConfig, UiConfig.advancedStartingGold สำหรับกระเป๋าใหม่, AdvancedRewards |
+| ข้อความ FPS เวลาดาวน์โหลด เวลาโหลดเกม จังหวะร้านค้า ทองเริ่มต้นและรางวัล Advanced | ui/config.js | UiConfig.gameLoadTimeoutMs สำหรับหน้าโหลดเกม, UiConfig.advancedStartingGold สำหรับกระเป๋าใหม่, AdvancedRewards |
 
 ## Settings และ Questions
 

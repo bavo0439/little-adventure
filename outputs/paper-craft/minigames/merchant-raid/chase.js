@@ -1,4 +1,3 @@
-// Only the Mini Games entrance mounts this scene. No raid session or reward is created here.
 window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   const config = MerchantRaidConfig.CHASE;
 
@@ -9,7 +8,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
       <div class="mcHud"><span></span><b></b><output></output></div>
       <div class="mcDelta" aria-hidden="true"></div>
     </div>
-    <div class="mcOrder"><strong aria-live="polite">🦜 กัปตัน เลือกระดับเลย!</strong>
+    <div class="mcOrder"><strong aria-live="polite">🦜 กัปตัน พร้อมหรือยัง?</strong>
       <button class="mrBtn mrBtnSail" aria-label="ฟังอีกครั้ง" hidden>🔊</button>
     </div>
     <div class="mcKeys"></div>
@@ -338,35 +337,40 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     stop();
   }, { once:true });
 
-  function startChase(deck) {
+  function prepareDeck(deck) {
     pattern = deck;
-    deadline = performance.now() + config.seconds * 1000;
-    newReef();
-    tick();
     keys.replaceChildren();
     find('.mcSea').append(keys);
     const directions = pattern.includes('D') ? 'LAFBR' : pattern.includes('F') ? 'LFR' : 'LR';
     for (const dir of directions) {
       const el = button('', () => steer(dir, el));
+      el.disabled = true;
       el.dataset.dir = dir;
       el.className = 'mrBtn mcArrow';
       el.setAttribute('aria-label', labels[dir]);
       el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 100"><path d="M39 24L65 50L39 76" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
-    replay.hidden = false;
-    nextRound();
     layoutChase();
   }
 
-  if (options && options.mapDifficulty) {
+  locked = true;
+  newReef();
+  const level = document.getElementById('chaseLevel');
+  if (options?.mapDifficulty) {
     const levelMap = { easy: 0, normal: 1, hard: 2 };
     const idx = Object.hasOwn(levelMap, options.mapDifficulty) ? levelMap[options.mapDifficulty] : 1;
-    const [, mapDeck] = config.levels[idx] || config.levels[1] || config.levels[0];
-    const startBtn = button('เริ่มไล่จับ', () => startChase(mapDeck));
-    startBtn.className = 'mrBtn mrBtnSail mcGo';
+    prepareDeck((config.levels[idx] || config.levels[1] || config.levels[0])[1]);
   } else {
-    config.levels.forEach(([name, deck]) => {
-      button(name, () => startChase(deck));
-    });
+    for (const [name, deck] of config.levels) level.add(new Option(name, deck));
+    level.hidden = false;
+    level.onchange = () => prepareDeck(level.value);
+    prepareDeck(level.value);
   }
+  return () => {
+    for (const arrow of keys.children) arrow.disabled = false;
+    replay.hidden = false;
+    deadline = performance.now() + config.seconds * 1000;
+    tick();
+    nextRound();
+  };
 };

@@ -8,9 +8,15 @@
 <link rel="stylesheet" href="merchant-raid/style.css">
 <link rel="stylesheet" href="../animation.css">
 <link rel="stylesheet" href="merchant-raid/chase.css">
+<link rel="stylesheet" href="../ui/game-loading.css">
 </head>
 <body>
-<div class="mrApp">
+<div id="loading" role="dialog" aria-modal="true" aria-labelledby="chaseStatus">
+  <span id="chaseStatus" role="status">กำลังเตรียมเรือไล่จับ…</span>
+  <progress aria-label="ความคืบหน้าการโหลด" max="1" value="0"></progress>
+  <button id="chaseRetry" type="button" hidden onclick="location.reload()">ลองอีกครั้ง</button>
+</div>
+<div class="mrApp" data-game-stage>
   <header class="mrHeader">
     <button id="backToMiniGames" type="button" class="backBtn">‹ Mini Games</button>
     <div class="mrTitleWrap">
@@ -19,17 +25,27 @@
     </div>
   </header>
   <main style="display:contents"></main>
+  <div data-game-ready>
+    <select id="chaseLevel" class="mrBtn mrBtnReset" aria-label="ระดับความยาก" hidden></select>
+    <button id="chaseReady" type="button" class="mrBtn mrBtnSail" data-game-start>
+      <svg aria-hidden="true" width="1.3em" height="1em" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m2 9 4 4-4 4m6-8 4 4-4 4m7-3h15l-4 5h-8zM21 14V3l7 8h-7"/>
+      </svg>พร้อมแล้ว
+    </button>
+  </div>
 </div>
-<script src="../core/random.js"></script>
-<script src="../audio/config.js"></script>
-<script src="../audio/speech.js"></script>
-<script src="../sound-art.js"></script>
-<script src="../sound-effects.js"></script>
-<script src="merchant-raid/config.js"></script>
-<script src="../art/ship.js"></script>
-<script src="../art/merchant-ship.js"></script>
-<script src="merchant-raid/art/chase-sea.js"></script>
-<script src="merchant-raid/chase.js"></script>
+<script src="../ui/config.js"></script>
+<script src="../ui/game-loading.js"></script>
+<script defer src="../core/random.js"></script>
+<script defer src="../audio/config.js"></script>
+<script defer src="../audio/speech.js"></script>
+<script defer src="../sound-art.js"></script>
+<script defer src="../sound-effects.js"></script>
+<script defer src="merchant-raid/config.js"></script>
+<script defer src="../art/ship.js"></script>
+<script defer src="../art/merchant-ship.js"></script>
+<script defer src="merchant-raid/art/chase-sea.js"></script>
+<script defer src="merchant-raid/chase.js"></script>
 <script>
   const params = new URLSearchParams(location.search);
   const visitId = params.get('visitId') || '';
@@ -65,15 +81,22 @@
     backBtn.setAttribute('aria-label', 'กลับแผนที่');
   }
   backBtn.onclick = returnToMenu;
-  if (fromMap) {
-    MerchantChase(
+  if (window.GameLoading && typeof UiConfig !== 'undefined') GameLoading.mount(prepareChase);
+  else {
+    document.getElementById('chaseStatus').textContent = 'โหลดเกมไม่สำเร็จ กรุณาลองอีกครั้ง';
+    document.getElementById('chaseRetry').hidden = false;
+  }
+
+  function prepareChase() {
+    if (!fromMap) {
+      return MerchantChase(document.querySelector('main'), returnToMenu, () => openMiniPage('merchant-raid.html'));
+    }
+    return MerchantChase(
       document.querySelector('main'),
       () => finishMapChase('back'),
       () => finishMapChase('caught'),
       { mapDifficulty, onTimeout: () => finishMapChase('timeout') }
     );
-  } else {
-    MerchantChase(document.querySelector('main'), returnToMenu, () => openMiniPage('merchant-raid.html'));
   }
 </script>
 </body>
