@@ -272,3 +272,4 @@
 - Merchant Chase / UI | แยกหน้าโหลดกับฉากรอพร้อม เริ่มจับเวลาเมื่อกดพร้อมแล้ว เพิ่ม GameLoading สำหรับเกมอื่น พร้อมคู่มือและปุ่มลองใหม่เมื่อโหลดไม่ครบ
 - audio | outputs/paper-craft/audio/speech.js, tests/chest-speech.cjs | Android ลองเสียงตามภาษาไทยเมื่อเสียงเริ่มไม่ได้ คงพฤติกรรม iOS | node tests/chest-speech.cjs ผ่านแบบจำลอง ยังไม่ได้ลองเครื่องจริง
 - v1.18 | บันทึกจุดย้อนรุ่นพร้อมหน้าโหลด Merchant Chase และการปรับเสียงอ่าน Android
+- settings | outputs/paper-craft/ui/advanced.js, gameplay/fishing-config.js, tests/fishing-game.cjs | เพิ่มหมวดเกมตกปลาแบบอ่านอย่างเดียว ปรับช่วงปลาดึงสาย Easy/Normal/Hard เป็น 13/12/11 วินาทีทั้งเกมหลักและ Advanced ไม่เปลี่ยนเซฟ | question-settings, fishing, fishing-game (test, timing, motion, deadline, advanced ทั้ง 3 ระดับ) ผ่าน
