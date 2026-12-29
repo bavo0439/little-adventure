@@ -1,6 +1,7 @@
 # ประวัติรุ่น
 
 ## รุ่นที่บันทึก
+- v1.20 เพิ่ม Dragon Maze และ Treasure Dive ปรับโจทย์และการแจ้งอาหารใกล้หมด ตรวจด้วย node release.cjs 1.20 --check
 - v1.19 ปรับเสียงอ่าน โจทย์ และการเปิดหีบ ตรวจด้วย node release.cjs 1.19 --check
 - v1.18 ปรับหน้าโหลด Merchant Chase และเสียงอ่าน Android ตรวจด้วย node release.cjs 1.18 --check
 - v1.17 ปรับการแสดงผล Merchant Chase เข็มทิศและเสียงอ่าน ตรวจด้วย node release.cjs 1.17 --check

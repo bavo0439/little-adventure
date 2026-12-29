@@ -98,7 +98,7 @@ window.addEventListener('load', async () => {
       expect(dlg.open && dlg.querySelector(`button[data-delta="${wA}"]`).disabled, shop.id + ' first wrong disabled');
       dlg.querySelector(`button[data-delta="${wB}"]`).click();
       expect(!dlg.open && !document.querySelector('dialog.shopScreen[open]'), shop.id + ' closed after 2nd distinct wrong');
-      expect(state.crew.food === 2 && document.getElementById('foodCount').textContent === '2', shop.id + ' food 3->2');
+      expect(state.crew.food === 2 && document.getElementById('foodCount').textContent === '2.0', shop.id + ' food 3->2');
       expect(JSON.parse(localStorage.getItem(key)).crew.food === 2 && saveCalls === 1, shop.id + ' saved once food=2');
       expect(spoken[spoken.length - 1] === wrongLine, shop.id + ' exact penalty line spoken');
 

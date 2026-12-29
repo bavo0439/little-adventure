@@ -15,6 +15,8 @@
 | ตัวเลือกที่ตอบผิด | `quiz-picture.css`, `ui/quiz-ui.js`, `ui/shop-ui.js` | ใช้ `disabled` คู่กับ `.missedPicture` สำหรับกากบาทแดงและป้องกันการกดซ้ำ ตรวจขอบเขตตัวเลือก CSS ของ `#gate` และ `dialog.fishShopGate` |
 | โจทย์ทิศทางและร้านค้า | `gameplay/shop-engine.js`, `ui/shop-ui.js`, `fish-shop.css` | ดู `ShopUI.openDirectionGate`, `computeRelativeTurn`, `evaluateTrade` และ `buildTradeShop` ก่อนเพิ่มตรรกะหรือหน้าร้าน |
 | ไอคอนและยอดคลังบนแผนที่ | `index.html`, `ui/hud.js`, `art/gold-coin.js`, `art/prize-compass.js` | ตรวจ `#wallet`, `#fishBadge`, `art/currency-icons.js` สำหรับปลาและขนมปังข้าง `#foodCount` และ `art/broken-cannon.svg` กับ `core/cannon-status.js` สำหรับยอดปืนพัง `#brokenCannonCount` และ `PrizeCompass.badge` หลีกเลี่ยงการสร้าง ID ซ้ำ |
+| จุดดำน้ำบนแผนที่ | `navigation/dive-spot.js`, `index.html`, `styles.css` | เมื่อเรือเข้าใกล้ กด `#sailToDive` ข้างคันเบ็ด, `#diveBubbles` หรือ `#diveBtn` เพื่อดำน้ำ ปุ่มข้างคันเบ็ดปิดใช้เมื่ออยู่ไกล ใช้ขนาดปุ่มลอยร่วมกับ `#merchantRaidBtn` |
+| คลังสมบัติดำน้ำ | `minigames/treasure-dive/inventory.js`, `inventory.css` | ปุ่มหีบข้างแถบหัวใจบนแผนที่และท้ายหน้าดำน้ำ ใช้ DiveInventory แสดงสมบัติที่นำกลับเรือแล้ว |
 | แอนิเมชัน | `animation.css`, `animation.js` หรือ CSS ของหน้าต้นแบบ | ค้นชื่อคลาสหรือ `@keyframes` ของเอฟเฟกต์เดิม ตรวจการหยุดเมื่อปิดหน้าและเปิดซ้ำ |
 
 ## วิธีเทียบหน้าตา

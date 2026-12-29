@@ -1,10 +1,16 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('outputs/paper-craft/'+f,'utf8');
 const html=read('index.html');
-const ctx=vm.createContext({assert,document:{getElementById:()=>null,querySelectorAll:()=>[]}});
+// Run the game in normal mode without a browser or persistent storage.
+const ctx=vm.createContext({
+ assert,URLSearchParams,location:{search:''},
+ document:{getElementById:()=>null,querySelectorAll:()=>[]},
+ addEventListener(){}
+});
+ctx.window=ctx;
 for(const [,file,src] of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)){
  const code=file?read(file):src;new vm.Script(code);
- if(file && !/(buttons|elements|dialog|map-input|compass|spyglass|jumping-fish|fishing|main)\.js$/.test(file)) vm.runInContext(code,ctx);
+ if(file && !/(buttons|elements|dialog|map-input|compass|spyglass|dive-spot|jumping-fish|fishing|main)\.js$/.test(file)) vm.runInContext(code,ctx,{filename:file});
 }
 vm.runInContext(`
 function init(){state.navigation={north:2};IslandFlow.init(state)}
@@ -192,6 +198,7 @@ gate.prepend=coinDialog.prepend=()=>{};
 function speak(){}
 function hush(){}
 let openedMaps=0,celebrations=0;
+const originalTreasureArt={setMap:TreasureArt.setMap,celebrate:TreasureArt.celebrate};
 TreasureArt.setMap=(slot,open)=>{assert(slot&&open);openedMaps++};
 TreasureArt.celebrate=target=>{assert.equal(target,gate);celebrations++};
 ChestSound.play=()=>plays++;
@@ -216,6 +223,7 @@ state=voyage();state.life=1;state.symbols=['◯'];land={i:state.order[0]};
 const last=state.islands[land.i];last.questions=Array(5).fill({});last.count=4;
 chestRun();prompt[0][1]();question(false,'answer',true,false);feedback();
 assert(ended);assert.equal(state.life,0);assert(!last.open);assert.equal(state.coins,0)
+Object.assign(TreasureArt,originalTreasureArt);
 `,ctx);
 console.log('Guardian replay, departure, no duplicate coins, last heart OK');
 
@@ -249,8 +257,13 @@ for(let i=0;i<2;i++){
 assert.equal(steps,4);
 let scene='',dockArt='';
 const dock={setAttribute(){},insertAdjacentHTML(_,s){dockArt=s}};
-document.createElementNS=()=>({setAttribute(){},append(){}});
+document.createElementNS=()=>({style:{},setAttribute(){},append(){}});
+// Drawing the island includes unopened bonus chests, unlike the reward sequence.
+const bonusStates=[];
+TreasureArt.setMap=(slot,open)=>{assert.equal(slot.style.cursor,'pointer');bonusStates.push(open)};
 BigIsland.draw({querySelectorAll:()=>[],querySelector:()=>dock,replaceChildren(){},append(){},insertAdjacentHTML(_,s){scene=s}},state.islands[4],['cave','mountain','waterfall']);
+TreasureArt.setMap=originalTreasureArt.setMap;
+assert.deepEqual(bonusStates,[false,false,false]);
 assert(scene.includes('translate(20 -183) scale(1.4)'));
 assert.equal(dockArt.split('class="dragonHead"').length-1,3);
 assert(dockArt.includes('translate(-123 0)'));

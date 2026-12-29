@@ -257,7 +257,7 @@
     return { ok: true, reason: null };
   }
 
-  function evaluate(state, config) {
+  function evaluate(state, config, foodRoll = 0) {
     const cfg = resolveConfig(config);
     const totals = getTotals(state.items, state.selectedIds, state.capacity);
     const solution = state.solution || solveOptimal(state.items, state.capacity);
@@ -274,12 +274,7 @@
       }
     }
 
-    const baseCoins = Math.floor(totals.totalValue * cfg.reward.valueMultiplier);
-    let coinsEarned = baseCoins + matchedTier.bonusCoins;
-    if (cfg.reward.maxCoins !== null) {
-      coinsEarned = Math.min(coinsEarned, cfg.reward.maxCoins);
-    }
-
+    const [minFood, maxFood] = cfg.reward.foodByStars[matchedTier.stars];
     return Object.freeze({
       totalWeight: totals.totalWeight,
       totalValue: totals.totalValue,
@@ -288,8 +283,8 @@
       optimalSets: solution.optimalSets,
       ratio,
       stars: matchedTier.stars,
-      bonusCoins: matchedTier.bonusCoins,
-      coinsEarned,
+      coinsEarned: matchedTier.stars,
+      foodEarned: minFood + Math.floor(foodRoll * (maxFood - minFood + 1)),
       tierLabel: matchedTier.label,
       isPerfect
     });

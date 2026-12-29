@@ -100,6 +100,7 @@ const MerchantShip=(()=>{
   function resetVisit(boat){
     boat.visitId=nextVisitId();
     boat.challenge=null;
+    boat.foodRoll=null;
     boat.raided=false;
     boat.fleeing=false;
   }
@@ -284,11 +285,13 @@ const MerchantShip=(()=>{
       if(!cfg.rules?.allowOverweight&&totals.isOverweight){
         return {ok:false,reason:'overweight'};
       }
-      const official=MerchantRaidEngine.evaluate(parentState,cfg);
+      // Keep the same roll across retries for this visit.
+      lockedBoat.foodRoll??=GameRandom.next();
+      const official=MerchantRaidEngine.evaluate(parentState,cfg,lockedBoat.foodRoll);
 
       if(isLiveMainSave()){
         // Stage on a copy and write BEFORE mutating real state or granting rewards.
-        if(typeof CurrencyManager==='undefined'||typeof SaveManager==='undefined'){
+        if(typeof CurrencyManager==='undefined'||typeof SaveManager==='undefined'||typeof DiveInventory==='undefined'){
           return {ok:false,reason:'save_unavailable',message:'บันทึกเหรียญไม่สำเร็จ ลองกดยืนยันอีกครั้งได้',retryable:true};
         }
         const staged={...state};
@@ -296,7 +299,17 @@ const MerchantShip=(()=>{
         let saved=false;
         try{
           CurrencyManager.add('coin',official.coinsEarned,staged);
-          saved=SaveManager.write(staged)===true;
+          CurrencyManager.add('food',official.foodEarned,staged);
+          if(typeof RoyalNavy!=='undefined')RoyalNavy.stageRaid(staged);
+          if(SaveManager.write(staged)===true){
+            try{
+              DiveInventory.deposit({...DiveInventory.empty(),silver:official.totalValue});
+              saved=true;
+            }catch{
+              // Restore the previous Coin and food balances if the separate chest write failed.
+              SaveManager.write(state);
+            }
+          }
         }catch{
           saved=false;
         }
@@ -310,7 +323,9 @@ const MerchantShip=(()=>{
         }
         // Mark raided immediately after write succeeds, BEFORE refreshHUD.
         if(cfg.map?.rewardOncePerVisit!==false)lockedBoat.raided=true;
+        if(staged.navy)state.navy=staged.navy;
         state.coins=staged.coins;
+        (state.crew??={}).food=staged.crew.food;
         CurrencyManager.refreshHUD();
         return {ok:true,committed:true,saved:true,demo:false,result:official};
       }

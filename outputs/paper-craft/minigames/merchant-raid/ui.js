@@ -5,7 +5,6 @@
   const configApi = typeof MerchantRaidConfig !== 'undefined' ? MerchantRaidConfig : window.MerchantRaidConfig;
   const itemsApi = typeof MerchantRaidItems !== 'undefined' ? MerchantRaidItems : window.MerchantRaidItems;
   const cargoApi = typeof MerchantRaidCargo !== 'undefined' ? MerchantRaidCargo : window.MerchantRaidCargo;
-  const currencyIcons = typeof CurrencyIcons !== 'undefined' ? CurrencyIcons : window.CurrencyIcons;
   const quizIcons = typeof QuizIcons !== 'undefined' ? QuizIcons : window.QuizIcons;
   const controllerApi = typeof MerchantRaidController !== 'undefined' ? MerchantRaidController : window.MerchantRaidController;
   const interactionApi = typeof MerchantRaidInteraction !== 'undefined' ? MerchantRaidInteraction : window.MerchantRaidInteraction;
@@ -45,19 +44,12 @@
       meta.textContent = item.weight + ' กก. · ' + item.value;
       const miniCoin = document.createElement('span');
       miniCoin.className = 'mrCoinIcon';
-      miniCoin.innerHTML = coinSvg();
+      miniCoin.innerHTML = DiveInventory.icon('silver');
       meta.append(miniCoin);
       chip.append(icon, meta);
       list.append(chip);
     }
     return list;
-  }
-
-  function coinSvg() {
-    if (currencyIcons && typeof currencyIcons.coinIconSvg === 'function') {
-      return currencyIcons.coinIconSvg('เหรียญ');
-    }
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcf48" stroke="#8f4815" stroke-width="2.2"/></svg>';
   }
 
   // Both buttons already announce the item, weight and value via aria-label.
@@ -69,7 +61,7 @@
       '<g fill="#fff8de" stroke="#58321b" stroke-width="2.6" stroke-linejoin="round">' +
       '<path d="M21 8h6v9h-6zM6 38h36v6H6z" fill="#e4ad64"/>' +
       '<path d="M4 3h40v2q0 6-7 6H11Q4 11 4 5ZM9 17Q10 15 13 15H35Q38 15 39 17L45 37Q46 40 42 40H6Q2 40 3 37Z"/></g>' +
-      '<svg x="51" y="-3" width="54" height="54">' + coinSvg() + '</svg>' +
+      '<svg x="51" y="-3" width="54" height="54">' + DiveInventory.icon('silver') + '</svg>' +
       '<text x="24" y="35">' + Number(item.weight) + '</text>' +
       '<text x="78" y="30">' + Number(item.value) + '</text></svg>';
     return badges;
@@ -164,7 +156,7 @@
     const boatNodes = new Map();
 
     for (const item of initState.items) {
-      const label = getItemName(item) + ' ' + item.weight + ' กก. ' + item.value + ' เหรียญ';
+      const label = getItemName(item) + ' ' + item.weight + ' กก. ' + item.value + ' เหรียญเงิน';
 
       // Deck interactive button (reused in place, dimmed when loaded on boat)
       const card = document.createElement('button');
@@ -276,7 +268,7 @@
     totalPill.hidden = !showTotal;
     const totalCoinWrap = document.createElement('span');
     totalCoinWrap.className = 'mrCoinIcon';
-    totalCoinWrap.innerHTML = coinSvg();
+    totalCoinWrap.innerHTML = DiveInventory.icon('silver');
     const totalText = document.createElement('span');
     totalPill.append(totalCoinWrap, totalText);
 
@@ -459,11 +451,11 @@
         dlgDetails.hidden = true;
         dlgDetails.replaceChildren();
         dlgBody.textContent =
-          'เลือก ' + selectedIds.length + ' ชิ้น · น้ำหนัก ' + totalWeight + ' / ' + capacity + ' กก. · มูลค่า ' + totalValue + ' เหรียญ';
+          'เลือก ' + selectedIds.length + ' ชิ้น · น้ำหนัก ' + totalWeight + ' / ' + capacity + ' กก. · มูลค่า ' + totalValue + ' เหรียญเงิน';
         if (snap.claimStatus === 'failed' && snap.claimError) {
           dlgNote.textContent = snap.claimError;
         } else if (snap.session && snap.session.liveReward) {
-          dlgNote.textContent = 'ยืนยันแล้วจะรับเหรียญจริงและเรือสินค้าจะออกหนี';
+          dlgNote.textContent = 'ยืนยันเพื่อเก็บเหรียญเงินเข้าหีบและรับ Coin กับอาหารตามดาว แล้วเรือสินค้าจะหนีไป';
         } else if (snap.session) {
           dlgNote.textContent = 'โหมดทดสอบ/เดโม: ไม่เปลี่ยนแปลงเซฟหลัก';
         } else {
@@ -496,7 +488,7 @@
         // Floor with tiny epsilon so floating-point 0.6/0.9 stays exact while 0.899 displays 89% (never rounds across tiers).
         const pctOpt = Math.floor((result.ratio || 0) * 100 + 1e-9);
         dlgBody.textContent =
-          'น้ำหนัก ' + result.totalWeight + ' / ' + capacity + ' กก. · มูลค่า ' + result.totalValue + ' / ' + result.optimalValue + ' เหรียญ (' + pctOpt + '%)';
+          'น้ำหนัก ' + result.totalWeight + ' / ' + capacity + ' กก. · มูลค่า ' + result.totalValue + ' / ' + result.optimalValue + ' เหรียญเงิน (' + pctOpt + '%)';
 
         // Read all reward numbers directly from engine result (never recompute scores in UI)
         const detailsNodes = [];
@@ -505,19 +497,20 @@
         const coinTotal = document.createElement('strong');
         coinTotal.className = 'mrResultCoins';
         coinTotal.textContent = String(result.coinsEarned);
-        const coinLine = document.createElement('div');
-        coinLine.className = 'mrResultCoinLine';
-        const bigCoin = document.createElement('span');
-        bigCoin.className = 'mrCoinIcon mrBigCoin';
-        bigCoin.innerHTML = coinSvg();
-        const coinSuffix = snap.claimStatus === 'paid' ? ' เหรียญ' : ' เหรียญ (จำลอง)';
-        coinLine.append(bigCoin, coinTotal, coinSuffix);
-        const bonusLine = document.createElement('div');
-        bonusLine.className = 'mrResultBonus';
-        bonusLine.textContent =
-          'มูลค่าสินค้า ' + result.totalValue + ' · โบนัส +' + result.bonusCoins +
-          (config.reward && config.reward.maxCoins !== null ? ' · เพดาน ' + config.reward.maxCoins : '');
-        rewardBox.append(coinLine, bonusLine);
+        function rewardLine(icon, amount, unit) {
+          const line = document.createElement('div');
+          line.className = 'mrResultCoinLine';
+          const badge = document.createElement('span');
+          badge.className = 'mrCoinIcon mrBigCoin';
+          badge.innerHTML = icon;
+          line.append(badge, amount, ' ' + unit);
+          return line;
+        }
+        rewardBox.append(
+          rewardLine(DiveInventory.icon('silver'), String(result.totalValue), 'เหรียญเงิน'),
+          rewardLine(DiveInventory.icon('coins'), coinTotal, 'Coin'),
+          rewardLine(CurrencyIcons.breadIconSvg(), String(result.foodEarned), 'อาหาร')
+        );
         detailsNodes.push(rewardBox);
 
         // Selected items
@@ -536,7 +529,7 @@
           const optWrap = document.createElement('div');
           optWrap.className = 'mrResultSection isOptimal';
           const optHead = document.createElement('h3');
-          optHead.textContent = 'เฉลยชุดที่ดีที่สุด: ' + optWeight + ' กก. · ' + result.optimalValue + ' เหรียญ';
+          optHead.textContent = 'เฉลยชุดที่ดีที่สุด: ' + optWeight + ' กก. · ' + result.optimalValue + ' เหรียญเงิน';
           optWrap.append(optHead, buildCargoChipList(items, optIds));
           if (Array.isArray(result.optimalSets) && result.optimalSets.length > 1) {
             const tieNote = document.createElement('p');
@@ -551,7 +544,7 @@
         dlgDetails.hidden = false;
 
         if (snap.claimStatus === 'paid') {
-          dlgNote.textContent = 'ได้รับ ' + result.coinsEarned + ' เหรียญเข้าคลังและบันทึกแล้ว!';
+          dlgNote.textContent = 'เก็บเหรียญเงินเข้าหีบ เพิ่ม Coin และอาหารแล้ว';
         } else if (snap.claimStatus === 'demo') {
           dlgNote.textContent = 'โหมดทดสอบ/เดโม: ไม่เปลี่ยนแปลงเซฟหลัก';
         } else {
@@ -648,7 +641,7 @@
 
       // Update footer
       totalText.textContent = String(totals.totalValue);
-      totalPill.setAttribute('aria-label', 'มูลค่ารวม ' + totals.totalValue + ' เหรียญ');
+      totalPill.setAttribute('aria-label', 'มูลค่ารวม ' + totals.totalValue + ' เหรียญเงิน');
       resetBtn.disabled = state.phase !== 'playing' || !config.rules.allowReset || totals.count === 0;
       sailBtn.disabled = !confirmCheck.ok;
 

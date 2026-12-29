@@ -9,18 +9,55 @@ function rollSkullBonuses(){
 }
 
 function openSkullBonus(index,slot){
- if(land?.i!==skullIndex(state)||!nodes[land.i].contains(slot))return;
+ if(state.dragonHP!==0||land?.i!==skullIndex(state)||!nodes[land.i].contains(slot))return;
  const island=state.islands[land.i];
  island.bonuses??=rollSkullBonuses();
- if(island.bonuses.some(item=>item.opened))return;
+ if(island.bonuses.some(item=>item.opened||item.maze))return;
  const reward=island.bonuses[index];
- reward.opened=true;
- if(reward.food)CurrencyManager.add('food',reward.food);
- if(reward.coin)CurrencyManager.add('coin',reward.coin);
+ if(!reward)return;
+ reward.maze={};
  pausePlay();
  TreasureArt.setMap(slot,true);
- showSkullVictory(reward);
- GameSound.result('victory')
+ playSkullMaze(reward)
+}
+
+function playSkullMaze(reward){
+ const voyage=state,progress=reward.maze;
+ const dialog=document.createElement('dialog'),scene=document.createElement('iframe');
+ dialog.style.cssText='padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#10223a';
+ scene.style.cssText='display:block;width:100%;height:100%;border:0';
+ scene.title='เขาวงกตสมบัติมังกร';
+ dialog.oncancel=e=>e.preventDefault();
+ const current=()=>state===voyage&&reward.maze===progress&&!reward.opened;
+ // The voyage owns the prize. The maze can only report progress or its outcome.
+ scene.skullMaze={
+  name:reward.name,
+  progress,
+  checkpoint(snapshot){
+   if(!current())return;
+   Object.assign(progress,snapshot);
+   save()
+  },
+  finish(won){
+   if(!current())return;
+   delete reward.maze;
+   reward.opened=true;
+   reward.missed=won!==true;
+   if(!reward.missed){
+    CurrencyManager.add('food',reward.food);
+    CurrencyManager.add('coin',reward.coin)
+   }
+   save();
+   dialog.close();
+   dialog.remove();
+   showSkullVictory(reward);
+   if(!reward.missed)GameSound.result('victory')
+  }
+ };
+ scene.src='minigames/dragon-maze.html';
+ dialog.append(scene);
+ document.body.append(dialog);
+ dialog.showModal()
 }
 
 function showSkullVictory(reward){
@@ -28,11 +65,12 @@ function showSkullVictory(reward){
  const end=$('end'),title=document.createElement('strong');
  title.textContent='🏆 Victory!';
  const items=[];
- if(reward.food)items.push('อาหาร +'+reward.food);
- if(reward.coin)items.push('เหรียญทอง +'+reward.coin);
+ if(!reward.missed&&reward.food)items.push('อาหาร +'+reward.food);
+ if(!reward.missed&&reward.coin)items.push('เหรียญทอง +'+reward.coin);
  end.querySelector('div').replaceChildren(title,document.createElement('br'),
   'ยินดีด้วย กัปตันน้อย!',document.createElement('br'),
-  reward.name,document.createElement('br'),items.join(' • '));
+  reward.missed?'ปราบมังกรสำเร็จแล้ว':reward.name,document.createElement('br'),
+  reward.missed?'ออกจากเขาวงกตโดยไม่ได้รับรางวัล':items.join(' • '));
  end.showModal()
 }
 

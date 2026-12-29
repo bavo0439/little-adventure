@@ -137,7 +137,7 @@ const FireFight=(()=>{
    stop();
    if(!state.life){
     $('end').showModal()
-   }else hint('แตะจุดที่อยากไปเพื่อสำรวจเกาะ')
+   }else hint('แตะหีบ 1 ใบเพื่อเลือกรางวัล แล้วผ่านเขาวงกตเพื่อรับสมบัติ')
   };
   $('battleBack').hidden=true;
   for(const icon of view.querySelectorAll('.hpIcon'))icon.innerHTML=FireArt.heart;

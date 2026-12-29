@@ -27,6 +27,7 @@ const IslandFlow = (() => {
   let healed=false,coins=0;
   if(o.count===CHEST_SIZE&&s.life>0){
    o.open=true;
+   if(typeof RoyalNavy!=='undefined')RoyalNavy.resetRound(s);
    coins=ChestConfig.coinsByScore[o.correctCount]??0;
    o.coinEarned=coins>0;
    if(o.coinEarned)CurrencyManager.add('coin',coins,s);

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Adventure · เขาวงกตสมบัติมังกร</title>
+<link rel="icon" type="image/png" href="../art/icon-192.png">
+<link rel="stylesheet" href="merchant-raid/style.css">
+<link rel="stylesheet" href="../ui/game-loading.css">
+<link rel="stylesheet" href="dragon-maze/style.css">
+</head>
+<body>
+<div id="loading" role="dialog" aria-modal="true" aria-labelledby="loadingStatus">
+  <span id="loadingStatus" role="status">กำลังเตรียมเขาวงกต…</span>
+  <progress aria-label="ความคืบหน้าการโหลด" max="1" value="0"></progress>
+  <button type="button" hidden>ลองอีกครั้ง</button>
+</div>
+<main data-game-stage>
+  <header class="mrHeader">
+    <button id="backToMiniGames" class="backBtn">‹ Mini Games</button>
+    <div class="mrTitleWrap"><h1>เขาวงกตสมบัติมังกร</h1></div>
+  </header>
+  <div id="hint" role="status">ลากผ่านกุญแจไปหาหีบ • ห้ามทับเส้นเดิม</div>
+  <section id="scene" aria-label="แผนที่สมบัติ">
+    <div id="boxes"><div id="chest" class="box"><svg aria-label="หีบสมบัติ" viewBox="-100 -164 200 194"><use href="#closedChest"/></svg></div></div>
+    <svg id="board" aria-label="ลากกัปตันผ่านกุญแจไปหาหีบเดียว" role="img">
+      <defs><g id="closedChest"></g><g id="openChest"></g>
+<g id="key" stroke="#984b12" stroke-width="5" stroke-linejoin="round" fill="#ffc427" transform="rotate(-38)">
+<path d="M-9 -8H43V13H31V6H22V12H12V6H-9A22 22 0 1 1 -9 -8Z"/><circle cx="-28" cy="0" r="9" fill="#fff1bf"/><path d="M-44 -5Q-40 -19 -24 -16M-8 -2H37" stroke="#fff6ad" fill="none"/></g>
+      </defs>
+      <g id="floor"></g>
+      <polyline id="trail" fill="none" stroke="#c53724" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="16 23"/>
+      <g id="walls"></g>
+      <g id="pickup"><circle r="44" fill="#ffdc5788"/><use href="#key" transform="scale(.86)"/></g>
+      <g id="hero"><svg class="duelCaptain" x="-35" y="-32" width="75" height="75" viewBox="0 0 600 600" overflow="visible"></svg></g>
+    </svg>
+    <div id="result" role="status" hidden></div>
+  </section>
+  <footer>
+    <span id="status">ดูกำแพงให้ดี</span>
+    <div data-game-ready>
+      <button type="button" class="mrBtn mrBtnSail" data-game-start>
+        <svg aria-hidden="true" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M9 2H2V22H14M15 2H22V22H19V12H12V7H7V17H14"/>
+        </svg>พร้อมแล้ว
+      </button>
+    </div>
+    <button id="action" class="mrBtn mrBtnSail" hidden></button>
+  </footer>
+</main>
+<script src="../ui/config.js"></script>
+<script src="../ui/game-loading.js"></script>
+<script defer src="../core/random.js"></script>
+<script defer src="../gameplay/voyage-config.js"></script>
+<script defer src="../gameplay/chest-flow.js"></script>
+<script defer src="../art/little-hero.js"></script>
+<script defer src="../art/chest.js"></script>
+<script defer src="dragon-maze/config.js"></script>
+<script defer src="dragon-maze/maze.js"></script>
+<script defer src="dragon-maze/game.js"></script>
+<script>GameLoading.mount(()=>prepareDragonMaze())</script>
+</body>
+</html>

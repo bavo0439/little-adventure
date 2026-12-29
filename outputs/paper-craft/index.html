@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" href="art/icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="art/icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="minigames/treasure-dive/inventory.css">
 <link rel="stylesheet" href="quiz-picture.css">
 <link rel="stylesheet" href="animation.css">
 <link rel="stylesheet" href="dragon.css">
@@ -29,7 +30,47 @@
 <div class="seaViewport">
  <template data-art="sea"></template>
  <canvas id="fishLayer" width="600" height="400" hidden aria-hidden="true"></canvas>
+ <button id="diveBubbles" type="button" aria-label="ฟองอากาศ จุดดำน้ำล่าสมบัติ" hidden disabled>
+  <svg viewBox="-50 8 100 100" aria-hidden="true">
+   <defs>
+    <radialGradient id="diveAirTint" cx=".35" cy=".28" r=".78">
+     <stop stop-color="#99efed" stop-opacity=".92"/>
+     <stop offset=".62" stop-color="#149cb0" stop-opacity=".5"/>
+     <stop offset="1" stop-color="#075782" stop-opacity=".88"/>
+    </radialGradient>
+    <g id="mapAirBubble">
+     <circle r="11" fill="url(#diveAirTint)" stroke="#96ede4" stroke-width="2"/>
+     <path d="M-7-2Q-6-7-1-7" stroke="#f0fff5" stroke-width="3" stroke-linecap="round" fill="none"/>
+     <circle cx="5" cy="5" r="1.6" fill="#76dbde"/>
+    </g>
+   </defs>
+   <ellipse cy="31" rx="39" ry="10" fill="#075782" opacity=".45"/>
+   <g fill="none" stroke="#7ae3d7" stroke-linecap="round" stroke-width="2.5">
+    <path d="M-40 30Q-38 23-19 22M-32 38Q6 49 37 34M19 22Q32 23 39 28" opacity=".72"/>
+    <path d="M-24 29C-19 20 27 24 25 30S-11 39-20 33"/>
+   </g>
+   <g class="airStream" style="--phase:-.4s"><use href="#mapAirBubble" transform="translate(-15 24) scale(.72)"/></g>
+   <g class="airStream" style="--phase:-1.6s"><use href="#mapAirBubble" transform="translate(11 24) scale(1.08)"/></g>
+   <g class="airStream" style="--phase:-2.6s"><use href="#mapAirBubble" transform="translate(-9 24) scale(.9)"/></g>
+   <g class="airStream" style="--phase:-2.1s"><use href="#mapAirBubble" transform="translate(24 24) scale(.48)"/></g>
+   <g class="airStream" style="--phase:-1s"><use href="#mapAirBubble" transform="translate(-2 24) scale(.45)"/></g>
+   <g class="airStream" style="--phase:-3s"><use href="#mapAirBubble" transform="translate(-24 24) scale(.52)"/></g>
+  </svg>
+ </button>
  <div id="fog" aria-hidden="true"><canvas id="seaFog"></canvas></div>
+ <button id="diveBtn" type="button" aria-label="ดำน้ำล่าสมบัติ" hidden>
+  <svg viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M45 45Q58 45 57 31V9" fill="none" stroke="#fff7d1" stroke-width="6"/>
+   <path d="M57 9V16" stroke="#ffad35" stroke-width="7"/>
+   <g stroke="#fff7d1" stroke-width="4">
+    <path fill="#19bdd6" d="M9 25Q9 20 16 20H43Q49 20 49 26V35Q49 42 42 42H35L30 35L25 42H15Q9 42 9 35Z"/>
+    <path stroke-width="3" d="M16 30L20 26M38 30L42 26"/>
+    <path d="M30 50H40L46 45" fill="none"/>
+    <circle cx="30" cy="50" r="6" fill="#ffb439"/>
+   </g>
+   <g fill="#cffffd"><circle cx="14" cy="12" r="4"/><circle cx="23" cy="6" r="2.5"/></g>
+  </svg>
+ </button>
  <button id="merchantRaidBtn" type="button" aria-label="ปล้นเรือสินค้า" hidden>
   <svg viewBox="-4 -2 64 64" aria-hidden="true">
    <g id="raidSkull" transform="translate(4.2 3.4) scale(.85)" fill="#fff9df" stroke="#38202a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
@@ -75,6 +116,7 @@
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
 <button id="hurt" class="paper">🗺️ แผนที่</button></footer>
 <div id="seaTools">
+<button id="sailToDive" type="button" class="paper" aria-label="ดำน้ำล่าสมบัติ" title="ดำน้ำล่าสมบัติ" disabled hidden></button>
 <button id="fishingRod" class="paper" aria-label="คันเบ็ดตกปลา" disabled hidden>
 </button>
 <button id="spyglass" class="paper" aria-label="กล้องส่องทางไกล" hidden>
@@ -266,6 +308,9 @@ document.getElementById('cannonRepairBtn')?.addEventListener('click',e=>{e.stopP
 <script src="./gameplay/currency-trading.js"></script>
 <script src="./ui/fps-monitor.js"></script>
 <script src="./ui/advanced.js"></script>
+<script src="./minigames/treasure-dive/config.js"></script>
+<script src="./minigames/treasure-dive/inventory.js"></script>
+<script src="./navigation/dive-spot.js"></script>
 <script src="./ui/offline.js"></script>
 <script src="./main.js"></script>
 </html>

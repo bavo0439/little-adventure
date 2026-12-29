@@ -79,7 +79,7 @@ try{
      toggle(1).click();toggle(2).click()
    }
    expect(!!toggle(true)===((QuestionSettings.supports(id,'reversible')||QuestionSettings.supports(id,'negation'))),'supported')
-   if(id===Skill.waterLevel)expect(!gate.querySelector('[aria-label*="Negation"]'),'water negation hidden')
+   if(id===Skill.waterChange)expect(!gate.querySelector('[aria-label*="Negation"]'),'water negation hidden')
    if(toggle(true)){
      const original=pressed(true)
      toggle(true).click()
@@ -121,7 +121,7 @@ try{
    expect(row.cells[0].textContent===skills[id],'summary category')
    expect((row.cells[3].textContent==='✓')===(id===Skill.listeningSeries),'summary series')
    expect(!('seriesSupport' in QuestionSettings.get(id)),'global only')
-   if(id===Skill.waterLevel)expect(row.cells[5].textContent==='N/A','water negation N/A')
+   if(id===Skill.waterChange)expect(row.cells[5].textContent==='N/A','water negation N/A')
    expect((row.cells[1].textContent==='✓')===QuestionSettings.supports(id,'reversible'),'summary reverse')
    expect((row.cells[2].textContent==='✓')===QuestionSettings.supports(id,'negation'),'summary negation')
    const control=row.querySelector('.categoryMaster')
@@ -203,7 +203,7 @@ try{
  expect(gate.textContent.includes('Mini Games'),'home')
  expect(!testErrors.length,testErrors.join())
  gate.close()
- document.body.innerHTML='<h2>PASS all 28 categories, mixed sets, grading, chest and save isolation</h2>'
+ document.body.innerHTML='<h2>PASS all 31 categories, mixed sets, grading, chest and save isolation</h2>'
 }catch(error){gate.close();document.body.innerText=error.stack;document.body.style.cssText='display:block;background:white;color:black;white-space:pre-wrap'}
 finally{
  if(originalPrefs===null)localStorage.removeItem(prefsKey)

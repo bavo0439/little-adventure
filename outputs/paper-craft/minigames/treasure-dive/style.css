@@ -1,0 +1,93 @@
+html,body{height:100%;margin:0;overflow:hidden;background:#103764}
+#ocean{display:block}
+[data-game-stage]{height:100%}
+footer [data-game-ready]{position:static}
+footer:has([data-game-ready]) #mission{display:none}
+[data-game-start]{min-height:44px;cursor:pointer;white-space:nowrap}
+[data-game-start] svg{width:1.7em}
+body{position:relative}
+#breath{clip-path:inset(20% 0 0)}
+body{font:700 clamp(14px,2.2vh,20px)/1.4 "Leelawadee UI","Noto Sans Thai",Tahoma,system-ui,sans-serif}
+#waterGrid{position:absolute;display:grid;left:50%;transform:translateX(-50%);touch-action:manipulation;border-radius:12px;overflow:hidden}
+#waterGrid button{display:grid;place-items:center;min-width:0;min-height:0;padding:0;background:transparent;border:1px solid #dcffff42;color:white}
+#waterGrid button:enabled{background:#51faff30;border:2px solid #c4ffff;cursor:pointer;border-radius:12px}
+#waterGrid button:enabled:hover,#waterGrid button:focus-visible{background:#fff39552;border-color:#ffe47a;outline:none}
+#waterGrid button:active:enabled{background:#fff8}
+#waterGrid svg{width:min(54%,6vh);height:auto;filter:drop-shadow(0 2px 1px #03365180);pointer-events:none}
+#gauge{position:absolute;right:max(3%,env(safe-area-inset-right));top:max(2%,env(safe-area-inset-top));padding:.45em .85em;background:#073b59;color:white;border:2px solid #dbffff;border-radius:18px;box-shadow:0 3px 0 #10376455;text-align:center}
+#supply{display:block;width:100%;height:.55em;max-width:7em;margin:.25em auto;appearance:none;border:0;border-radius:1em;overflow:hidden;background:#06233e}
+#supply::-webkit-progress-bar{background:#06233e}
+#supply::-webkit-progress-value{background:#35ebd5}
+#supply::-moz-progress-bar{background:#35ebd5}
+#supply.lowAir{background:#591825;box-shadow:0 0 0 2px #ff515c}
+#supply.lowAir::-webkit-progress-bar{background:#591825}
+#supply.lowAir::-webkit-progress-value{background:#ff414d}
+#supply.lowAir::-moz-progress-bar{background:#ff414d}
+@media(prefers-reduced-motion:no-preference){
+ #supply.lowAir{animation:lowAirPulse .85s ease-in-out infinite}
+ @keyframes lowAirPulse{50%{filter:brightness(1.65);box-shadow:0 0 0 2px #ff6262,0 0 10px #ff3649}}
+}
+#restart,#backToMiniGames,[data-game-start]{border:0;background:#ffdb69;color:#472e1a;font:inherit;border-radius:12px;cursor:pointer;padding:.3em .9em}
+#restart:focus-visible,#backToMiniGames:focus-visible,[data-game-start]:focus-visible{outline:3px solid white}
+#restart:active,#backToMiniGames:active{transform:translateY(2px)}
+#backToMiniGames{position:absolute;top:max(2%,env(safe-area-inset-top));left:max(3%,env(safe-area-inset-left));min-height:44px;font-size:clamp(14px,3.5vw,18px)}
+footer{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;width:max-content;max-width:96%;box-sizing:border-box;padding:.4em .75em;background:#073b59;color:white;border:2px solid #dbffff;border-radius:18px;text-align:center;font-size:clamp(13px,min(3.6vw,2.5vh),20px)}
+#balance{display:flex;align-items:center;gap:.2em;color:#ffdf67;padding-right:.6em;border-right:1px solid #92eaf6}
+#coin svg{display:block;width:1.9em}
+#restart{flex:none}
+#waterGrid .destination{border:2px solid #ffe475;border-radius:12px;background:#ffe67a14}
+.diveEnemy{position:absolute;top:0;left:0;pointer-events:none;z-index:1;border-radius:12px;box-shadow:inset 0 0 0 2px #ff8d73;background:#fc5a4726}
+.diveEnemy:not([hidden]){display:grid;place-items:center}
+#waterGrid .diveEnemy svg{width:96%;height:92%;filter:drop-shadow(0 1px 1px #082e49) drop-shadow(0 0 2px white)}
+#waterGrid .diveEnemy.shared svg{width:60%;height:42%;place-self:start end}
+#enemyHit:not(:empty){position:absolute;right:0;top:105%;background:#a32132;color:white;padding:.2em .7em;border-radius:1em;white-space:nowrap}
+#diveShark .ftail,#diveShark .ffin{animation:none}
+#diveEel{background:#ffc71b33;box-shadow:inset 0 0 0 2px #ffdf54}
+#waterGrid :is(#eelZap,#diveAttack){position:absolute;top:0;left:0;z-index:2;pointer-events:none;overflow:visible;opacity:0}
+#waterGrid #eelZap{filter:drop-shadow(0 0 3px #fff169)}
+#ink{transform-origin:50px 50px}
+#eelZap .zapGold{stroke:#ffda17;stroke-width:7}
+#eelZap .zapWhite{stroke:white;stroke-width:3}
+#waterGrid button.electric{outline:2px dashed #ffe775;outline-offset:-5px;box-shadow:inset 0 0 14px #ffdc494d}
+#waterGrid .loot{position:relative;pointer-events:none}
+#waterGrid .loot svg{display:block;width:min(11vw,7.4vh);max-width:62px}
+.loot b{position:absolute;bottom:-.25em;right:-.5em;background:#08334e;color:white;min-width:1.45em;border:1px solid #c5ffff;border-radius:1em;font:700 clamp(11px,2vh,16px)/1.35 system-ui}
+.haul,.haul span{display:flex;align-items:center;justify-content:center}
+.haul{gap:.48em;flex-wrap:wrap;color:#ffe075}
+.haul svg{width:1.45em}
+@media(max-width:520px),(max-height:490px){
+ footer{gap:.35em;padding:.25em .45em;bottom:.4%}
+ #balance{display:none}
+ .haul{gap:.25em}
+ #restart{padding:.3em .5em}
+}
+#waterGrid [data-air]::after{
+ content:attr(data-air);display:grid;place-items:center;box-sizing:border-box;
+ width:min(72%,8vh);aspect-ratio:1;border:2px solid #d5ffff;border-radius:50%;
+ background:radial-gradient(circle at 28% 18%,white 4%,transparent 10%),
+  radial-gradient(circle at 50% 42%,#138aca,#015693 55%,#47f9f3 76%);
+ box-shadow:inset 0 0 6px #71fffc,0 0 8px #73ffef;
+ font:900 clamp(12px,min(5vw,3.4vh),25px)/1 system-ui;color:white;
+ text-shadow:0 1px 2px #012551;pointer-events:none
+}
+#buddy{display:none}
+#prize use{animation:gleam 1.8s ease-in-out infinite alternate}
+#prize use:nth-of-type(2){animation-delay:-1.2s}
+#rays{animation:shimmer 6s ease-in-out infinite alternate}
+#shoal{animation:drift 7s ease-in-out infinite alternate}
+#breath use{animation:rise 1.9s linear infinite backwards}
+@keyframes gleam{from{opacity:.2}to{opacity:1}}
+@keyframes shimmer{to{opacity:.63;transform:translateX(24px)}}
+@keyframes drift{to{transform:translate(-56px,22px)}}
+@keyframes rise{
+ from{opacity:0;transform:translate(0,0) scale(.4)}
+ 4%,67%{opacity:.9}
+ to{opacity:0;transform:translate(-24px,-160px) scale(1.35)}
+}
+@media(prefers-reduced-motion:reduce){#ocean *{animation:none}}
+
+#waterGrid .pickup{position:absolute;z-index:4;pointer-events:none;display:flex;align-items:center;gap:.18em;transform:translate(-50%,-50%);padding:.12em .32em;border:2px solid #fff9d1;border-radius:2em;background:#10365aeb;color:#ffed8d;font:bold clamp(14px,min(4vw,3vh),24px) system-ui;box-shadow:0 2px 5px #00284870}
+#waterGrid .pickup b{color:#91faff}
+#waterGrid .pickup.damage{background:#320f20;border-color:#ff9494;color:#ff6666}
+#waterGrid .pickup.damage b{color:inherit}
+#waterGrid .pickup svg{width:1.35em}

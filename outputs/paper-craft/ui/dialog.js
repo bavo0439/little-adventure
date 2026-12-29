@@ -22,4 +22,13 @@ function box(msg,actions){
  button(gate,label,()=>{hush();gate.close();fn?.()})
  });if(!gate.open)gate.showModal()
 }
+function showLowFoodWarning(){
+ box('กัปตันครับ อาหารใกล้หมดแล้ว เราไปซื้อขนมปังที่ตลาดกัน',[
+   ['ยกเลิก'],['ไปร้านขนมปัง',CurrencyTrading.openFoodFromMap]
+ ]);
+ const shop=gate.lastElementChild;
+ shop.classList.add('foodShopAction');
+ shop.insertAdjacentHTML('afterbegin',CurrencyIcons.breadIconSvg());
+ shop.firstElementChild.setAttribute('aria-hidden','true')
+}
 gate.oncancel=e=>e.preventDefault();

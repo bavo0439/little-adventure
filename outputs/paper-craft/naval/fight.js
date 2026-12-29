@@ -190,7 +190,7 @@ window.addEventListener?.('resize',resizeClash)
 window.addEventListener?.('pageshow',resizeClash)
 let dirty=false
 function beginEffects(){
-  if(!events.length&&!smokeGuns.size){
+  if(!events.length&&!smokeGuns.size&&sinkAt===null){
     if(dirty)surface.style.display='none'
     dirty=false
     return
@@ -380,7 +380,7 @@ function fire(e,t){
   const outbound=from.startsWith('pirate')
   const a=outbound?mouths[Number(from.slice(-1))-1]:targets[from]
   const b=targets[to]
-  if(t>=flight){burst(b,(t-flight)/1060,1,!outbound);return}
+  if(t>=flight){burst(b,(t-flight)/NavalConfig.impactMs,1,!outbound);return}
   muzzleBlast(e,t,a)
   const u=t/flight
   function position(p){
@@ -581,6 +581,7 @@ function openRepairDialog(scene){
 // Keep each cannon's controls in the same paint order, even when its phase changes.
 let hud
 function draw(){
+  if(sinkAt!==null){ui.replaceChildren();return}
   if(!hud||ended||hud.ended!==ended){
     ui.replaceChildren()
     if(!ended){if(allowFlee)fleeButton()}
@@ -741,10 +742,98 @@ function damageLabel(amount){
   labels.set(amount,image)
   return image
 }
+let sinkAt=null,wreckVisible=false
+function paintWreck(p){
+  const clamp=v=>Math.min(1,Math.max(0,v))
+  const ease=v=>v*v*(3-2*v)
+  const zoom=ease(clamp(p*4)),fall=ease(clamp((p-.18)/.77))
+  const scale=2.7-1.43*zoom
+  const tilt=fall*.32,depth=410+fall*460
+  const hull=document.getElementById('sinkingHull')
+  hull.setAttribute('transform',`translate(800 ${depth}) rotate(${tilt*180/Math.PI}) scale(${scale}) translate(-400 -313)`)
+  // Project each fire onto the moving deck, keeping smoke and sparks upright.
+  ink.save()
+  for(let i=0;i<13;i++){
+    const x=(i-6)*34,y=-49+Math.sin(i*4)*9
+    const a=800+scale*(x*Math.cos(tilt)-y*Math.sin(tilt))
+    const b=depth+scale*(x*Math.sin(tilt)+y*Math.cos(tilt))
+    const age=p*10-(i*7%13)*.105
+    if(age<0)continue
+    const heat=clamp(age*3)*clamp((415-b)/48)
+    if(heat>0){
+      for(let j=0;j<6;j++){
+        const u=(age*.52+j/6)%1
+        disk(a+u*83+12*Math.sin(i+u*7),b-u*235*heat,scale*(7+u*27),j%2?'#453942':'#78645e',heat*.65*(1-u))
+      }
+      ink.save()
+      ink.translate(a,b)
+      ink.scale(scale*heat,scale*heat)
+      ink.globalAlpha=.72
+      ink.fillStyle=flare(ink,64)
+      ink.fillRect(-64,-84,128,128)
+      ink.globalAlpha=1
+      const flicker=age*13+i
+      ink.scale(1.24+.15*Math.sin(flicker),1+.38*Math.sin(i*7+age*4))
+      for(const color of ['#b7371b','#ff7917','#ffce36','#fff5ae']){
+        ink.fillStyle=color
+        ink.beginPath()
+        ink.moveTo(-18,0)
+        ink.bezierCurveTo(-29,-15,-17,-29,-19,-38)
+        ink.bezierCurveTo(-12,-33,-9,-24,-8,-22)
+        ink.bezierCurveTo(2,-41,-15,-51,17*Math.sin(flicker),-65-16*Math.cos(flicker))
+        ink.bezierCurveTo(1,-46,15,-40,13,-24)
+        ink.bezierCurveTo(18,-27,20,-32,20,-37)
+        ink.bezierCurveTo(21,-21,30,-14,17,0)
+        ink.bezierCurveTo(9,12,-9,12,-18,0)
+        ink.fill()
+        ink.scale(.78,.76)
+      }
+      ink.restore()
+      const ember=(age*1.7+i*.3)%1
+      disk(a+45*ember,b-145*ember,3,'#ffe566',heat*(1-ember))
+    }
+    if(i%3===0&&age<1)burst([a,b],age,1.8,true)
+  }
+  // Breaking foam narrows around the last exposed mast.
+  for(let i=0;i<54;i++){
+    const u=i/53,phase=p*46+i*2.4
+    const x=800-100*fall+(u-.5)*scale*485*(1-fall*.78)
+    const y=410+6*Math.sin(phase)+6*Math.cos(i)
+    ink.save()
+    ink.translate(x,y)
+    ink.scale(1,.24)
+    disk(0,0,scale*(8+6*Math.cos(phase)),i%3?'#e1fafa':'#65c7d0',clamp((1-p)*8))
+    ink.restore()
+  }
+  ink.restore()
+}
 function update(now){
   if(pausedAt!==null){requestAnimationFrame(update);return}
   now-=pausedDuration
   let redraw=false,warmed=false
+  if(sinkAt!==null&&now>=sinkAt){
+    const p=(now-sinkAt)/NavalConfig.sinkingMs
+    if(!wreckVisible){
+      wreckVisible=true
+      events.length=0
+      smokeGuns.clear()
+      paintRecoil(now)
+      document.getElementById('battleDistance').style.display='none'
+      document.getElementById('fleet').style.display='none'
+      document.querySelector('.hullWash').style.display='none'
+      document.getElementById('washStrip').style.display='none'
+      document.getElementById('wreck').setAttribute('display','inline')
+      boom(true)
+    }
+    beginEffects()
+    paintWreck(Math.min(p,1))
+    if(p>=1){
+      sinkAt=null
+      surface.style.display='none'
+      draw()
+    }else requestAnimationFrame(update)
+    return
+  }
   if(paintWash&&staticHull.matches&&motion.matches)paintWash(now)
   returnFire(now)
   for(const c of cannons){
@@ -783,7 +872,10 @@ function update(now){
           if(e.c.hp)resetQuestion(e.c)
           hp=Math.max(0,hp-e.c.damage)
           guns[e.to](true)
-          if(!hp)finishBattle(true)
+          if(!hp){
+            finishBattle(true)
+            sinkAt=now+NavalConfig.impactMs
+          }
           events.push({start:now,point,amount:e.c.damage})
           boom(true)
         }else damage(e.c,type.damage,true)

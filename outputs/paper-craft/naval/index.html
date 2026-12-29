@@ -137,7 +137,34 @@ body:has(#retreat[open]) svg *{animation-play-state:paused!important}
     <stop stop-color="#128dad" stop-opacity="0"/><stop offset="1" stop-color="#064571" stop-opacity=".44"/>
   </linearGradient>
 </defs>
-<g clip-path="url(#distance)"><g class="navyMotion">
+<!-- Trace the ship in half-size scene.png coordinates so the horizon stays level. -->
+<g id="wreck" display="none" clip-path="url(#distance)">
+  <defs>
+    <linearGradient id="wreckSky" x2="0" y2="1"><stop stop-color="#92cee3"/><stop offset="1" stop-color="#d9eced"/></linearGradient>
+    <clipPath id="wreckWater"><rect y="365" width="1600" height="73"/></clipPath>
+    <clipPath id="waterline"><path d="M0 0H1600V414Q1550 405 1500 414T1300 414T1100 414T900 414T700 414T500 414T300 414T100 414L0 414Z"/></clipPath>
+    <clipPath id="shipOutline">
+      <path d="M118 184L124 179L138 186L300 202L308 216L376 221L378 231L447 233L480 231L486 219L497 217L500 209L621 204L622 222L738 166L741 171L638 234L664 225Q675 199 681 218L659 248L637 265L615 310L149 315L151 266L136 259Z"/>
+      <path d="M140 170L174 83L221 112L229 55L277 62Q297 102 280 120L285 125L289 183L266 179L257 129L248 125L241 128L217 177Z
+        M247 200L249 43L212 35L249 31L250 23L254 24L256 200Z
+        M320 191Q350 154 335 102L346 100Q363 64 347 24L375 29L380 18L349 17L350 0H386L387 34L416 46Q432 84 423 116Q446 153 430 199Q389 180 320 191Z
+        M379 225L378 173H389L390 225Z M286 124Q309 165 355 194L289 183Z M433 51L515 106L463 102Z
+        M510 201Q535 164 509 114Q537 88 517 49L543 54L544 34L506 29L546 18L549 14L550 55L579 63Q594 97 580 121Q604 169 583 197Z
+        M544 212L543 182H553L554 212Z M579 65L719 165Q669 151 608 184Q640 152 579 65Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1600" height="365" fill="url(#wreckSky)"/>
+  <g clip-path="url(#wreckWater)">
+    <use href="#scene" transform="translate(-280 436) scale(1.35 5.8) translate(0 -645.2)"/>
+    <rect y="365" width="1600" height="73" fill="#3899ad" opacity=".32"/>
+  </g>
+  <path fill="#fff" opacity=".65" d="M0 295Q54 215 125 278Q174 259 228 300ZM1600 248Q1536 170 1460 235Q1400 216 1360 253Z"/>
+  <g clip-path="url(#waterline)"><g id="sinkingHull">
+    <path fill="none" stroke="#57493e" stroke-width="1" d="M136 188L251 43Q322 84 384 18Q475 85 547 32L738 169L646 224M174 84L304 208M231 60L376 220M254 77L379 36M386 41L486 219M414 48L543 85M549 40L638 222M250 113L216 198M383 99L351 220M546 114L509 208"/>
+    <g clip-path="url(#shipOutline)"><use href="#scene" transform="scale(.5)"/></g>
+  </g></g>
+</g>
+<g id="battleDistance" clip-path="url(#distance)"><g class="navyMotion">
   <use id="farScene" href="#scene" transform="translate(-280 -435) scale(1.35)"/>
   <g mask="url(#portHems)"><use class="sailWind" style="--lag:-1.6s" href="#farScene"/></g>
   <g mask="url(#mainHem)"><use class="sailWind" style="--lag:-1.2s" href="#farScene"/></g>

@@ -153,9 +153,11 @@ function checkGame(){
  }
  if(timing){
   for(const [level,seconds] of Object.entries({easy:8,normal:7,hard:6})){
-   let long=0,missingB=0
-   for(let i=0;i<100;i++){
-    const q=generate(level,()=>i/100)
+   // Sample both blank positions at each midpoint of 240 equal probability intervals.
+   const counts=[0,0,0,0,0,0,0]
+   for(let i=0;i<240;i++)for(const side of [.25,.75]){
+    let first=true
+    const q=generate(level,()=>first?(first=false,(i+.5)/240):side)
     const valid=q.choices.filter(n=>{
      const terms=q.tokens.map(t=>t==='?'?n:t)
      let value=terms[0]
@@ -166,13 +168,14 @@ function checkGame(){
     check(q.ops.length===1||q.tokens.at(-1)==='?','only hide result with three numbers')
     if(q.tokens.at(-1)!=='?')check(FireArt.row(q).includes('<b>?</b>')&&FireArt.row(q).includes('>=</span>'),'dragon missing number')
     const extra=q.ops.length===2
-    if(extra)long++
-    if(!extra&&q.tokens[1]==='+'&&q.tokens[2]==='?')missingB++
+    const group=extra?6:(q.ops[0]==='+'?0:3)+q.tokens.indexOf('?')/2
+    counts[group]++
     const expected=(seconds+(extra?5:0))*1000
     check(FireMath.round(q,170).end===170+expected,'dragon timer reset '+level)
    }
-   check(missingB==={easy:20,normal:35,hard:50}[level],'missing second addend '+level)
-   check(long===(level==='easy'?0:25),'three-number chance '+level)
+   // +A, +B, sum, −A, −B, difference, three numbers
+   const expectedCounts={easy:[36,36,168,36,36,168,0],normal:[36,36,144,36,36,144,48],hard:[36,36,132,36,36,132,72]}
+   check(counts.join()===expectedCounts[level].join(),'question distribution '+level+' '+counts)
   }
  }
  let draw=timing||location.search==='?clouds'?0:.5

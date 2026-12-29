@@ -264,8 +264,8 @@
             feedback = {
               kind: 'ok',
               text: claimRes.saved
-                ? 'ได้รับ ' + claimRes.result.coinsEarned + ' เหรียญแล้ว!'
-                : 'สรุปเดโม: ' + totals.totalWeight + '/' + state.capacity + ' กก. · ' + totals.totalValue + ' เหรียญ'
+                ? 'ได้รับ ' + claimRes.result.totalValue + ' เหรียญเงิน ' + claimRes.result.coinsEarned + ' Coin และอาหาร ' + claimRes.result.foodEarned + ' หน่วย'
+                : 'สรุปเดโม: ' + totals.totalWeight + '/' + state.capacity + ' กก. · ' + totals.totalValue + ' เหรียญเงิน'
             };
             emit();
             return { ok: true, reason: null, saved: !!claimRes.saved, state, result: claimRes.result };
@@ -292,13 +292,14 @@
         }
 
         // Detached / Advanced / standalone test mode: never pay real coins or save.
-        const evalResult = engineApi.evaluate(state, config);
+        const rng = opts.rng || defaultRng;
+        const evalResult = engineApi.evaluate(state, config, rng?.next ? rng.next() : Math.random());
         claimStatus = 'test';
         lastEvent = { type: 'sailEnd' };
         state = Object.freeze({ ...state, phase: 'result', result: evalResult });
         feedback = {
           kind: 'ok',
-          text: 'สรุปทดสอบ: ' + totals.totalWeight + '/' + state.capacity + ' กก. · ' + totals.totalValue + ' เหรียญ'
+          text: 'สรุปทดสอบ: ' + totals.totalWeight + '/' + state.capacity + ' กก. · ' + totals.totalValue + ' เหรียญเงิน'
         };
         emit();
         return { ok: true, reason: null, state, result: evalResult };

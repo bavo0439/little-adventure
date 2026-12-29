@@ -12,7 +12,7 @@ function reset(){
  state={crew:{round:1,log:{},history:[]},theme:[[Skill.memory,Skill.direction]]}
 }
 reset()
-assert.equal(activeSkillIds.length,28)
+assert.equal(activeSkillIds.length,31)
 assert(!activeSkillIds.includes(3))
 assert.throws(()=>QuestionEngine.generate('observation'))
 assert.throws(()=>QuestionEngine.generate(3))
@@ -27,7 +27,10 @@ assert.equal(state.islands[0].questions[1].skill,Skill.comparison)
 assert.equal(state.islands[0].questions[1].level,2)
 assert(!state.islands[0].replays.question1)
 reset()
-assert.equal(bank.flat().length,329)
+assert.equal(bank.flat().length,368)
+for(const slot of [Skill.classification,Skill.relationship,Skill.sequence,Skill.causeEffect,Skill.listening]){
+ assert.deepEqual(bank[slot].slice(25).map(q=>q.level),[1,1,2,2,3,3])
+}
 for(const [id,slot] of Object.entries(Skill)){
  const entry=QuestionRegistry.get(id)
  assert.equal(entry,QuestionRegistry.get(slot))
@@ -83,4 +86,4 @@ entry.draw=()=>({q:'malformed',a:['1','1'],k:1})
 assert(QuestionValidator.valid(QuestionEngine.generate('pattern')))
 `,ctx)
 assert.equal(warnings.length,1)
-console.log('28 skills, all 329 templates, graded options, repeatable seed, series, chests and fallback OK')
+console.log('31 skills, all 368 templates, graded options, repeatable seed, series, chests and fallback OK')

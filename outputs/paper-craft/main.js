@@ -9,7 +9,9 @@ function init(previous){
  crewInit();
  if(state.navigation?.reference==null||state.navigation.bearing==null||state.bx==null||state.by==null)placeBarrel(previous);
  if(FreeSail.active){state.ready=true;document.title="DEMO • สำรวจอิสระ v"+GAME_VERSION;barrel.style.display="none"}
- Fishing.place(state);cam=null;
+ Fishing.place(state);
+ DiveSpot.place(state);
+ cam=null;
  IslandFlow.init(state);
  setCompass();
  cancelAnimationFrame(frame);GameSound.sail(false);ship.classList.remove('moving');land=null;zoom=!FreeSail.active;ship.style.pointerEvents='none';$('fog').style.display='';$('end').close();
@@ -22,8 +24,8 @@ function init(previous){
  const water=$('water');
  if(!water.firstElementChild)water.innerHTML=Array.from({length:204},(_,i)=>'<use href="#wave" opacity=".48" transform="translate('+(i%17*150+65)+' '+(Math.floor(i/17)*130+65+30*Math.sin(i))+') scale(.68)"/>').join('');
  draw();MerchantShip.place();RoyalNavy.start();save();
- const prize=state.islands[skullIndex(state)].bonuses?.find(item=>item.opened);
- if(prize)return showSkullVictory(prize);
+ const prize=state.islands[skullIndex(state)].bonuses?.find(item=>item.opened||item.maze);
+ if(prize)return prize.opened?showSkullVictory(prize):playSkullMaze(prize);
  const pending=state.islands[state.ashore];
  if(!state.life&&pending?.finishChest){
    if(pending.count===CHEST_SIZE)chestLoss();

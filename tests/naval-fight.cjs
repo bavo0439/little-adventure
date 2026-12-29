@@ -6,7 +6,7 @@ function element(){
 }
 const burstContext={
   save(){},restore(){},rotate(){},setTransform(){},strokeText(){},fillText(){},drawImage(){},scale(){},translate(){},clearRect(){},beginPath(){},closePath(){},fill(){},stroke(){},
-  moveTo(){},lineTo(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}},
+  moveTo(){},lineTo(){},bezierCurveTo(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}},
   arc(x,y,r){assert(Number.isFinite(x+y+r)&&r>0)}
 }
 const document={body:element(),createElement(){return {...element(),getContext:()=>({...burstContext})}},createElementNS:element,querySelector:element,getElementById:element}
@@ -102,6 +102,15 @@ round(`
   answer(cannons[0],cannons[0].q.answer)
   ignite(cannons[0]);update(2220);update(3450)
   assert(ended&&hp===0)
+  assert.equal(sinkAt,3450+NavalConfig.impactMs)
+  update(sinkAt-1)
+  assert(!wreckVisible&&!hud.ended)
+  update(sinkAt)
+  update(sinkAt+3000)
+  update(sinkAt+9999)
+  assert(wreckVisible&&!hud.ended)
+  update(sinkAt+10000)
+  assert(hud.ended&&sinkAt===null)
   assert.equal(CannonStatus.read().join(),'center')
 `)
 round(`
@@ -331,15 +340,24 @@ console.log('Clash audio buffers reused and viewport updated on rotation')
   }
   {
     const {nodes,doc}=makeDom()
-    let repairs=0,left=0
+    let repairs=0,left=0,settlements=0
     const scene={
-      settle:()=>'อาหาร +10',
+      settle:won=>{assert(won);settlements++;return 'อาหาร +10'},
       repairInfo:()=>({cannons:[100,60,0],cost:2,coins:5,repaired:false}),
       repairCannons:()=>{repairs++;return {ok:true,cost:2,coins:3,cannons:[100,100,100]}},
       leave:()=>{left++}
     }
-    vm.runInNewContext(code+';hp=0;finishBattle(true);draw()',{document:doc,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,assert,
+    vm.runInNewContext(code+`
+      hp=1
+      events.push({start:0,from:'pirate1',to:'navy1',c:cannons[0]})
+      update(flight)
+      update(sinkAt+9999)
+      assert(voyageResult==null)
+      assert(!document.getElementById('repairDialog').open)
+      update(sinkAt+10000)
+    `,{document:doc,Path2D:class {},innerWidth:390,innerHeight:844,devicePixelRatio:2,assert,
       localStorage:{getItem:()=>null,setItem(){}},location:{search:'?voyage=1&ship=medium',hash:''},URLSearchParams,performance:{now:()=>0},requestAnimationFrame(){},window:{frameElement:scene}})
+    assert.equal(settlements,1)
     assert.equal(nodes.repairDialog.open,true)
     assert.equal(nodes.repairTitle.textContent,'ชนะแล้ว กัปตัน!')
     assert(String(nodes.repairReward.innerHTML).includes('viewBox="0 0 48 38"'))

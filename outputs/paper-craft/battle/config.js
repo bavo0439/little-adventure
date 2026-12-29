@@ -1,13 +1,13 @@
 // dragonTickSecondEasy, dragonTickSecondNormal, dragonTickSecondHard คือเวลาพื้นฐานต่อข้อในระดับง่าย ปกติ ยาก (วินาที) เพิ่มแล้วลูกไฟมาถึงช้าลง
 const dragonTickSecondEasy=8,dragonTickSecondNormal=7,dragonTickSecondHard=6;
-// battleThreeNumberChance โอกาสออกโจทย์สามจำนวน (%) ในระดับที่รองรับ เพิ่มแล้วพบโจทย์สองเครื่องหมายบ่อยขึ้น
-const battleThreeNumberChance=25;
-// โอกาสเจอ A + ? = X จากโจทย์ทั้งหมดของมังกรและตกปลา (%) เพิ่มแล้วเจอบ่อยขึ้น ลดแล้วเจอน้อยลง
-// เมื่อรองรับโจทย์สามจำนวน ผลรวมกับ battleThreeNumberChance ต้องไม่เกิน 100%
-const battleMissingAddendChance=Object.freeze({
- easy:20,   // ระดับง่าย (%)
- normal:35, // ระดับปานกลาง (%)
- hard:50    // ระดับยาก (%)
+// โอกาสจากโจทย์ทั้งหมด (%) ของมังกรและตกปลา แยกตามระดับ ซ่อน A หรือ B เท่า ๆ กันในแต่ละกลุ่ม
+// missingPlus หาตัวบวก, missingMinus หาตัวตั้งหรือตัวลบ, sum หาผลบวก, three โจทย์สามจำนวน
+// เพิ่มค่าใดจะพบกลุ่มนั้นบ่อยขึ้นและหาผลลบน้อยลง ลดแล้วมีผลตรงข้าม
+// ส่วนที่เหลือหลังหักทั้งสี่กลุ่มคือหาผลลบ รวมกันต้องไม่เกิน 100%
+const battleQuestionChance=Object.freeze({
+ easy:Object.freeze({missingPlus:15,missingMinus:15,sum:35,three:0}),    // ง่าย (%) ใช้สองจำนวนเท่านั้น
+ normal:Object.freeze({missingPlus:15,missingMinus:15,sum:30,three:10}), // ปานกลาง (%)
+ hard:Object.freeze({missingPlus:15,missingMinus:15,sum:27.5,three:15})  // ยาก (%)
 });
 // battleThreeNumberExtraSeconds เวลาโบนัสต่อโจทย์สามจำนวน (วินาที) เพิ่มแล้วมีเวลาคิดมากขึ้น ใช้ร่วมกับโจทย์ตอนตกปลา
 const battleThreeNumberExtraSeconds=5;

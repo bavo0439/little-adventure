@@ -138,8 +138,7 @@ function testReferenceFixtureAndSelectionRules() {
   assert.strictEqual(done.ok, true);
   assert.strictEqual(done.result.isPerfect, true);
   assert.strictEqual(done.result.stars, 3);
-  assert.strictEqual(done.result.bonusCoins, 3);
-  assert.strictEqual(done.result.coinsEarned, 28);
+  assert.strictEqual(done.result.coinsEarned, 3);
   assert.strictEqual(engineApi.confirm(done.state, configApi.DEFAULT_CONFIG).ok, false);
   assert.strictEqual(engineApi.selectItem(done.state, 'f2', configApi.DEFAULT_CONFIG).reason, 'not_playing');
 }
@@ -165,10 +164,9 @@ function testTiedOptimalSetsAndRewardTiers() {
     const res = engineApi.evaluate({ ...state, selectedIds: setIds }, configApi.DEFAULT_CONFIG);
     assert.strictEqual(res.isPerfect, true, 'Every tied optimal set must be Perfect');
     assert.strictEqual(res.stars, 3);
-    assert.strictEqual(res.bonusCoins, 3);
   }
 
-  // Test >=90% tier (value 9 / 10 -> 3 stars +2)
+  // Test >=90% tier (value 9 / 10 -> 3 stars +3)
   const near = engineApi.evaluate(
     { ...state, selectedIds: ['a', 'c'] },
     configApi.DEFAULT_CONFIG
@@ -176,33 +174,31 @@ function testTiedOptimalSetsAndRewardTiers() {
   assert.strictEqual(near.totalValue, 9);
   assert.strictEqual(near.isPerfect, false);
   assert.strictEqual(near.stars, 3);
-  assert.strictEqual(near.bonusCoins, 2);
-  assert.strictEqual(near.coinsEarned, 11);
+  assert.strictEqual(near.coinsEarned, 3);
 
-  // Test >=60% tier (value 6 / 10 -> 2 stars +1)
+  // Test >=60% tier (value 6 / 10 -> 2 stars +2)
   const good = engineApi.evaluate(
     { ...state, selectedIds: ['d'] },
     configApi.DEFAULT_CONFIG
   );
   assert.strictEqual(good.totalValue, 6);
   assert.strictEqual(good.stars, 2);
-  assert.strictEqual(good.bonusCoins, 1);
 
-  // Test <60% tier (value 5 / 10 -> 1 star +0)
+  // Test <60% tier (value 5 / 10 -> 1 star +1)
   const low = engineApi.evaluate(
     { ...state, selectedIds: ['a'] },
     configApi.DEFAULT_CONFIG
   );
   assert.strictEqual(low.totalValue, 5);
   assert.strictEqual(low.stars, 1);
-  assert.strictEqual(low.bonusCoins, 0);
 
-  // Test maxCoins cap & valueMultiplier
-  const capCfg = clone(configApi.DEFAULT_CONFIG);
-  capCfg.reward.valueMultiplier = 2;
-  capCfg.reward.maxCoins = 12;
-  const capped = engineApi.evaluate({ ...state, selectedIds: ['a', 'b'] }, capCfg);
-  assert.strictEqual(capped.coinsEarned, 12);
+  assert.strictEqual(good.coinsEarned, 2);
+  assert.strictEqual(low.coinsEarned, 1);
+
+  for (const [selectedIds, min, max] of [[['a'], 6, 8], [['d'], 8, 10], [['a','c'], 10, 12], [['a','b'], 10, 12]]) {
+    const food = roll => engineApi.evaluate({ ...state, selectedIds }, configApi.DEFAULT_CONFIG, roll).foodEarned;
+    assert.deepStrictEqual([food(0), food(0.5), food(0.99999)], [min, min + 1, max]);
+  }
 
   // Exceeding 8 items throws cleanly
   const nineItems = Array.from({ length: 9 }, (_, i) => ({

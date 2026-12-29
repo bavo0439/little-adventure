@@ -76,7 +76,9 @@ const QuestionRegistry=(()=>{
  register(Skill.balance,BalanceQuiz.draw);
  OverlayQuiz.register(Skill.overlay);
  register(Skill.overlay,OverlayQuiz.draw);
- WaterLevelQuiz.register(Skill.waterLevel);
- register(Skill.waterLevel,WaterLevelQuiz.draw);
+ for(const skill of WaterLevelQuiz.categories){
+   WaterLevelQuiz.register(skill);
+   register(skill,WaterLevelQuiz.draw);
+ }
  return {get,register}
 })();

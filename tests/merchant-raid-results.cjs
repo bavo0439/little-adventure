@@ -11,6 +11,9 @@ const scriptList = [
   'core/random.js',
   'art/quiz-icons.js',
   'art/currency-icons.js',
+  'art/gold-coin.js',
+  'minigames/treasure-dive/config.js',
+  'minigames/treasure-dive/inventory.js',
   'minigames/merchant-raid/config.js',
   'minigames/merchant-raid/items.js',
   'minigames/merchant-raid/engine.js',
@@ -172,8 +175,7 @@ function testPerfectAndNonPerfectFixture() {
   assert.strictEqual(fin1.ok, true);
   assert.strictEqual(fin1.result.isPerfect, true);
   assert.strictEqual(fin1.result.stars, 3);
-  assert.strictEqual(fin1.result.bonusCoins, 3);
-  assert.strictEqual(fin1.result.coinsEarned, 28);
+  assert.strictEqual(fin1.result.coinsEarned, 3);
   assert.strictEqual(c.finishSail().reason, 'already_finished', 'Double finishSail blocked');
 
   const d = env.dialog;
@@ -183,7 +185,8 @@ function testPerfectAndNonPerfectFixture() {
   assert.ok(d.children[2].innerHTML.includes('isFilled'));
   const textPerfect = findText(d);
   assert.ok(textPerfect.includes('Perfect'));
-  assert.ok(textPerfect.includes('28'));
+  assert.ok(textPerfect.includes('อาหาร') && textPerfect.includes(String(fin1.result.foodEarned)));
+  assert.ok(textPerfect.includes('เหรียญเงิน') && textPerfect.includes('Coin'));
   assert.ok(textPerfect.includes('ไม่จ่ายเหรียญจริง'));
   assert.ok(!textPerfect.includes('เฉลยชุดที่ดีที่สุด'), 'Perfect must NOT show optimal solution reveal');
 
@@ -192,7 +195,7 @@ function testPerfectAndNonPerfectFixture() {
   assert.strictEqual(d.open, false);
   assert.strictEqual(c.getState().phase, 'playing');
 
-  // 2) Non-perfect (fix-3 only: 6kg / 15 = 60% -> Good 2 stars +1, shows optimal reveal!)
+  // 2) Non-perfect (fix-3 only: 6kg / 15 = 60% -> Good 2 stars +2, shows optimal reveal!)
   c.reset();
   c.select('fix-3');
   c.openConfirm();
@@ -200,8 +203,7 @@ function testPerfectAndNonPerfectFixture() {
   const fin2 = c.finishSail();
   assert.strictEqual(fin2.result.isPerfect, false);
   assert.strictEqual(fin2.result.stars, 2);
-  assert.strictEqual(fin2.result.bonusCoins, 1);
-  assert.strictEqual(fin2.result.coinsEarned, 16);
+  assert.strictEqual(fin2.result.coinsEarned, 2);
   const textGood = findText(d);
   assert.ok(textGood.includes('Good'));
   assert.ok(textGood.includes('เฉลยชุดที่ดีที่สุด'));
@@ -227,8 +229,6 @@ function testTiesAndConfigFlagsAndCountUp() {
     ]
   };
   const cfg = JSON.parse(JSON.stringify(configApi.DEFAULT_CONFIG));
-  cfg.reward.valueMultiplier = 2;
-  cfg.reward.maxCoins = 18;
   cfg.display.showBestSolution = true;
 
   const ctrl = controllerApi.createController({
@@ -237,14 +237,13 @@ function testTiesAndConfigFlagsAndCountUp() {
     catalog: itemsApi.DEFAULT_ITEMS
   });
   ctrl.select('a');
-  ctrl.select('c'); // 3kg / 9 = 90% -> Great 3 stars +2, capped at 18
+  ctrl.select('c'); // 3kg / 9 = 90% -> Great 3 stars +3
   ctrl.openConfirm();
   ctrl.startSail();
   const res = ctrl.finishSail().result;
   assert.strictEqual(res.tierLabel, 'Great');
   assert.strictEqual(res.stars, 3);
-  assert.strictEqual(res.bonusCoins, 2);
-  assert.strictEqual(res.coinsEarned, 18, 'maxCoins cap respected');
+  assert.strictEqual(res.coinsEarned, 3);
   assert.strictEqual(res.optimalSets.length, 2, 'Two tied optimal sets preserved');
 
   // Verify count-up animation with requestAnimationFrame + cleanup + hidden tab flush to exact final value
@@ -347,10 +346,10 @@ function testTiesAndConfigFlagsAndCountUp() {
   const lowEval = ctrlLow.finishSail().result;
   assert.strictEqual(lowEval.tierLabel, 'Keep Going');
   assert.strictEqual(lowEval.stars, 1);
-  assert.strictEqual(lowEval.bonusCoins, 0);
+  assert.strictEqual(lowEval.coinsEarned, 1);
   env.inst.destroy();
 }
 
 testPerfectAndNonPerfectFixture();
 testTiesAndConfigFlagsAndCountUp();
-console.log('PASS: Merchant Raid Phase 7 results, tiers, ties, config caps, count-up, double-confirm guard, and zero real payout verified.');
+console.log('PASS: Merchant Raid Phase 7 results, tiers, ties, separate rewards, count-up, double-confirm guard, and zero real payout verified.');

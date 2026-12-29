@@ -331,7 +331,7 @@ html, body {
   filter: drop-shadow(0 2px 2px rgba(73, 39, 24, 0.28));
 }
 
-.mrBadges, .mrBadges svg {
+.mrBadges, .mrBadges > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -540,6 +540,10 @@ html, body {
 }
 
 .mrResultReward {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
   padding: 10px 12px;
   border-radius: 14px;
   background: #fff9e6;
@@ -559,12 +563,6 @@ html, body {
 .mrBigCoin {
   width: 1.3em;
   height: 1.3em;
-}
-
-.mrResultBonus {
-  font-size: clamp(12px, 1.9vw, 14px);
-  color: #7c4a1d;
-  margin-top: 2px;
 }
 
 .mrResultSection {

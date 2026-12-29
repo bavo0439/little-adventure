@@ -52,6 +52,18 @@ const Advanced=(()=>{
    button(list,'ไล่จับ',()=>{
      location.href='minigames/merchant-chase.html?advanced=1&miniGames=1'+origin(from,demo)
    });
+   button(list,'🔑 เขาวงกตสมบัติมังกร',()=>{
+     location.href='minigames/dragon-maze.html?advanced=1&miniGames=1'+origin(from,demo)
+   });
+   const dive=button(list,'ดำน้ำล่าสมบัติ',()=>{
+     location.href='minigames/treasure-dive.html?advanced=1&miniGames=1'+origin(from,demo)
+   });
+   const mask=$('diveBtn')?.querySelector('svg')?.cloneNode(true);
+   if(mask){
+     mask.classList.add('actionIcon');
+     mask.style.cssText='background:#07567e;border-radius:50%';
+     dive.prepend(mask)
+   }
    menuBack(home)
  }
  const rewards=AdvancedRewards;

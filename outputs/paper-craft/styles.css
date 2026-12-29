@@ -5,8 +5,27 @@ main{height:100vh;height:100dvh;position:relative;isolation:isolate;background:r
 #mapShips{position:absolute;left:0;top:0;pointer-events:none}
 #mapShips #barrel{pointer-events:visiblePainted}
 .seaViewport{position:absolute;inset:0;overflow:hidden;overflow:clip;isolation:isolate}
-#merchantRaidBtn{position:absolute;left:0;top:0;z-index:9;padding:0;background:#000;border:0;border-radius:50%;opacity:.5}
-#merchantRaidBtn svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px #002b4999)}
+#merchantRaidBtn,#diveBtn{position:absolute;left:0;top:0;z-index:9;padding:0;background:#000;border:0;border-radius:50%;opacity:.5}
+#merchantRaidBtn svg,#diveBtn svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px #002b4999)}
+#diveBubbles{position:absolute;left:0;top:0;padding:0;background:none;border:0;border-radius:50%;line-height:0}
+#diveBubbles:disabled{pointer-events:none;opacity:1}
+#diveBubbles svg{width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #053f6870)}
+#diveBtn:hover,#diveBtn:focus-visible{opacity:.94}
+#diveBtn:focus-visible,#diveBubbles:focus-visible{outline:3px solid #ffed81}
+#diveBtn:active,#diveBubbles:active{filter:brightness(1.25)}
+#mapDive{padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#103764}
+#mapDive iframe{display:block;width:100%;height:100%;border:0}
+#diveBubbles .airStream{animation:surfaceAir 3.2s linear var(--phase) infinite}
+@keyframes surfaceAir{
+ 0%{transform:translate(0,75px);opacity:0}
+ 16%{transform:translate(-3px,63px);opacity:.75}
+ 48%{transform:translate(3px,42px);opacity:1}
+ 85%{transform:translate(-2px,13px);opacity:1}
+ 100%{transform:translate(1px,6px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #diveBubbles .airStream{animation-play-state:paused}
+}
 @media(prefers-reduced-motion:no-preference){
  #merchantRaidBtn .raidTapHint{animation:raidTap 1.35s ease-in-out infinite}
  @keyframes raidTap{0%,65%,100%{transform:translate(12px,15px)}30%{transform:translate(0,0)}}
@@ -44,20 +63,23 @@ button{pointer-events:auto}
 #barrel:not(.found){display:none}
 #fishLayer,#secondFishLayer,#thirdFishLayer,#fourthFishLayer{position:absolute;top:0;left:0;width:300px;height:200px;transform-origin:0 0;pointer-events:none}
 #seaTools{position:absolute;right:3%;bottom:calc(max(4%,env(safe-area-inset-bottom)) + 78px);display:flex;align-items:center;gap:10px}
-#fishingRod{padding:5px 9px;color:#12455a;line-height:0;min-height:44px}
-#fishingRod svg{width:34px;height:34px}
-#fishingRod:disabled svg{filter:grayscale(1)}
-#fishingRod:disabled{background:#d8e2e0;color:#607783;border-color:#edf4ed;opacity:.8;cursor:default}
-#fishingRod:enabled{background:#ffdc58;border-color:#fff7bf;box-shadow:0 0 0 3px #ffaf32,0 0 19px 5px #ffea85}
+#fishingRod,#sailToDive{padding:5px 9px;color:#12455a;line-height:0;min-height:44px}
+#fishingRod svg,#sailToDive svg{width:34px;height:34px}
+#sailToDive svg{border-radius:50%;background:#07567e}
+#sailToDive:focus-visible{outline:3px solid #ffed81}
+#fishingRod:disabled svg,#sailToDive:disabled svg{filter:grayscale(1)}
+#fishingRod:disabled,#sailToDive:disabled{background:#d8e2e0;color:#607783;border-color:#edf4ed;opacity:.8;cursor:default}
+#fishingRod:enabled,#sailToDive:enabled{background:#ffdc58;border-color:#fff7bf;box-shadow:0 0 0 3px #ffaf32,0 0 19px 5px #ffea85}
 #spyglass{padding:8px 14px;display:flex;align-items:center;gap:8px;color:#12455a;font-size:clamp(15px,2vw,20px)}
 #spyglass[hidden]{display:none}
 #spyglass svg{width:44px;height:38px}
 #spyglass.inRange{background:#ffdb68;border-color:#fff6c6}
-@media(max-height:500px){#seaTools{bottom:68px}#spyglass{padding:5px 10px}#fishingRod svg{width:26px;height:26px}#spyglass svg{width:33px;height:30px}}
+@media(max-height:500px){#seaTools{bottom:68px}#spyglass{padding:5px 10px}#fishingRod svg,#sailToDive svg{width:26px;height:26px}#spyglass svg{width:33px;height:30px}}
 dialog{max-width:90%;text-align:center;padding:25px 32px;color:#432914}dialog::backdrop{background:#012441a8}
 #end>img{display:block;width:min(180px,50vw);height:min(180px,33dvh);object-fit:contain;margin:0 auto 12px}
 dialog svg{width:150px}dialog button{border-radius:25px;background:#14766f;color:white;padding:9px 25px}
 #route{position:absolute;top:4%;left:50%;transform:translateX(-50%);padding:10px 16px;font-size:clamp(13px,1.6vw,20px)}
+#gate button.foodShopAction>svg{width:1.6em;vertical-align:middle;margin-right:.35em}
 #gate button{margin:5px;padding:9px 15px}#gate{max-width:min(90%,440px)}
 @media(max-width:600px){#route{left:auto;right:19%;transform:none;top:3%}}
 #gate p{white-space:pre-line;margin:5px}#gate{max-height:94dvh;overflow:auto;padding:18px;width:min(94%,490px)}.answers{display:grid;grid-template-columns:1fr 1fr}#gate .answers button{padding:10px 4px;background:#fff9e5;color:#513621;border:2px solid #caa254;border-radius:12px}#gate button:disabled{opacity:.4}#hint{font-size:clamp(13px,1.4vw,18px);max-width:75%}#hurt{font-size:14px;padding:12px}#route{pointer-events:auto}footer{flex-wrap:nowrap}#ship{cursor:pointer}.dock{cursor:pointer}
@@ -204,7 +226,8 @@ body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 3
 @media(max-height:480px){#gate .treasureShow{width:32dvh}}
 
 /* Small island rewards and the guardian's departure message */
-#wallet{display:flex;align-items:center;gap:.35em;white-space:nowrap;background:#fff2c5;color:#633809;border-radius:12px;padding:.42em .6em;font-size:clamp(14px,1.7vw,21px)}
+#wallet,#healthBar #diveChest{font-size:clamp(14px,1.7vw,21px)}
+#wallet{display:flex;align-items:center;gap:.35em;white-space:nowrap;background:#fff2c5;color:#633809;border-radius:12px;padding:.42em .6em}
 #wallet::before{content:"";width:1em;height:1em;border-radius:50%;background:#ffbd24;border:2px solid #c17409;outline:2px solid #ffeb87;outline-offset:-4px}
 #gate.departure .speech{max-height:89dvh;overflow:auto}
 #gate.departure .clueArt{font-size:min(21dvh,28vw);margin:auto}
@@ -218,7 +241,8 @@ body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 3
  #gate.departure .speech{max-height:65dvh}
 }
 @media(max-width:480px){
- #wallet{font-size:13px;padding:7px 5px}
+ #wallet,#healthBar #diveChest{font-size:13px}
+ #wallet{padding:7px 5px}
  #route{padding:8px 6px}
  #lives{gap:0;padding:5px}
  #reset{width:39px}

@@ -83,8 +83,14 @@ function sail(dest,done){
  const traveled=advanceShip(state,points,shipSpeedPerSecond,Math.max(0,now-last),$('direction'));
  last=now;
  if(traveled>0&&!state.startedSailing)state.startedSailing=true;
+ const foodBefore=state.crew.food;
  CurrencyManager.travel(traveled);
  position();
+ if(foodBefore>=TravelFoodConfig.warnBelow&&state.crew.food<TravelFoodConfig.warnBelow){
+   pausePlay();
+   showLowFoodWarning();
+   return
+ }
  // Pause when entering range so a child can use the binoculars before sailing past.
  if(!wasInRange&&scopeStatus==='ready'){pausePlay();hint();return}
  if(wasInRange&&scopeStatus!=='ready')hint();

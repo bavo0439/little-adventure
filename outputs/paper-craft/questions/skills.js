@@ -28,7 +28,10 @@ const Skill=Object.freeze({
   waterLevel: 25,
   overlay: 26,
   balance: 27,
-  equivalence: 28
+  equivalence: 28,
+  waterChange: 29,
+  waterOverflow: 30,
+  concentration: 31
 });
 const activeSkillIds=Object.freeze(Object.values(Skill));
 const skills=[],advice=[];
@@ -56,7 +59,10 @@ describeSkill(Skill.cube,'กล่องและด้านที่ถูก
 describeSkill(Skill.equivalence,'เทียบสิ่งของ','ดูว่าแต่ละชิ้นแทนของอีกชนิดได้กี่ชิ้น แล้วค่อย ๆ เปลี่ยนทีละหน่วย');
 describeSkill(Skill.balance,'คานน้ำหนัก','ด้านที่ต่ำกว่าหนักกว่า ลองหาของชิ้นเดียวกันที่อยู่บนคานคนละรูปแล้วเทียบกัน');
 describeSkill(Skill.overlay,'ภาพซ้อน','ดูทีละช่อง ถ้าภาพใดมีสีดำ ช่องนั้นจะเป็นสีดำเมื่อซ้อนกัน');
-describeSkill(Skill.waterLevel,'ระดับน้ำ','ลูกแก้วจมน้ำทั้งลูก ใส่แล้วน้ำสูงขึ้น เอาออกแล้วน้ำลดลง ยิ่งลูกใหญ่หรือมีหลายลูก ระดับน้ำยิ่งเปลี่ยนมาก');
+describeSkill(Skill.waterLevel,'ระดับน้ำในภาชนะ','สังเกตรูปทรงภาชนะและแนวผิวน้ำเมื่อน้ำนิ่ง');
+describeSkill(Skill.waterChange,'ระดับน้ำเพิ่ม/ลด','ดูว่าน้ำหรือสิ่งของเข้าไปในภาชนะหรือออกจากภาชนะ');
+describeSkill(Skill.waterOverflow,'ระดับน้ำล้น','เทียบปริมาณน้ำที่จะเติมกับพื้นที่ว่างของภาชนะ เต็มพอดียังไม่ล้น');
+describeSkill(Skill.concentration,'ความเข้มข้นในน้ำ','เทียบจำนวนช้อนต่อปริมาณน้ำที่เท่ากัน');
 describeSkill(Skill.analogy,'ความสัมพันธ์ของภาพ','ดูว่าภาพซ้ายบนเปลี่ยนเป็นภาพขวาบนอย่างไร แล้วลองทำแบบเดียวกันกับภาพซ้ายล่าง');
 describeSkill(Skill.clock,'นาฬิกา','เข็มยาวชี้เลข 12 คือเวลาเต็มชั่วโมง ใช้เข็มสั้นนับเดินหน้าเมื่อหาเวลาที่ถึง หรือนับถอยหลังเมื่อหาเวลาออกเดินทาง');
 describeSkill(Skill.foldSymmetry,'พับกระดาษสมมาตร','ลองพับในใจตามเส้นประ ดูว่าปลายและขอบของลายสีดำจะทับกันพอดีไหม');

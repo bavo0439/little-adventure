@@ -122,13 +122,25 @@ const RoyalNavy=(()=>{
    boat.painted=now
  }
  const specs=()=>[small_royal_navy,medium_royal_navy,large_royal_navy];
+ function rollType(){
+   const roll=Math.random();
+   return roll<NavyPatrolConfig.smallThreshold?0:roll<NavyPatrolConfig.mediumThreshold?1:2
+ }
+ function stageRaid(s){
+   // Only change the pending save. Keep an existing patrol's damage and retreat.
+   if(s.navy?.done&&s.navy.index!=null)return;
+   s.navy={...s.navy,index:s.navy?.index??rollType(),leg:s.n,at:0,done:false}
+ }
+ function resetRound(s){
+   delete s.navy;
+   if(frame!=null&&s===state)start()
+ }
  function schedule(){
    if(state.navy?.leg!==0&&(state.n<1||!state.islands[state.order[0]].open))return;
    // Legacy no-ship rolls had done:true but no ship index.
    if(state.navy?.index==null){
-     const roll=Math.random();
      const remaining=state.order.length-state.n+1;
-     state.navy={index:roll<NavyPatrolConfig.smallThreshold?0:roll<NavyPatrolConfig.mediumThreshold?1:2,leg:state.n+Math.floor(Math.random()*remaining)};
+     state.navy={index:rollType(),leg:state.n+Math.floor(Math.random()*remaining)};
      save()
    }
    const encounter=state.navy;
@@ -364,5 +376,5 @@ const RoyalNavy=(()=>{
      onClose:()=>{}
    });
  }
- return {start,repairInfo,repairCannons,openRepair}
+ return {start,stageRaid,resetRound,repairInfo,repairCannons,openRepair}
 })();

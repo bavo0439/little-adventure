@@ -151,6 +151,72 @@ function checkFleet(){
    }
    auto();step();assert.equal(boats.size,0);assert.equal(frames.size,0)
  }
+ // Map and island progression share the patrol's live save.
+ const map=require('./merchant-raid-map.cjs').createMapEnv({start:true})
+ const s=ctx.state=map.state,merchant=map.MerchantShip
+ Object.assign(s,{order:[0,1,2,3],islands:Array.from({length:4},()=>({count:0})),life:5,ready:true,startedSailing:true})
+ map.ctx.RoyalNavy=vm.runInContext('RoyalNavy',ctx)
+ const flow=vm.runInNewContext(read('gameplay/island-flow')+'\nIslandFlow',{
+   RoyalNavy:map.ctx.RoyalNavy,VoyageClues:{issue(){}},CHEST_SIZE:3,levels:{normal:{}},ChestConfig:{coinsByScore:{}}
+ })
+ vm.runInContext('Math.random=()=>.9',map.ctx)
+ function chest(roll){
+   const i=s.n,previous=s.navy
+   for(let k=0;k<2;k++){
+     assert.equal(flow.submit(s,i,true,true).opened,false)
+     assert.equal(s.navy,previous)
+   }
+   assert.equal(flow.submit(s,i,true,true).opened,true)
+   assert.equal(s.navy,undefined)
+   assert.equal(boats.size,0)
+   assert.ok(flow.depart(s,i))
+   ctx.roll=roll;step()
+   map.advanceTime(0)
+   assert.equal(merchant.__testFleet().length,2)
+ }
+ function raid(){
+   const fleet=merchant.__testFleet()
+   fleet.forEach((b,i)=>{
+     b.pos={x:s.x+20+60*i,y:s.y};b.route=[{x:2400,y:s.y}];b.hidden=false
+   })
+   const visitId=fleet[0].visitId
+   assert.ok(merchant.openRaid())
+   const f=map.getIframe()
+   assert.ok(f.finishChase('caught',visitId).ok)
+   const claim=()=>f.raidSession.claim({visitId,selectedIds:[f.raidSession.challenge.items[0].id]})
+   const before=JSON.stringify(s.navy)
+   map.setSaveBehavior('false')
+   assert.equal(claim().ok,false)
+   assert.equal(JSON.stringify(s.navy),before)
+   map.setSaveBehavior('ok')
+   assert.ok(claim().saved)
+   assert.equal(map.getStats().lastSavedData.navy.at,0)
+   f.leave()
+   assert.ok(fleet.every(b=>b.fleeing))
+   step(2);assert.equal(boats.size,1)
+   map.advanceTime(30000);map.advanceTime(60000)
+   assert.ok(fleet.every(b=>b.hidden))
+   assert.equal(merchant.place().length,0)
+ }
+ chest(.9);assert.equal(s.navy.leg,4)
+ raid();assert.equal(s.navy.leg,1)
+ Object.assign(s,map.getStats().lastSavedData)
+ auto();step(2);assert.equal(boats.size,1)
+ const [target]=boats
+ s.x=target.x-350;s.y=target.y
+ for(let i=0;i<200&&frames.size;i++)step()
+ assert.equal(frames.size,0)
+ scene.settle(true)
+ assert.ok(s.navy.done)
+ auto();step();assert.equal(boats.size,0);assert.equal(frames.size,0)
+ s.x=s.y=500
+ chest(0);assert.equal(s.navy.leg,2);assert.ok(s.navy.at>0)
+ s.navy.at=Date.now()-1;step(2);assert.equal(boats.size,1)
+ const [patrol]=boats
+ raid();assert.equal(s.navy.leg,2);assert.ok(boats.has(patrol))
+ chest(.9);assert.equal(s.navy.leg,4)
+ raid();assert.equal(s.navy.leg,3)
+ console.log('Merchant Raid 6/6: flee, summon, victory, merchant reset, patrol reroll, repeat summon passed')
  console.log('Spawn, reload, contact and settlement passed')
  console.log('Two flagships: shared frame, staggered paths, facing, 30 Hz, offscreen travel, near and resume passed')
 }
@@ -181,7 +247,7 @@ function checkRepair(){
      save(){},SaveManager:{write(){return true}},Advanced:{active:false}
    })
    const cfg=['navigation/config','naval/config','navigation/royal-navy-config'].map(read).join('\n')
-   const navy=read('navigation/royal-navy').replace('return {start,repairInfo,repairCannons,openRepair}','return {start,repairInfo,repairCannons,openRepair,openClash(b){clash(b)}}')
+   const navy=read('navigation/royal-navy').replace('return {start,stageRaid,resetRound,repairInfo,repairCannons,openRepair}','return {start,stageRaid,resetRound,repairInfo,repairCannons,openRepair,openClash(b){clash(b)}}')
    vm.runInContext([cfg,'const location={search:""};',read('core/cannon-status'),read('core/currency-manager'),read('animation'),navy].join('\n'),ctx)
    vm.runInContext('RoyalNavy.openClash({vessel:{remove(){}}})',ctx)
    const msg=scene.settle(outcome,{cannons:hpList})

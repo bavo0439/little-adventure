@@ -21,7 +21,7 @@ const QuestionValidator=(()=>{
    if(q.skill===Skill.equivalence&&!EquivalenceEngine.valid(q))return false;
    if(q.skill===Skill.balance&&!BalanceQuiz.valid(q))return false;
    if(q.skill===Skill.overlay&&!OverlayQuiz.valid(q))return false;
-   if(q.skill===Skill.waterLevel&&!WaterLevelQuiz.valid(q))return false;
+   if(WaterLevelQuiz.categories.includes(q.skill)&&!WaterLevelQuiz.valid(q))return false;
    if(q.skill===Skill.analogy&&!AnalogyQuiz.valid(q))return false;
    if(q.skill===Skill.clock&&!ClockQuiz.valid(q))return false;
    if(q.skill===Skill.foldSymmetry&&!FoldSymmetryQuiz.valid(q))return false;

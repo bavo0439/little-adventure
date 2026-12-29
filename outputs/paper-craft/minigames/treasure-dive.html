@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ดำน้ำล่าสมบัติ · Little Adventure</title>
+<link rel="icon" href="../art/icon-192.png">
+<link rel="stylesheet" href="../animation.css">
+<link rel="stylesheet" href="../fishing.css">
+<link rel="stylesheet" href="../ui/game-loading.css">
+<link rel="stylesheet" href="treasure-dive/style.css">
+<link rel="stylesheet" href="treasure-dive/inventory.css">
+<body>
+<div id="loading" role="dialog" aria-modal="true" aria-labelledby="loadingStatus">
+ <span id="loadingStatus" role="status">กำลังเตรียมดำน้ำล่าสมบัติ…</span>
+ <progress aria-label="ความคืบหน้าการโหลด" max="1" value="0"></progress>
+ <button type="button" hidden>ลองอีกครั้ง</button>
+</div>
+<main data-game-stage>
+<svg id="ocean" width="100%" height="100%" role="img" aria-label="กัปตันว่ายน้ำเอาหัวลงจากเรือโจรสลัดไปยังหีบสมบัติที่ก้นทะเล">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5cc9f5"/><stop offset="1" stop-color="#ffefc3"/></linearGradient>
+  <linearGradient id="depth" x2="0" y2="1">
+   <stop stop-color="#69f9ea"/><stop offset=".13" stop-color="#13c6d2"/><stop offset=".56" stop-color="#0874ab"/><stop offset="1" stop-color="#162f6d"/>
+  </linearGradient>
+  <linearGradient id="light" x2="0" y2="1"><stop stop-color="#fffed4" stop-opacity=".36"/><stop offset="1" stop-color="#bbfffc" stop-opacity="0"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#fffba2"/><stop offset="1" stop-color="#ffc239" stop-opacity="0"/></radialGradient>
+  <pattern id="ripples" width="210" height="56" patternUnits="userSpaceOnUse" y="199">
+   <path fill="#cafff5" d="M0 0H210V9Q171 19 142 11T65 12T0 9Z"/>
+   <path fill="#fff" opacity=".65" d="M8 24q48-7 82 0q-34 6-82 0M117 37q30-6 63 0q-33 5-63 0"/>
+  </pattern>
+  <path id="wave" d="M-44 0Q-10 10 44 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path id="cloud" fill="#fffef0" d="M-105 0Q-95-25-65-20C-60-60-14-64 3-40Q50-50 58-18Q90-23 104 0Z"/>
+  <g id="fish">
+   <path fill="currentColor" d="M-27 0Q-4-29 24-4L40-13Q35 0 40 13L24 4Q-4 29-27 0"/>
+   <path fill="#fff6d7" d="M-12-12Q-6 0-12 12L-4 14Q2 0-4-14ZM9-13Q16 0 9 13L15 10Q21 0 15-10Z"/>
+   <circle cx="-17" r="3" fill="#092f50"/>
+  </g>
+  <g id="kelp">
+   <path fill="currentColor" d="M0 0C-58-56-13-87-46-134Q9-100-9-56Q11-81 4-175C54-125 0-60 16-35Q21-92 57-103C35-86 58-28 0 0"/>
+   <path d="M0 0Q-18-40-21-94M0 0Q7-68 34-75" fill="none" stroke="#99ffd0" opacity=".4" stroke-width="4"/>
+  </g>
+  <g id="coral" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round">
+   <path d="M0 0Q13-33-9-76L-6-109M-3-60Q-40-54-46-92M-33-67L-62-64M2-22Q50-36 45-80M34-42Q66-39 68-58M-9-82L13-96"/>
+  </g>
+  <path id="star" fill="#fffacc" d="M0-18Q2-2 13 0Q2 2 0 18Q-2 2-13 0Q-2-2 0-18"/>
+  <g id="air"><circle r="6" fill="#bfffff" fill-opacity=".18" stroke="#aefbff"/><circle cx="-2" cy="-2" r="1.6" fill="white"/></g>
+ </defs>
+ <rect x="-50%" width="100%" height="205" fill="url(#sky)"/>
+ <g id="horizon"></g>
+ <rect x="-50%" y="198" width="100%" height="803" fill="url(#depth)"/>
+ <g id="rays"></g>
+ <rect x="-50%" y="199" width="100%" height="51" fill="url(#ripples)"/>
+ <g id="boat"></g>
+ <g id="reef"></g>
+ <g id="shoal"></g>
+ <g id="returnLadder" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+   <path id="ladderLines" d="M-15 -12Q-19 19 -17 62M15 -12Q19 19 17 62"/>
+   <g id="ladderStep" stroke="#542e24" stroke-width="2">
+    <rect x="-21" y="-3" width="42" height="7" rx="2" fill="#ce7635"/>
+    <path d="M-19 -1H19" stroke="#ffdb83"/>
+    <path d="M-18 -4L-15 4M15 -4L18 4" stroke="#ffe2a4" stroke-width="3"/>
+   </g>
+  </defs>
+  <use href="#ladderLines" stroke="#482b28" stroke-width="7" fill="none"/>
+  <use href="#ladderLines" stroke="#e2a951" stroke-width="4" fill="none"/>
+  <use href="#ladderLines" stroke="#fff0b5" stroke-dasharray="2 5" stroke-width="3" fill="none"/>
+  <use href="#ladderStep" y="-8"/>
+  <use href="#ladderStep" y="8"/>
+  <use href="#ladderStep" y="24"/>
+  <use href="#ladderStep" y="40"/>
+  <use href="#ladderStep" y="56"/>
+ </g>
+ <g id="prize">
+  <ellipse rx="145" ry="135" cy="-48" fill="url(#glow)" opacity=".73"/>
+  <ellipse rx="86" ry="13" fill="#76375b" opacity=".45"/>
+  <g id="chest" transform="translate(0 -11) scale(.72)"></g>
+  <use href="#star" x="-73" y="-63"/><use href="#star" x="57" y="-112"/><use href="#star" x="92" y="-41"/>
+ </g>
+ <g id="diver"><g id="entryPose">
+  <g id="tilt"><g id="swimmer">
+   <g id="legs"></g>
+   <g stroke="#09253c" stroke-width="10">
+    <defs>
+     <linearGradient id="cylinder">
+      <stop stop-color="#bb561d"/><stop offset=".55" stop-color="#ffbf21"/>
+      <stop offset=".78" stop-color="#fff183"/><stop offset="1" stop-color="#e98516"/>
+     </linearGradient>
+    </defs>
+    <rect x="80" y="-104" width="36" height="46" rx="8" fill="#adcbd2"/>
+    <rect x="44" y="-76" width="104" height="201" rx="45" fill="url(#cylinder)"/>
+    <path fill="#164963" d="M45-22H148V-1H45ZM45 61H148V82H45Z"/>
+    <path d="M116-86H155" stroke-width="21"/>
+   </g>
+   <path fill="#103052" stroke="#081d38" stroke-width="12" d="M-75-82Q0-120 75-82L62 99Q0 152-62 99Z"/>
+   <path fill="#0cc6c7" d="M-61-70L-23 30L-52 96L-65 70ZM61-70L23 30L52 96L65 70Z"/>
+   <path fill="#ffac25" d="M-69 44H69V74H-69Z"/>
+   <rect x="-20" y="40" width="40" height="38" rx="6" fill="#ffe66b" stroke="#48283a" stroke-width="7"/>
+   <g id="arms"></g>
+   <g id="head" transform="translate(0 -82) scale(.82) translate(-238 -248)">
+    <g transform="translate(-62 -260)">
+     <defs>
+      <clipPath id="hairline">
+       <path d="M157 424Q200 336 256 313Q356 247 412 289L434 346L466 411V524H158Z"/>
+      </clipPath>
+      <linearGradient id="hair" x2=".3" y2="1">
+       <stop stop-color="#47383a"/><stop offset="1" stop-color="#20191e"/>
+      </linearGradient>
+      <linearGradient id="lens" x2=".2" y2="1">
+       <stop stop-color="#a6ffff" stop-opacity=".54"/><stop offset=".6" stop-color="#29dbfa" stop-opacity=".19"/><stop offset="1" stop-color="#008cce" stop-opacity=".44"/>
+      </linearGradient>
+     </defs>
+     <g clip-path="url(#hairline)"><g id="portrait" transform="translate(62 260)"></g></g>
+     <path fill="url(#hair)" stroke="#221921" stroke-width="5" stroke-linejoin="round"
+      d="M166 441Q144 420 149 372L137 390Q140 330 178 294L158 301Q188 245 252 234L229 222Q270 207 306 225Q330 209 354 212L341 225Q413 229 434 314L440 349Q416 313 391 296L400 316L369 291L380 321L343 291L336 321L320 294L301 325L301 301L267 331L272 313Q246 348 245 384L222 374L180 413Z"/>
+     <path fill="#685253" opacity=".5" d="M175 330Q223 239 312 242Q256 251 214 298L221 279ZM314 240Q381 233 410 289Q373 255 314 240M163 370Q177 320 235 297Q186 329 163 370"/>
+     <g transform="rotate(-8 368 383)" stroke-linejoin="round">
+      <path fill="#12304a" stroke="#081b30" stroke-width="7" d="M150 332L316 360V399L151 367Z"/>
+      <path fill="#17c9cc" d="M149 342L316 369V385L149 356Z"/>
+      <rect x="232" y="345" width="30" height="44" rx="8" fill="#ffc43c" stroke="#132638" stroke-width="6"/>
+      <defs><path id="maskRim" d="M297 349Q309 338 357 340L424 343Q446 345 446 378Q447 412 424 413L416 413L411 429Q394 441 374 429L368 415L316 415Q293 414 289 391Q284 362 297 349Z"/></defs>
+      <use href="#maskRim" fill="url(#lens)" stroke="#082338" stroke-width="22"/>
+      <use href="#maskRim" fill="none" stroke="#28e4ea" stroke-width="10"/>
+      <path fill="#fff" opacity=".76" d="M310 354H330L303 388Q296 370 310 354M337 354H345L308 399H301ZM411 355H423L408 370H398Z"/>
+      <path fill="none" stroke="#bfffff" stroke-width="5" d="M376 412Q393 380 412 411"/>
+     </g>
+    </g>
+   </g>
+   <g fill="none" stroke-linecap="round">
+    <path id="hose" d="M150-86C231-94 221 29 154 15S178-121 85-123"/>
+    <use href="#hose" stroke="#071b2f" stroke-width="22"/>
+    <use href="#hose" stroke="#507488" stroke-width="8"/>
+   </g>
+   <g id="regulator" transform="translate(82 -123)">
+    <circle r="24" fill="#ffbc31" stroke="#09253c" stroke-width="9"/>
+    <circle r="12" fill="#122f48"/>
+    <path d="M-7-3H7M-6 4H6" stroke="#adf8ff" stroke-width="3"/>
+   </g>
+  </g></g>
+ </g></g>
+ <g id="entrySplash" aria-hidden="true" opacity="0" fill="#b9fbff" stroke="#f4ffff" stroke-width="3">
+  <ellipse rx="48" ry="8" fill="none"/>
+  <path d="M-38 2Q-40 -9 -56 -18Q-35 -17 -26 -8Q-22 -25 -33 -38Q-12 -31 -9 -11Q1 -25 4 -18L10 -9Q20 -34 39 -34Q25 -20 28 -8Q43 -21 56 -16Q40 -9 37 2Q0 12 -38 2Z"/>
+  <ellipse cx="-43" cy="-28" rx="4" ry="6"/><circle cx="48" cy="-24" r="4"/>
+  <circle cx="26" cy="-45" r="3"/><circle cx="-16" cy="-40" r="3"/>
+ </g>
+ <g id="breath"></g>
+</svg>
+<div id="waterGrid" role="group" aria-label="แตะช่องที่มีลูกศร หรือใช้ปุ่มลูกศรเพื่อว่ายทีละช่อง"></div>
+<template id="attackArt">
+ <svg id="diveAttack" aria-hidden="true" viewBox="0 0 100 100">
+  <g id="bite" stroke="#152d49" stroke-width="3" stroke-linejoin="round">
+   <g><g id="jaw">
+    <path fill="#5986a5" d="M4 40Q50 -14 96 40Q50 23 4 40Z"/>
+    <path fill="#e86166" d="M4 40Q50 13 96 40L90 46Q50 30 10 46Z"/>
+    <path fill="#fffbe2" d="M8 43L19 56L24 40L34 52L41 38L50 55L59 38L66 52L76 40L81 56L92 43Q50 25 8 43Z"/>
+   </g></g>
+   <g><use href="#jaw" transform="rotate(180 50 50)"/></g>
+  </g>
+  <g id="ink" fill="#261444" stroke="#110f32" stroke-width="2">
+   <path d="M27 33C4 32 8 61 25 61C13 79 42 92 52 76C65 91 89 74 78 60C99 56 90 29 73 33C76 11 51 10 47 24C36 12 22 21 27 33Z"/>
+   <circle cx="14" cy="17" r="7"/><circle cx="86" cy="14" r="4"/><circle cx="89" cy="78" r="6"/><circle cx="14" cy="84" r="4"/>
+   <path d="M29 45Q30 35 40 34M58 29L62 31" stroke="#8265b6" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+ </svg>
+</template>
+<template id="eelZapArt">
+ <svg id="eelZap" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <g>
+   <defs><path id="zapBolt" d="M136 50L113 40L116 55L91 42L95 61L69 48M110 52L117 69L128 65M94 46L87 29L78 34"/></defs>
+   <use href="#zapBolt" stroke="#1367a1" stroke-width="10"/>
+   <use href="#zapBolt" class="zapGold"/>
+   <use href="#zapBolt" class="zapWhite"/>
+   <path d="M69 22L57 32L54 12L44 28L27 16L32 35L10 35L24 49L9 62L32 60L25 82L45 70L51 90L57 71L78 80L68 62" stroke="#ffe84b" stroke-width="4"/>
+   <path d="M19 14L11 7M12 73L2 79M78 15L86 6M84 82L94 89" stroke="#fffdeb" stroke-width="4"/>
+  </g>
+ </svg>
+</template>
+<button id="backToMiniGames" type="button" hidden>‹ Mini Games</button>
+<aside id="gauge">
+ <output id="oxygen" aria-live="polite"></output>
+ <progress id="supply" aria-label="ออกซิเจนคงเหลือ"></progress>
+ <span id="enemyHit" role="status"></span>
+</aside>
+<footer>
+ <button id="diveChest" aria-label="คลังสมบัติ" title="คลังสมบัติ"></button>
+ <span id="balance"><span id="coin"></span><span id="total"></span></span>
+ <span id="mission" role="status"></span>
+ <button id="restart" hidden>เริ่มใหม่</button>
+ <div data-game-ready>
+  <button type="button" data-game-start>
+   <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 11H33Q37 11 37 16V24Q37 28 32 28H25L20 22L15 28H7Q3 28 3 24V16Q3 11 6 11ZM20 35H35Q44 35 44 26V4M10 19L13 16M27 19L30 16"/>
+   </svg>พร้อมแล้ว
+  </button>
+ </div>
+</footer>
+</main>
+<script src="../ui/config.js"></script>
+<script src="../ui/game-loading.js"></script>
+<script defer src="../ui/fps-monitor.js"></script>
+<script defer src="../core/random.js"></script>
+<script defer src="../core/currency-manager.js"></script>
+<script defer src="../sound-art.js"></script>
+<script defer src="../sound-effects.js"></script>
+<script defer src="../art/gold-coin.js"></script>
+<script defer src="../art/ship.js"></script>
+<script defer src="../art/fishing-scene.js"></script>
+<script defer src="../art/animals.js"></script>
+<script defer src="../art/little-hero.js"></script>
+<script defer src="../art/chest.js"></script>
+<script defer src="treasure-dive/config.js"></script>
+<script defer src="treasure-dive/round-config.js"></script>
+<script defer src="treasure-dive/inventory.js"></script>
+<script defer src="treasure-dive/scene.js"></script>
+<script>GameLoading.mount(()=>prepareTreasureDive())</script>
+</body>
+</html>

@@ -35,8 +35,8 @@ const QuestionDefaults=Object.freeze({
    [Skill.equivalence]:{reversibleSupport:true,negationSupport:true,reversible:true,negation:false},
    // ภาพซ้อน รองรับและเปิดย้อนกลับตั้งแต่เริ่ม
    [Skill.overlay]:{reversibleSupport:true,reversible:true},
-   // ระดับน้ำ เปิดย้อนกลับ ส่วนปฏิเสธปิดทั้งการรองรับและค่าเริ่มต้น เปลี่ยน negation อย่างเดียวจึงยังไม่มีผล
-   [Skill.waterLevel]:{reversibleSupport:true,negationSupport:false,reversible:true,negation:false},
+   // ระดับน้ำเพิ่ม/ลด ใช้กับลูกแก้ว (ไม่มีหน่วย) reversibleSupport เปิดให้ตั้งค่า reversible เปิดย้อนกลับตั้งต้น ปิดแล้วถามไปข้างหน้าเท่านั้น negationSupport และ negation ปิดการรองรับและการสุ่มคำถามปฏิเสธ
+   [Skill.waterChange]:{reversibleSupport:true,negationSupport:false,reversible:true,negation:false},
    // เงา รองรับและเริ่มเปิดคำถามปฏิเสธ เช่น ให้เลือกสิ่งที่ไม่มีในภาพ
    [Skill.shadow]:{negationSupport:true,negation:true}
  })

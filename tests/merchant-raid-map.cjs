@@ -76,7 +76,7 @@ function createMapEnv(opts = {}) {
     difficulty: opts.difficulty || 'normal',
     ashore: null,
     coins: opts.initialCoins ?? 10,
-    crew: { fish: 0, food: 5 }
+    crew: { fish: 0, food: 5.5 }
   };
 
   let saveBehavior = opts.saveBehavior || 'ok'; // 'ok' | 'false' | 'throw'
@@ -89,6 +89,7 @@ function createMapEnv(opts = {}) {
     add(id, count, data = state) {
       addCalls++;
       if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid reward');
+      if (id === 'food') return data.crew.food += count;
       data.coins = (data.coins || 0) + count;
       return data.coins;
     },
@@ -118,6 +119,12 @@ function createMapEnv(opts = {}) {
     BossScene: { preview: !!opts.bossPreview },
     GameSound: { coin() {}, hookSplash() {}, answer() {}, sail() {} },
     CurrencyManager,
+    URLSearchParams,
+    localStorage: {
+      data: JSON.stringify({silver:7,gem:2,ring:1}),
+      getItem() { return this.data; },
+      setItem(key, data) { this.data = data; }
+    },
     SaveManager,
     Coast: { water: (x, y) => x >= 0 && x <= 2450 && y >= 0 && y <= 1470 },
     SeaRoutes: { find: (a, b) => [{ x: b.x, y: b.y }] },
@@ -170,6 +177,9 @@ function createMapEnv(opts = {}) {
     vm.runInContext(fs.readFileSync(path.join(raidDir, f), 'utf8'), ctx);
   }
   // Verify production export does NOT expose internal mutable fleet or findNearestEligible.
+  for (const f of ['config.js','inventory.js']) {
+    vm.runInContext(fs.readFileSync(path.join(baseDir, 'minigames/treasure-dive', f), 'utf8'), ctx);
+  }
   vm.runInContext(shipSrc, ctx);
   const ProdShip = vm.runInContext('MerchantShip', ctx);
   assert.strictEqual(ProdShip._getFleet, undefined, 'Production must not export _getFleet');
@@ -285,6 +295,8 @@ function testMapIntegrationFullFlow() {
   // 3) Save failure (returns false) -> balance unchanged, NOT raided, retry allowed!
   env.setSaveBehavior('false');
   const fail1 = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick, coinsEarned: 99999, stars: 3 });
+  const roll = shipB.foodRoll;
+  assert.strictEqual(env.state.crew.food, 5.5);
   assert.strictEqual(fail1.ok, false);
   assert.strictEqual(fail1.reason, 'save_failed');
   assert.strictEqual(fail1.retryable, true);
@@ -301,11 +313,24 @@ function testMapIntegrationFullFlow() {
 
   // 5) Retry when save works -> official result computed by parent (ignores fake coinsEarned=99999!)
   env.setSaveBehavior('ok');
-  const okRes = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick, coinsEarned: 99999, totalValue: 99999 });
+  const storage = env.ctx.localStorage;
+  const writeChest = storage.setItem;
+  storage.setItem = () => { throw Error('Full'); };
+  assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick }).ok, false);
+  assert.strictEqual(env.getStats().lastSavedData.coins, 10);
+  assert.strictEqual(shipB.raided, false);
+  assert.strictEqual(env.getStats().lastSavedData.crew.food, 5.5);
+  storage.setItem = writeChest;
+  const okRes = iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick, coinsEarned: 99999, foodEarned: 99999, totalValue: 99999 });
   assert.strictEqual(okRes.ok, true);
+  assert.ok(okRes.result.foodEarned >= 6 && okRes.result.foodEarned <= 12);
   assert.strictEqual(okRes.saved, true);
   assert.ok(okRes.result.coinsEarned > 0 && okRes.result.coinsEarned < 1000, 'Parent must ignore spoofed coinsEarned');
-  assert.strictEqual(env.getStats().coins, 10 + okRes.result.coinsEarned);
+  assert.strictEqual(shipB.foodRoll, roll);
+  assert.strictEqual(env.state.crew.food, 5.5 + okRes.result.foodEarned);
+  assert.strictEqual(env.getStats().lastSavedData.crew.food, env.state.crew.food);
+  assert.strictEqual(env.getStats().coins, 10 + okRes.result.stars);
+  assert.deepStrictEqual(JSON.parse(storage.data), {silver:7 + okRes.result.totalValue, gem:2, ring:1});
   assert.strictEqual(env.getStats().lastSavedData.coins, 10 + okRes.result.coinsEarned);
   assert.strictEqual(env.getStats().hudRefreshes, 1);
   assert.strictEqual(shipB.raided, true);
@@ -313,7 +338,11 @@ function testMapIntegrationFullFlow() {
 
   // 6) Duplicate claim on same visitId blocked!
   assert.strictEqual(iframe2.raidSession.claim({ visitId: visitB, selectedIds: validPick }).reason, 'already_claimed');
-  assert.strictEqual(env.getStats().coins, 10 + okRes.result.coinsEarned);
+  assert.strictEqual(shipB.foodRoll, roll);
+  assert.strictEqual(env.state.crew.food, 5.5 + okRes.result.foodEarned);
+  assert.strictEqual(env.getStats().lastSavedData.crew.food, env.state.crew.food);
+  assert.strictEqual(env.getStats().coins, 10 + okRes.result.stars);
+  assert.deepStrictEqual(JSON.parse(storage.data), {silver:7 + okRes.result.totalValue, gem:2, ring:1});
   iframe2.leave();
 
   assert.strictEqual(staleClaimFn({ visitId: visitB, selectedIds: validPick }).reason, 'stale_session');
@@ -376,7 +405,7 @@ function testControllerCompletedAndSaveFailRetry() {
         return {
           ok: true,
           saved: true,
-          result: { totalWeight: 10, totalValue: 25, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 1, stars: 3, bonusCoins: 3, coinsEarned: 28, tierLabel: 'Perfect', isPerfect: true }
+          result: { totalWeight: 10, totalValue: 25, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 1, stars: 3, coinsEarned: 3, foodEarned: 11, tierLabel: 'Perfect', isPerfect: true }
         };
       }
     },
@@ -429,7 +458,7 @@ function testControllerCompletedAndSaveFailRetry() {
   resolveAsync({
     ok: true,
     saved: true,
-    result: { totalWeight: 2, totalValue: 6, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 6 / 25, stars: 1, bonusCoins: 0, coinsEarned: 6, tierLabel: 'Keep Going', isPerfect: false }
+    result: { totalWeight: 2, totalValue: 6, optimalValue: 25, optimalIds: ['fix-1', 'fix-3', 'fix-6'], optimalSets: [['fix-1', 'fix-3', 'fix-6']], ratio: 6 / 25, stars: 1, coinsEarned: 1, foodEarned: 7, tierLabel: 'Keep Going', isPerfect: false }
   });
 
   // Verify ui.js checks visitId on claim-result and uses 4000ms timeout + error state (no silent random fallback)
@@ -629,12 +658,15 @@ function testOpeningToggle(){
   assert.ok(MerchantShip.__testFleet().length);
   MerchantShip.stop();
 }
-testOpeningToggle();
-testRaidHintFollowsShip();
-testIndexScriptOrder();
-testChaseFlowTimeoutAndBack();
-testMapIntegrationFullFlow();
-testFileProtocolPostMessageHandshake();
-testDetachedModesNeverTouchMainSave();
-testControllerCompletedAndSaveFailRetry();
-console.log('PASS: Merchant Raid Phase 8 map integration, spoof guards, save rollback/retry, detached modes, two ships, flee & respawn verified.');
+module.exports={createMapEnv};
+if(require.main===module){
+  testOpeningToggle();
+  testRaidHintFollowsShip();
+  testIndexScriptOrder();
+  testChaseFlowTimeoutAndBack();
+  testMapIntegrationFullFlow();
+  testFileProtocolPostMessageHandshake();
+  testDetachedModesNeverTouchMainSave();
+  testControllerCompletedAndSaveFailRetry();
+  console.log('PASS: Merchant Raid Phase 8 map integration, spoof guards, save rollback/retry, detached modes, two ships, flee & respawn verified.');
+}

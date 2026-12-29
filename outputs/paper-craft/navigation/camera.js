@@ -16,6 +16,8 @@ function camera(cx=state.x,cy=state.y,w=innerWidth,h=innerHeight){
    $('hurt').toggleAttribute('hidden',!!land);
    $('compass').toggleAttribute('hidden',!!land)
  }
+ // เรือยังเคลื่อนที่ได้แม้กล้องหยุดที่ขอบแผนที่
+ if(typeof DiveSpot!=='undefined')DiveSpot.update(cx,cy,width,w,h);
  if(cam&&cam.cx===cx&&cam.cy===cy&&cam.width===width&&cam.height===height&&
     cam.w===w&&cam.h===h&&cam.follow===follow&&cam.ashore===!!land)return;
  cam={cx,cy,width,height,w,h,follow,ashore:!!land};

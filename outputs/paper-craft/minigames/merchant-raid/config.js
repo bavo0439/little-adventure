@@ -37,7 +37,7 @@
    * @property {string} art - Artwork key used by `art/cargo.js`.
    * @property {boolean} enabled
    * @property {NumericRange} weight - Inclusive weight range in kg.
-   * @property {NumericRange} value - Inclusive coin value range.
+   * @property {NumericRange} value - Inclusive silver coin value range.
    * @property {number} spawnWeight - Relative sampling weight (> 0).
    */
 
@@ -58,7 +58,6 @@
    * @typedef {Object} RewardTier
    * @property {number} minRatio - Inclusive fraction in [0, 1].
    * @property {number} stars - 1..3 stars.
-   * @property {number} bonusCoins - Non-negative integer bonus.
    * @property {string} label
    */
 
@@ -82,7 +81,7 @@
    * @property {string[]} optimalIds
    * @property {number} ratio
    * @property {number} stars
-   * @property {number} bonusCoins
+   * @property {number} foodEarned
    * @property {number} coinsEarned
    * @property {boolean} isPerfect
    */
@@ -95,7 +94,7 @@
    * @property {{allowUndo:boolean,allowReset:boolean,allowOverweight:boolean,minItemsToConfirm:number,tapEnabled:boolean,dragEnabled:boolean,dragThresholdPx:number}} rules
    * @property {{showTotalValue:boolean,showWeightBar:boolean,showBestSolution:boolean,showItemName:boolean}} display
    * @property {{enabled:boolean,loadMs:number,returnMs:number,bounceMs:number,warnMs:number,sailInMs:number,ladderDropMs:number,ladderPullMs:number,sailOutMs:number,countRewardMs:number,maxBoatSinkRatio:number}} animation
-   * @property {{valueMultiplier:number,maxCoins:(number|null),tiers:RewardTier[]}} reward
+   * @property {{tiers:RewardTier[],foodByStars:Object<number,NumericRange>}} reward
    * @property {{keepChallengeOnBack:boolean,rewardOncePerVisit:boolean}} map
    */
 
@@ -117,7 +116,7 @@
         capacity: Object.freeze([5, 8]),
         // weight ช่วงน้ำหนักต่อชิ้น (กก.) เพิ่มแล้วใส่สินค้าได้ยากขึ้นเมื่อความจุเท่าเดิม
         weight: Object.freeze([1, 4]),
-        // value ช่วงมูลค่าต่อชิ้น (เหรียญ) เพิ่มแล้วมูลค่ารวมและรางวัลที่เป็นไปได้สูงขึ้น
+        // value ช่วงมูลค่าต่อชิ้น (เหรียญเงิน) เพิ่มแล้วมูลค่ารวมและรางวัลที่เป็นไปได้สูงขึ้น
         value: Object.freeze([1, 5]),
         // showRemaining เปิดเพื่อแสดงน้ำหนักที่ยังรับได้ (กก.) ส่วน columns จำนวนคอลัมน์ เพิ่มแล้วแสดงหลายชิ้นต่อแถวขึ้น
         showRemaining: true,
@@ -128,7 +127,7 @@
         id: 'normal',
         label: 'ปกติ',
         itemCount: 6,
-        // ช่วงความจุและน้ำหนักเป็นกิโลกรัม มูลค่าเป็นเหรียญ เพิ่ม capacity หรือปรับ weight ลงเพื่อให้จัดของลงเรือง่ายขึ้น
+        // ช่วงความจุและน้ำหนักเป็นกิโลกรัม มูลค่าเป็นเหรียญเงิน เพิ่ม capacity หรือปรับ weight ลงเพื่อให้จัดของลงเรือง่ายขึ้น
         capacity: Object.freeze([9, 15]),
         weight: Object.freeze([1, 8]),
         value: Object.freeze([2, 15]),
@@ -177,7 +176,7 @@
     }),
     // display คุมข้อมูลที่ผู้เล่นมองเห็น การซ่อนไม่เปลี่ยนวิธีคิดคะแนน
     display: Object.freeze({
-      // showTotalValue เปิดให้เห็นมูลค่ารวมของที่เลือก (เหรียญ)
+      // showTotalValue เปิดให้เห็นมูลค่ารวมของที่เลือก (เหรียญเงิน)
       showTotalValue: true,
       // showWeightBar เปิดให้เห็นแถบน้ำหนักเทียบความจุ
       showWeightBar: true,
@@ -210,23 +209,26 @@
       // maxBoatSinkRatio ระยะจมสูงสุดเทียบความสูงภาพเรือ (สัดส่วน 0–1) เพิ่มแล้วเรือจมลึกขึ้นเมื่อบรรทุกเท่าเดิม
       maxBoatSinkRatio: 0.18
     }),
-    // reward คำนวณเหรียญจากมูลค่าของที่เลือก บวกโบนัสแล้วจำกัดยอด
+    // reward เก็บมูลค่าสินค้าเต็มจำนวนเป็นเหรียญเงินเข้าหีบ และเพิ่ม Coin ตามดาวในยอดรวม
     reward: Object.freeze({
-      // valueMultiplier ตัวคูณมูลค่ารวม (ไม่มีหน่วย) เพิ่มแล้วได้เหรียญฐานมากขึ้น ระบบปัดลงก่อนบวกโบนัส
-      valueMultiplier: 1,
-      // maxCoins เพดานเหรียญต่อรอบหลังรวมโบนัส เพิ่มแล้วรับได้มากขึ้น ตั้ง null เพื่อไม่จำกัด
-      maxCoins: null,
-      // tiers เรียงเกณฑ์จากสูงลงต่ำ minRatio คือมูลค่าที่ทำได้หารด้วยมูลค่าสูงสุด (0–1) เพิ่มแล้วผ่านขั้นนั้นยากขึ้น
-      // stars จำนวนดาวที่แสดง (1–3 ดวง) bonusCoins เหรียญที่เพิ่มให้ขั้นนั้น label ชื่อผลลัพธ์ เปลี่ยนแยกกันได้
+      // foodByStars ใช้จำนวนดาว (ดวง) เลือกช่วง [ต่ำสุด, สูงสุด] (หน่วยอาหาร) สุ่มจำนวนเต็มรวมปลายทั้งสอง
+      // เพิ่มหรือลดค่าแรกจะเลื่อนขั้นต่ำ ส่วนค่าที่สองจะเลื่อนขั้นสูงสุดของรางวัลในระดับนั้น
+      foodByStars: Object.freeze({
+        1: Object.freeze([6, 8]),   // 1 ดาว ได้อาหาร 6–8 หน่วย
+        2: Object.freeze([8, 10]),  // 2 ดาว ได้อาหาร 8–10 หน่วย
+        3: Object.freeze([10, 12])  // 3 ดาว ได้อาหาร 10–12 หน่วย
+      }),
+      // tiers เรียงจากสูงลงต่ำ minRatio สัดส่วนมูลค่าต่อค่าสูงสุด (ไม่มีหน่วย) เพิ่มแล้วผ่านยากขึ้น ลดแล้วผ่านง่ายขึ้น
+      // stars จำนวนดาว (ดวง) เพิ่มหรือลด 1 ดวงจะได้ Coin เพิ่มหรือลด 1 เหรียญ ส่วน label ชื่อขั้น (ไม่มีหน่วย) เปลี่ยนข้อความสรุป
       tiers: Object.freeze([
         // Perfect สำหรับผู้ที่ได้มูลค่าสูงสุด
-        Object.freeze({ minRatio: 1, stars: 3, bonusCoins: 3, label: 'Perfect' }),
+        Object.freeze({ minRatio: 1, stars: 3, label: 'Perfect' }),
         // Great สำหรับผู้ที่ถึงเกณฑ์รองลงมาแต่ไม่ถึงขั้นแรก
-        Object.freeze({ minRatio: 0.9, stars: 3, bonusCoins: 2, label: 'Great' }),
+        Object.freeze({ minRatio: 0.9, stars: 3, label: 'Great' }),
         // Good สำหรับผู้ที่ถึงเกณฑ์นี้แต่ไม่ถึงขั้นก่อนหน้า
-        Object.freeze({ minRatio: 0.6, stars: 2, bonusCoins: 1, label: 'Good' }),
+        Object.freeze({ minRatio: 0.6, stars: 2, label: 'Good' }),
         // Keep Going เกณฑ์ล่างสุดต้องเริ่มที่ 0 เพื่อให้ครอบคลุมผลที่เหลือ
-        Object.freeze({ minRatio: 0, stars: 1, bonusCoins: 0, label: 'Keep Going' })
+        Object.freeze({ minRatio: 0, stars: 1, label: 'Keep Going' })
       ])
     }),
     // map กติกาเมื่อเล่นจากแผนที่หลัก แยกจากค่าการเคลื่อนที่ใน MAP
@@ -243,12 +245,12 @@
   const REFERENCE_FIXTURE = Object.freeze({
     // capacity ความจุเรือทดสอบ (กก.) เพิ่มแล้วอาจมีชุดของที่ดีกว่าเดิม
     capacity: 10,
-    // optimalValue มูลค่าสูงสุดที่คาดไว้ (เหรียญ) เปลี่ยนแล้วเปลี่ยนเกณฑ์ตรวจผล
+    // optimalValue มูลค่าสูงสุดที่คาดไว้ (เหรียญเงิน) เปลี่ยนแล้วเปลี่ยนเกณฑ์ตรวจผล
     optimalValue: 25,
     // optimalTypes รายชื่อรหัสชนิดสินค้าที่คาดว่าเป็นชุดดีที่สุด เปลี่ยนเพื่อแก้ชุดคำตอบที่ใช้ตรวจ
     optimalTypes: Object.freeze(['crown', 'diamond', 'coins']),
     // items แต่ละแถวเป็นสินค้าอ้างอิงหนึ่งชิ้น id รหัสเฉพาะ type ชนิด name ชื่อแสดง art รหัสภาพ เปลี่ยนรหัสต้องให้ตรงกับรายการอ้างอิง
-    // weight น้ำหนัก (กก.) เพิ่มแล้วบรรทุกยากขึ้น value มูลค่า (เหรียญ) เพิ่มแล้วชุดที่มีชิ้นนี้มีมูลค่าสูงขึ้น
+    // weight น้ำหนัก (กก.) เพิ่มแล้วบรรทุกยากขึ้น value มูลค่า (เหรียญเงิน) เพิ่มแล้วชุดที่มีชิ้นนี้มีมูลค่าสูงขึ้น
     items: Object.freeze([
       Object.freeze({ id: 'fix-1', type: 'diamond', name: 'เพชร', art: 'diamond', weight: 2, value: 6 }),
       Object.freeze({ id: 'fix-2', type: 'trophy', name: 'ถ้วยทอง', art: 'trophy', weight: 4, value: 9 }),
@@ -435,11 +437,8 @@
     } else {
       // rw อ้างถึงกติกาให้เหรียญและตารางรางวัลที่ตรวจอยู่
       const rw = config.reward;
-      if (typeof rw.valueMultiplier !== 'number' || !Number.isFinite(rw.valueMultiplier) || rw.valueMultiplier <= 0) {
-        errors.push('reward.valueMultiplier: must be a positive finite number');
-      }
-      if (rw.maxCoins !== null && !isPositiveInt(rw.maxCoins)) {
-        errors.push('reward.maxCoins: must be null or a positive integer');
+      for (const stars of [1, 2, 3]) {
+        errors.push(...validateRange(rw.foodByStars?.[stars], 'reward.foodByStars.' + stars, { integer: true, minAllowed: 0 }));
       }
       if (!Array.isArray(rw.tiers) || rw.tiers.length === 0) {
         errors.push('reward.tiers: must be a non-empty array');
@@ -461,9 +460,6 @@
           }
           if (!isPositiveInt(tier.stars) || tier.stars > 3) {
             errors.push(p + '.stars: must be an integer between 1 and 3');
-          }
-          if (!isNonNegativeInt(tier.bonusCoins)) {
-            errors.push(p + '.bonusCoins: must be a non-negative integer');
           }
         });
         // lastTier แถวรางวัลสุดท้าย ใช้ตรวจว่าเกณฑ์ครอบคลุมผู้เล่นที่ได้สัดส่วนเป็นศูนย์
