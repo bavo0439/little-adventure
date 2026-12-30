@@ -122,6 +122,10 @@ synth.getVoices=()=>[thai]
 ctx.window.navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'
 start(intro);assert.equal(current().voice,thai)
 current().onerror({error:'voice-unavailable'})
+advance(500)
+assert.equal(current().lang,'th-TH')
+assert.equal(current().voice,undefined,'iOS retries with system Thai voice on voice-unavailable')
+current().onerror({error:'voice-unavailable'})
 assert(!busy);assert.equal(timers.size,0)
 start(intro);advance(12500);assert(!busy)
 // WebKit may report speaking before the platform has actually started.
@@ -140,8 +144,13 @@ for(const nav of [
        const stalled=current()
        synth.speaking=true
        advance(6500)
-       assert.notEqual(current(),stalled,'iOS should retry when speaking is true without start')
+       // Do NOT cut off audio that is actively speaking (speaking=true) at 6s just because onstart didn't fire.
+       assert.equal(current(),stalled,'iOS must not cut off speaking=true without start at 6s')
+       const limitMs=Math.max(18,12+Math.ceil(part.length*0.6))*500+500
+       advance(limitMs-6500)
+       assert.notEqual(current(),stalled,'iOS retries at bounded limit when speaking stays stuck')
        assert.equal(current().text,part)
+       assert.equal(current().voice,undefined,'retry falls back to system Thai voice')
        stalled.onend();stalled.onerror()
      }
      current().onstart();current().onend()
@@ -149,6 +158,53 @@ for(const nav of [
    }
    assert.deepEqual(results,[true])
  }
+ // iOS: reported=true then speaking=false for 3 ticks WITHOUT start/boundary/end must retry, never fake onend()!
+ synth.speaking=false;synth.pending=false
+ const silentResults=[]
+ ctx.speak('คำแรก คำที่สอง',[],null,ok=>silentResults.push(ok))
+ const seg0=current()
+ synth.speaking=true
+ advance(500)
+ synth.speaking=false
+ advance(2000)
+ assert.notEqual(current(),seg0,'iOS must retry instead of faking completion when speaking drops without start/end')
+ assert.equal(current().text,'คำแรก')
+ assert.equal(current().voice,undefined)
+ assert.deepEqual(silentResults,[])
+ seg0.onend();seg0.onerror()
+ current().onstart();current().onend();advance(300)
+ assert.equal(current().text,'คำที่สอง')
+ current().onstart();current().onend()
+ assert.deepEqual(silentResults,[true])
+ // iOS: repeated failure on same line merges remaining unread segments without skipping words or choices!
+ const mergeResults=[]
+ ctx.speakLines(['หนึ่ง สอง  สาม','สี่'],600,null,ok=>mergeResults.push(ok))
+ const m0=current()
+ m0.onerror({error:'interrupted'})
+ advance(500)
+ const m1=current()
+ assert.equal(m1.text,'หนึ่ง')
+ assert.equal(m1.voice,undefined)
+ m1.onerror({error:'interrupted'})
+ advance(500)
+ const merged=current()
+ assert.equal(merged.text,'หนึ่ง สอง สาม','iOS merges remaining unread words in same line after retry fails')
+ merged.onstart();merged.onend()
+ advance(599);assert.equal(current(),merged)
+ advance(1);assert.equal(current().text,'สี่','preserves next line and inter-line pause')
+ current().onstart();current().onend()
+ assert.deepEqual(mergeResults,[true])
+ // iOS: sync s.speak throw triggers retry with system voice (and eventually hush(false) if still throwing)
+ const origSpeak=synth.speak
+ let throws=0
+ synth.speak=u=>{throws++;throw Error('ios-speak-fail')}
+ const throwResults=[]
+ ctx.speak('ทดลอง โยน',[],null,ok=>throwResults.push(ok))
+ advance(5000)
+ synth.speak=origSpeak
+ assert(throws>=2,'iOS should retry on synchronous speak throw')
+ assert.deepEqual(throwResults,[false],'never reports fake success when speak keeps throwing')
+ assert.equal(timers.size,0)
  start(intro);const progressing=current()
  synth.speaking=true;progressing.onstart()
  advance(7000);progressing.onboundary({charIndex:2});advance(4000)

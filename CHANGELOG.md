@@ -349,3 +349,5 @@
 - settings | battle/config.js, battle/fire-math.js, docs/config-index.md, tests/fishing-game.cjs | Dragon Fight และ Fishing ปรับโอกาสหาตัวบวกและลบกลุ่มละ 15% โจทย์สามจำนวน 0/10/15% ตามระดับ ที่เหลือหาผลบวกและผลลบเท่ากัน | math-engine และ fishing-game timing/test ผ่าน
 - pirate-map | animation.js, core/config.js, ui/dialog.js, styles.css, docs/pirate-map.md, docs/config-index.md, tests/shop-ui.cjs, tests/shops/{low-food,direction}.js | หยุดเรือเมื่ออาหารลดต่ำกว่า 5 พร้อมปุ่มขนมปังเข้าคำถามร้านเดิม ปรับค่าทดสอบ HUD เป็น 2.0 | ผ่าน travel-food, sea-routes, currency-manager และ shop-ui low-food direction จอแคบและกว้าง | ไม่เปลี่ยนกติการ้าน
 - v1.20 | บันทึกจุดย้อนรุ่นพร้อม Dragon Maze, Treasure Dive และรวมชุดทดสอบ tests/shops ในจุดย้อนรุ่น
+- audio | outputs/paper-craft/audio/speech.js, tests/chest-speech.cjs | iOS ลองเสียงระบบและรวมช่วงที่เหลือในบรรทัดเมื่อสะดุด ป้องกันจบเทียมก่อนเริ่มอ่าน | Gemini ทดสอบจำลอง 5/5 รอบรวม Android และ desktop ผ่าน ยังไม่ได้ทดสอบเครื่องจริง
+- v1.21 | บันทึกจุดย้อนรุ่นพร้อมการแก้เสียงอ่านบน iOS และชุดทดสอบเสียงเปิดหีบ

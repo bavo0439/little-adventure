@@ -23,7 +23,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    for(const part of String(line).split(/(,| {1,2})/)){
      if(Object.hasOwn(speechPauseMs,part)){
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
-     }else if(part.trim())queue.push({text:part.trim(),delay:0})
+     }else if(part.trim())queue.push({text:part.trim(),delay:0,line:i})
    }
    if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?firstPause:(i-promptEnd)%2?SpeechConfig.labelMs:SpeechConfig.choiceMs
  })
@@ -41,25 +41,30 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    clear()
    done?.(true)
  }
- function next(i,retried=false){
+ function next(i,mode='normal'){
    if(currentSpeech!==run)return
    if(i>=queue.length)return finish()
    try{
-     const u=new SpeechSynthesisUtterance(queue[i].text)
+     let endIndex=i,speakText=queue[i].text
+     if(ios&&mode==='merged'){
+       while(endIndex+1<queue.length&&queue[endIndex+1].line===queue[i].line)endIndex++
+       speakText=queue.slice(i,endIndex+1).map(item=>item.text).join(' ')
+     }
+     const u=new SpeechSynthesisUtterance(speakText)
      utterance=u
      const live=()=>currentSpeech===run&&utterance===u
      u.lang=SpeechConfig.language;u.rate=SpeechConfig.rate
-     // On Android a failed voice can be bypassed by requesting Thai by language.
+     // On Android/iOS retry, a failed voice can be bypassed by requesting Thai by language.
      let voices=[]
      if(!useSystemVoice){
        try{voices=s.getVoices().filter(v=>/^th/i.test(v.lang))}
-       catch(err){if(!android)throw err;useSystemVoice=true}
+       catch(err){if(!android&&!ios)throw err;useSystemVoice=true}
      }
      const local=voices.filter(v=>v.localService)
      const thai=local.length?local:voices
      const th=(fairy&&thai.find(v=>/Premwadee|Achara|Kanya|female/i.test(v.name)))||thai[0]
      if(th){
-       try{u.voice=th}catch(err){if(!android)throw err;useSystemVoice=true}
+       try{u.voice=th}catch(err){if(!android&&!ios)throw err;useSystemVoice=true}
      }
      if(fairy)u.pitch=SpeechConfig.fairyPitch
      if(style==='excited'){u.pitch=SpeechConfig.excitedPitch;u.rate=SpeechConfig.excitedRate}
@@ -80,24 +85,42 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      function retrySegment(){
        if(!live())return
-       if(retried||(!ios&&((!android&&!i)||started)))return hush()
-       if(android)useSystemVoice=true
-       clear()
-       try{s.cancel()}catch{return hush()}
-       timer=setTimeout(()=>next(i,true),SpeechConfig.checkMs)
+       if(!ios){
+         if(mode!=='normal'||(!android&&!i)||started)return hush()
+         if(android)useSystemVoice=true
+         clear()
+         try{s.cancel()}catch{return hush()}
+         timer=setTimeout(()=>next(i,'retry'),SpeechConfig.checkMs)
+         return
+       }
+       // On iOS/iPadOS: retry with system Thai voice, then merge remaining unread parts of the same line, else hush(false).
+       useSystemVoice=true
+       if(mode==='normal'){
+         clear()
+         try{s.cancel()}catch{return hush()}
+         timer=setTimeout(()=>next(i,'retry'),SpeechConfig.checkMs)
+         return
+       }
+       if(mode==='retry'&&i+1<queue.length&&queue[i+1].line===queue[i].line){
+         clear()
+         try{s.cancel()}catch{return hush()}
+         timer=setTimeout(()=>next(i,'merged'),SpeechConfig.checkMs)
+         return
+       }
+       return hush()
      }
      u.onerror=e=>{
        if(!live())return
        if(ios&&e?.error==='interrupted')return retrySegment()
-       if(android&&['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error))return retrySegment()
+       if((android||ios)&&['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error))return retrySegment()
        if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retrySegment()
        hush()
      }
      u.onend=()=>{
        if(!live())return
        clear()
-       if(i+1===queue.length)return finish()
-       timer=setTimeout(()=>next(i+1),queue[i].delay)
+       if(endIndex+1>=queue.length)return finish()
+       timer=setTimeout(()=>next(endIndex+1,'normal'),queue[endIndex].delay)
      }
      // Watch every segment, including narration without a completion callback.
      // Count active ticks so a suspended tab
@@ -110,8 +133,8 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
          if(s.paused)s.resume()
          if(s.speaking){reported=true;if(!ios)started=true}
          idle=(started||reported)&&s.speaking===false&&!s.pending?idle+1:0
-         if(idle>=3)return u.onend()
-         if(!started&&ticks>=SpeechConfig.startTicks)return retrySegment()
+         if(idle>=3)return ios&&!started?retrySegment():u.onend()
+         if(!started&&!(ios&&reported)&&ticks>=SpeechConfig.startTicks)return retrySegment()
          if(ticks>=limit)return ios?retrySegment():hush()
          timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
@@ -119,7 +142,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      if(s.paused)s.resume()
      timer=setTimeout(check,SpeechConfig.checkMs)
      try{s.speak(u)}catch(err){
-       if(!android)throw err
+       if(!android&&!ios)throw err
        retrySegment()
      }
    }catch{if(currentSpeech===run)hush()}
