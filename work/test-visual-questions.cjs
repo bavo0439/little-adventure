@@ -32,7 +32,12 @@ for(const skill of gen.skills)for(const level of [1,2,3]){
   }
   if(skill===4){
    if(level===1)assert.equal(image,seq[[0,3,4,1][['บน','ขวา','ล่าง','ซ้าย'].findIndex(d=>q.q.includes('ด้าน'+d))]])
-   else assert.equal(image,'↑→↓←'[('↑→↓←'.indexOf(v)+(q.q.includes('ขวา')?1:-1)*Number(q.q.match(/\d/)[0])+4)%4])
+   else{
+    const rotation=q.q.match(/หมุน(ตาม|ทวน)เข็มนาฬิกา.*?(\d+) ครั้ง/)
+    assert(rotation,q.q)
+    const turns=(rotation[1]==='ตาม'?1:-1)*Number(rotation[2])
+    assert.equal(image,'↑→↓←'[('↑→↓←'.indexOf(v)+turns+4)%4])
+   }
   }
   if(skill===5){
    const name=level===1?q.q.slice(2,-6):q.q.split('รูป')[1].split(' ')[0]

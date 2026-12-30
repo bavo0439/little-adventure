@@ -351,3 +351,4 @@
 - v1.20 | บันทึกจุดย้อนรุ่นพร้อม Dragon Maze, Treasure Dive และรวมชุดทดสอบ tests/shops ในจุดย้อนรุ่น
 - audio | outputs/paper-craft/audio/speech.js, tests/chest-speech.cjs | iOS ลองเสียงระบบและรวมช่วงที่เหลือในบรรทัดเมื่อสะดุด ป้องกันจบเทียมก่อนเริ่มอ่าน | Gemini ทดสอบจำลอง 5/5 รอบรวม Android และ desktop ผ่าน ยังไม่ได้ทดสอบเครื่องจริง
 - v1.21 | บันทึกจุดย้อนรุ่นพร้อมการแก้เสียงอ่านบน iOS และชุดทดสอบเสียงเปิดหีบ
+- v1.21 | Tests | ปรับ test-visual-questions ให้อ่านทิศหมุนตามข้อความปัจจุบัน โหลด QuestionConfig ใน test-fold-random และโหลด map-input.js ทั้งไฟล์ใน test-boss | node tests/run.cjs ผ่านครบ | ไม่มีการแก้โค้ดเกม

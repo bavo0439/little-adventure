@@ -1,11 +1,10 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('outputs/paper-craft/'+f,'utf8');
-const html=read('navigation/map-input.js');
 const ctx=vm.createContext({assert,location:{search:'?demo=1&boss=1'},URLSearchParams});
 for(const f of ['core/config.js','gameplay/free-sail.js','art/dragon-reward.js','art/fallen-dragon.js','art/battle-dragon.js','battle/boss-scene.js'])vm.runInContext(read(f),ctx);
 vm.runInContext(`
 const state={islands:Array(5)},FireFight={start(){}};const nodes=[{},{},{},{},{}],land={i:4,x:0,y:0,s:1,unit:1},tap=true;
-const sea={getScreenCTM:()=>({inverse(){}})};
+const window={},sea={classList:{toggle(){}},getScreenCTM:()=>({inverse(){}})};
 class DOMPoint{matrixTransform(){return {x:20,y:40}}}
 let armed=false,shown=0,walked=0,exits=0;
 const kid={classList:{toggle(k,v){armed=v}}},dragon={};
@@ -20,7 +19,7 @@ function click(kind){sea.onclick({target:{closest(q){
  if(q==='#ship,.dock'&&kind==='dock')return true;
 }}})}
 `,ctx);
-vm.runInContext(html.slice(html.indexOf('sea.onclick=e=>'),html.length),ctx);
+vm.runInContext(read('navigation/map-input.js'),ctx);
 vm.runInContext(`
 assert(BossScene.preview);
 BossScene.enterIsland(4);assert(armed);assert.equal(shown,0);

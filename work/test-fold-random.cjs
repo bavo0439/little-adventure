@@ -2,7 +2,7 @@ require('node:fs').mkdirSync('temp',{recursive:true})
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync('outputs/paper-craft/'+f,'utf8')
 const ctx={assert,panels:[],pick:a=>a[Math.floor(Math.random()*a.length)],shuffle:a=>a.sort(()=>Math.random()-.5)}
-vm.runInNewContext(read('questions/generators/paper-fold.js').replace('return {draw,reverse}', 'return {draw,reverse,create,shapes,places}')+read('art/paper-fold.js')+`
+vm.runInNewContext(read('questions/config.js')+'\n'+read('questions/generators/paper-fold.js').replace('return {draw,reverse}', 'return {draw,reverse,create,shapes,places}')+read('art/paper-fold.js')+`
 for(const folds of [1,2]){
  const base={fold:folds}
  const session={};let last
