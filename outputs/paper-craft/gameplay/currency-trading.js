@@ -10,6 +10,10 @@ const CurrencyTrading=(()=>{
    menuBack(back).focus();
  }
  function openDirectionDialog(shopName='Fish Shop'){
+   if(shopName==='Pirate Shop'){
+     if(typeof PirateShopUI!=='undefined')PirateShopUI.openFromMap();
+     return;
+   }
    const cfg=ShopConfig[shopName];
    if(!cfg)return;
    ShopUI.openDirectionGate(cfg,()=>enter(shopName,{mode:'map'}));
@@ -43,10 +47,17 @@ const CurrencyTrading=(()=>{
    foodShopBtn.querySelector('svg').innerHTML=CurrencyIcons.breadSvgInner();
    foodShopBtn.onclick=()=>openDirectionDialog('Food Shop');
  }
+ const pirateShopBtn=typeof document==='undefined'?null:document.getElementById('pirateShopBtn');
+ if(pirateShopBtn&&typeof PirateShopUI!=='undefined'){
+   const badge=pirateShopBtn.querySelector('svg');
+   if(badge)badge.outerHTML=PirateShopUI.walletIconSvg();
+   pirateShopBtn.onclick=()=>openDirectionDialog('Pirate Shop');
+ }
  return {
    open,
    openFromMap:(shopName='Fish Shop')=>openDirectionDialog(shopName),
    openFoodFromMap:()=>openDirectionDialog('Food Shop'),
+   openPirateFromMap:()=>openDirectionDialog('Pirate Shop'),
    configs:ShopConfig
  };
 })();

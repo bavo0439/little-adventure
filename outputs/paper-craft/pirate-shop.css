@@ -1,0 +1,431 @@
+/* Pirate Shop dressing mirror dialog — matches existing .paper / .shopScreen palette */
+dialog.pirateShopScreen{
+  box-sizing:border-box;
+  width:min(94vw,980px);
+  max-width:980px;
+  height:min(92dvh,760px);
+  max-height:92dvh;
+  padding:0;
+  border:4px solid #6b3d17;
+  border-radius:20px;
+  background:linear-gradient(180deg,#f9edd2 0%,#ecd5a7 100%);
+  color:#3c230f;
+  box-shadow:0 18px 44px rgba(15,28,36,.48);
+  overflow:hidden;
+}
+dialog.pirateShopScreen *,dialog.pirateShopScreen *::before,dialog.pirateShopScreen *::after{
+  box-sizing:border-box;
+}
+dialog.pirateShopScreen[open]{
+  display:flex;
+  flex-direction:column;
+}
+dialog.pirateShopScreen::backdrop{
+  background:rgba(12,24,33,.64);
+  backdrop-filter:blur(2px);
+}
+
+.psHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 14px;
+  background:linear-gradient(180deg,#8b5324 0%,#6b3d17 100%);
+  border-bottom:3px solid #4a280e;
+  color:#fff5dd;
+  flex:0 0 auto;
+}
+.psTitle{
+  margin:0;
+  font-size:clamp(1.05rem,2.2vw,1.32rem);
+  font-weight:800;
+  letter-spacing:.01em;
+}
+.psHeaderRight{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.psCoinBadge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 12px 4px 6px;
+  border-radius:999px;
+  background:#3b200a;
+  border:2px solid #e6b85c;
+  color:#ffe38a;
+  font-weight:800;
+  font-size:1rem;
+  min-width:68px;
+  justify-content:center;
+}
+.psCoinBadge svg{
+  width:24px;
+  height:24px;
+  display:block;
+}
+.psCloseBtn{
+  appearance:none;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:2px solid #f4d38a;
+  background:#a63829;
+  color:#fff;
+  font-size:1.35rem;
+  line-height:1;
+  font-weight:800;
+  cursor:pointer;
+  padding:0;
+  display:grid;
+  place-items:center;
+}
+.psCloseBtn:hover{background:#bd4333;}
+.psCloseBtn:focus-visible{outline:3px solid #ffe07d;outline-offset:2px;}
+
+.psBody{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(250px,330px) 1fr;
+  gap:14px;
+  padding:14px;
+  overflow-y:auto;
+}
+
+.psMirrorPane{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.psMirrorWrap{
+  width:100%;
+  max-width:270px;
+  margin:0 auto;
+}
+.psMirrorWrap svg.pirateMirrorSvg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+.psPreviewCaption{
+  font-size:.86rem;
+  font-weight:700;
+  color:#5b3516;
+  text-align:center;
+}
+.psActions{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.psActionBtn{
+  appearance:none;
+  width:100%;
+  padding:9px 12px;
+  border-radius:12px;
+  border:2.5px solid #533115;
+  font-family:inherit;
+  font-size:.94rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .1s ease, filter .1s ease;
+  text-align:center;
+}
+.psActionBtn:active:not(:disabled){transform:translateY(1px);}
+.psActionBtn:focus-visible{outline:3px solid #1d70b8;outline-offset:2px;}
+.psActionBtn.buy{
+  background:linear-gradient(180deg,#ffce59 0%,#e09b1d 100%);
+  color:#3c2208;
+  box-shadow:0 3px 0 #8a5609;
+}
+.psActionBtn.buy:disabled{
+  background:#d9cdb5;
+  border-color:#8d7b60;
+  color:#6c5c45;
+  box-shadow:none;
+  cursor:not-allowed;
+}
+.psActionBtn.equip{
+  background:linear-gradient(180deg,#4eb56f 0%,#2d8a4b 100%);
+  color:#fff;
+  box-shadow:0 3px 0 #1c5930;
+}
+.psActionBtn.equipped{
+  background:#e6d9be;
+  border-color:#9e8863;
+  color:#5c4527;
+  cursor:default;
+}
+.psActionBtn.reset{
+  background:#fff6e2;
+  border-color:#8d5d30;
+  color:#5c3413;
+  font-size:.86rem;
+  padding:6px 10px;
+}
+.psShortfall{
+  margin:0;
+  font-size:.8rem;
+  font-weight:700;
+  color:#9d261d;
+  text-align:center;
+}
+.psStatus{
+  margin:0;
+  min-height:1.2em;
+  font-size:.84rem;
+  font-weight:700;
+  color:#265b33;
+  text-align:center;
+}
+.psStatus.error{color:#9d261d;}
+
+.psCatalogPane{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+.psSection{
+  background:rgba(255,250,238,.72);
+  border:2px solid #c39a65;
+  border-radius:14px;
+  padding:10px;
+}
+.psSectionTitle{
+  margin:0 0 8px;
+  font-size:.98rem;
+  font-weight:800;
+  color:#4f2c11;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.psGrid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.psCard{
+  appearance:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:7px 6px;
+  border-radius:12px;
+  border:2.5px solid #c7a675;
+  background:#fffaf0;
+  color:#3c230f;
+  cursor:pointer;
+  font-family:inherit;
+  text-align:center;
+  min-width:0;
+  position:relative;
+}
+.psCard:hover{border-color:#9e662b;}
+.psCard:focus-visible{outline:3px solid #1d70b8;outline-offset:2px;}
+.psCard[data-preview="true"]{
+  border-color:#1f7a8c;
+  background:#e9f7fa;
+  box-shadow:0 0 0 2px rgba(31,122,140,.25);
+}
+.psCard[data-equipped="true"]{
+  border-color:#2d8a4b;
+}
+.psThumb{
+  width:100%;
+  aspect-ratio:4/3;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:linear-gradient(180deg,#e9eff0 0%,#d2dfe2 100%);
+  overflow:hidden;
+}
+.psThumb svg{
+  width:92%;
+  height:92%;
+  display:block;
+}
+.psCardName{
+  font-size:.78rem;
+  font-weight:800;
+  line-height:1.2;
+}
+.psBadge{
+  font-size:.72rem;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  background:#efe0be;
+  color:#5b3516;
+  white-space:nowrap;
+}
+.psBadge.price{background:#ffe599;color:#5a3705;}
+.psBadge.owned{background:#d7eef3;color:#145362;}
+.psBadge.equipped{background:#c8ebd1;color:#195b2d;}
+
+/* Confirmation modal before deducting gold */
+dialog.pirateConfirmDialog{
+  width:min(90vw,390px);
+  padding:18px 20px;
+  border:3.5px solid #6b3d17;
+  border-radius:18px;
+  background:#fbf1da;
+  color:#3c230f;
+  box-shadow:0 16px 38px rgba(10,20,28,.5);
+  text-align:center;
+}
+dialog.pirateConfirmDialog::backdrop{
+  background:rgba(12,24,33,.52);
+}
+.psConfirmTitle{
+  margin:0 0 8px;
+  font-size:1.12rem;
+  font-weight:800;
+}
+.psConfirmText{
+  margin:0 0 12px;
+  font-size:.95rem;
+  line-height:1.45;
+}
+.psConfirmMeta{
+  margin:0 0 14px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#f0dfc0;
+  font-size:.88rem;
+  font-weight:700;
+}
+.psConfirmActions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+}
+.psConfirmActions button{
+  flex:1 1 0;
+  padding:9px 12px;
+  border-radius:11px;
+  border:2.5px solid #533115;
+  font-family:inherit;
+  font-size:.95rem;
+  font-weight:800;
+  cursor:pointer;
+}
+.psConfirmYes{
+  background:linear-gradient(180deg,#ffce59 0%,#e09b1d 100%);
+  color:#3c2208;
+}
+.psConfirmYes:disabled{opacity:.6;cursor:not-allowed;}
+.psConfirmNo{
+  background:#fff6e2;
+  color:#5c3413;
+}
+
+/* Narrow screens: pin compact mirror + price/action bar on top, scroll only the catalog below */
+@media (max-width:759px){
+  dialog.pirateShopScreen{
+    width:calc(100vw - 12px);
+    max-width:calc(100vw - 12px);
+    height:94dvh;
+    max-height:94dvh;
+    border-width:3px;
+    border-radius:16px;
+    margin:auto;
+  }
+  .psHeader{
+    padding:8px 10px;
+    gap:6px;
+  }
+  .psTitle{
+    font-size:.98rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .psHeaderRight{gap:6px;flex:0 0 auto;}
+  .psCoinBadge{
+    font-size:.88rem;
+    padding:3px 9px 3px 5px;
+    min-width:56px;
+  }
+  .psCoinBadge svg{width:20px;height:20px;}
+  .psCloseBtn{width:32px;height:32px;font-size:1.2rem;}
+  .psBody{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:8px;
+    overflow:hidden;
+  }
+  .psMirrorPane{
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:118px minmax(0,1fr);
+    grid-template-areas:
+      "mirror caption"
+      "mirror actions"
+      "mirror status";
+    column-gap:10px;
+    row-gap:4px;
+    align-items:center;
+    padding:6px 8px;
+    background:rgba(255,250,238,.86);
+    border:2px solid #c39a65;
+    border-radius:14px;
+  }
+  .psMirrorWrap{
+    grid-area:mirror;
+    width:118px;
+    max-width:118px;
+    margin:0;
+  }
+  .psPreviewCaption{
+    grid-area:caption;
+    text-align:left;
+    font-size:.78rem;
+    line-height:1.25;
+  }
+  .psActions{
+    grid-area:actions;
+    gap:5px;
+  }
+  .psActionBtn{
+    padding:6px 8px;
+    font-size:.82rem;
+    border-radius:10px;
+    border-width:2px;
+  }
+  .psActionBtn.reset{
+    padding:4px 8px;
+    font-size:.76rem;
+  }
+  .psShortfall{
+    text-align:left;
+    font-size:.74rem;
+  }
+  .psStatus{
+    grid-area:status;
+    text-align:left;
+    font-size:.76rem;
+    min-height:1em;
+  }
+  .psCatalogPane{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    gap:8px;
+    padding-bottom:6px;
+  }
+  .psGrid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .psCardName{font-size:.8rem;}
+}

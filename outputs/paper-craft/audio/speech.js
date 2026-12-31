@@ -26,7 +26,7 @@ function hush(){
  previous?.done?.(false)
 }
 function speak(q,opts=[],fairy=null,done=null,style=null,duckMode='general'){
- const lines=[q,...opts.flatMap((v,i)=>[['กอ','ขอ','คอ','งอ'][i],v])];
+ const lines=[q,...opts.flatMap((v,i)=>[SpeechConfig.choiceLabels[i],v])];
  speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style,duckMode)
 }
 function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null,duckMode='general'){

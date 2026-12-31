@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="fire-fight.css">
 <link rel="stylesheet" href="fishing.css">
 <link rel="stylesheet" href="fish-shop.css">
+<link rel="stylesheet" href="pirate-shop.css">
 <link rel="stylesheet" href="battle-effects.css">
 <link rel="stylesheet" href="ui/save-warning.css">
 <link rel="stylesheet" href="ui/advanced.css">
@@ -110,7 +111,7 @@
 <dialog id="gate" class="paper"></dialog><header><div id="healthBar"><div id="lives" role="img"></div><span id="heldSword" hidden></span></div>
 <div id="wallet" aria-label="เหรียญทอง เข็มทิศ ปลา อาหาร และปืนใหญ่พัง"><span id="coinCount"></span><span id="compassBadge" aria-hidden="true"></span><span id="compassCount"></span>
 <button type="button" id="fishShopBtn" class="walletIconBtn" aria-label="ตลาดปลา"><svg id="fishBadge" viewBox="0 0 40 30" width="1.75em" height="1.32em" role="img" aria-label="ปลาสะสม" fill="#27baff" stroke="#004572" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="fishCount"></span>
-<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span><button type="button" id="cannonRepairBtn" class="walletIconBtn" aria-label="ซ่อมปืนใหญ่" title="ซ่อมปืนใหญ่"><img src="./art/broken-cannon.svg" style="width:1.8em" alt="ปืนใหญ่พัง"></button><span id="brokenCannonCount">0</span></div>
+<button type="button" id="foodShopBtn" class="walletIconBtn" aria-label="ร้านขายขนมปัง"><svg id="foodBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="อาหาร" stroke="#682821" stroke-width="1.6" stroke-linejoin="round"></svg></button><span id="foodCount"></span><button type="button" id="pirateShopBtn" class="walletIconBtn" aria-label="ร้านหมวกและชุดโจรสลัด" title="ร้านหมวกและชุดโจรสลัด"><svg id="pirateShopBadge" viewBox="0 0 48 38" width="1.75em" height="1.39em" role="img" aria-label="ร้านหมวกและชุดโจรสลัด"></svg></button><button type="button" id="cannonRepairBtn" class="walletIconBtn" aria-label="ซ่อมปืนใหญ่" title="ซ่อมปืนใหญ่"><img src="./art/broken-cannon.svg" style="width:1.8em" alt="ปืนใหญ่พัง"></button><span id="brokenCannonCount">0</span></div>
 <button id="route" class="paper" aria-label="กระเป๋าคำใบ้" hidden></button>
 <button id="advancedMenu" class="paper" aria-label="Advanced · ทดสอบเกม" title="Advanced"></button><button class="paper" id="reset" aria-label="เริ่มใหม่"></button></header>
 <footer><div id="hint" class="paper"><template data-art="hintIcon"></template><span id="message" role="status"></span></div>
@@ -172,6 +173,7 @@ document.getElementById('cannonRepairBtn')?.addEventListener('click',e=>{e.stopP
 <script src="./battle/fire-math.js"></script>
 <script src="./art/fireballs.js"></script>
 <script src="./art/little-hero.js"></script>
+<script src="./art/pirate-mirror.js"></script>
 <script src="./art/battle-effects.js"></script>
 <script src="./battle/fire-fight.js"></script>
 <script src="./battle/boss-scene.js"></script>
@@ -303,6 +305,9 @@ document.getElementById('cannonRepairBtn')?.addEventListener('click',e=>{e.stopP
 <script src="./art/shop-art.js"></script>
 <script src="./gameplay/shop-config.js"></script>
 <script src="./gameplay/shop-engine.js"></script>
+<script src="./gameplay/pirate-shop-config.js"></script>
+<script src="./gameplay/pirate-shop-engine.js"></script>
+<script src="./ui/pirate-shop-ui.js"></script>
 <script src="./ui/shop-ui.js"></script>
 <script src="./ui/god-mode.js"></script>
 <script src="./gameplay/currency-trading.js"></script>

@@ -19,6 +19,7 @@ function init(previous){
  $('end').querySelector('div').innerHTML=defaultEndMessage;
  $('compassBadge').innerHTML=PrizeCompass.badge;
  $('heldSword').innerHTML=DragonArt.sword;
+ if(typeof PirateShopEngine!=='undefined')PirateShopEngine.refreshHero(state);
  $('lives').innerHTML=artwork.heart.repeat(maxLife);
  for(let j=state.life;j<maxLife;j++)$('lives').children[j].classList.add('lost');
  const water=$('water');

@@ -4,6 +4,8 @@ const speechPauseMs=Object.freeze({',':500,'  ':400,' ':300})
 const SpeechConfig=Object.freeze({
  // firstPauseMs เว้นหลังคำถาม labelMs เว้นหลังชื่อ ก ข ค ง ก่อนอ่านเนื้อหา choiceMs เว้นหลังตัวเลือก (มิลลิวินาที) เพิ่มแล้วจังหวะนั้นห่างขึ้น
  firstPauseMs:2000,labelMs:250,choiceMs:550,
+ // choiceLabels คำอ่านตัวเลือก ก ข ค ง ตามลำดับ (ไม่มีหน่วย) ใช้ 'งองู' ติดกันเพื่อให้ระบบเสียงไทยอ่านชัดและไม่แยกเสียง เปลี่ยนแล้วทุกโจทย์ที่ใช้ speak() จะอ่านตาม
+ choiceLabels:Object.freeze(['กอ','ขอ','คอ','งองู']),
  // language รหัสภาษาที่ส่งให้ระบบอ่าน การค้นหาเสียงในเกมยังเลือกเสียงไทย rate เพิ่มแล้วอ่านเร็วขึ้น
  // fairyPitch เพิ่มแล้วเสียงนางฟ้าสูงขึ้น ส่วน excitedPitch และ excitedRate ใช้แทนความสูงและความเร็วปกติในโหมดตื่นเต้น
  language:'th-TH',rate:.88,fairyPitch:1.12,excitedPitch:1.22,excitedRate:1.04,

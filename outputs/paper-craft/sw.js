@@ -5,10 +5,15 @@ const address=file=>new URL(file,root).href;
 const index=address('index.html');
 const naval=address('naval/index.html');
 const meta=address('.offline-state');
-const extras=['demo.html','advanced.html','boss-demo.html',
+const pirateShopAssets=[
+ 'base-bare-head','captain-back','captain-floating','captain-front','captain-slim',
+ 'legend-floating','legend-full','legend-wearer','mate-fitted','mate-floating','mate-wearer',
+ 'outfit-captain','outfit-deckhand','outfit-legend','outfit-mate'
+].map(name=>'art/pirate-shop/'+name+'.png');
+const extras=[...['demo.html','advanced.html','boss-demo.html',
  'captain','captain-down','captain-sword','guardians','guardians-stop',
  'icon-192','icon-512','little-captain','skull-bay','fish-shop','food-shop'
-].map(name=>name.endsWith('.html')?name:'art/'+name+'.png');
+].map(name=>name.endsWith('.html')?name:'art/'+name+'.png'),...pirateShopAssets];
 
 let current,downloading;
 async function active(){

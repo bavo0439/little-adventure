@@ -8,7 +8,7 @@ const chrome=process.env.CHROME_BIN||[
  '/usr/bin/google-chrome','/usr/bin/chromium'
 ].find(p=>fs.existsSync(p))
 assert(chrome,'Set CHROME_BIN to a Chrome/Chromium executable')
-const cases=['low-food','direction','trading','advanced','god-mode','hud-reload','performance']
+const cases=['low-food','direction','trading','advanced','god-mode','hud-reload','performance','pirate']
 const selected=process.argv.slice(2).filter(arg=>arg!=='--inline')
 const root=path.resolve(__dirname,'..')
 const game=path.join(root,'outputs/paper-craft')

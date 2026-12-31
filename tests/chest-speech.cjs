@@ -147,7 +147,7 @@ for(const nav of [
  }
  const choices=['สี แดง','เขียว',0,'น้ำเงิน']
  start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,done))
- assert.equal(current().text,'สีอะไร, กอ, สี แดง, ขอ, เขียว, คอ, 0, งอ, น้ำเงิน')
+ assert.equal(current().text,'สีอะไร, กอ, สี แดง, ขอ, เขียว, คอ, 0, งองู, น้ำเงิน')
  current().onstart();current().onend();assert(!busy)
  ctx.speakQuestion({images:true},'ดูภาพ',choices)
  assert.equal(current().text,'ดูภาพ')
