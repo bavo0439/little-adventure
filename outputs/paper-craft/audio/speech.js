@@ -1,25 +1,49 @@
-let currentSpeech=null
+let currentSpeech=null,pendingSpeakTimer=0
+function speechSound(){
+ try{if(typeof window!=='undefined'&&window.frameElement?.raidSound)return window.frameElement.raidSound}catch{}
+ return typeof GameSound!=='undefined'?GameSound:null
+}
+function syncDucking(active){
+ try{speechSound()?.setDucking?.(active)}catch{}
+}
+function isSpeaking(){return currentSpeech!==null}
+function cancelPendingSpeech(){
+ if(pendingSpeakTimer){clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0}
+}
+function speakAfter(delayMs,fn){
+ hush()
+ if(!(delayMs>0))return fn?.()
+ pendingSpeakTimer=setTimeout(()=>{pendingSpeakTimer=0;fn?.()},delayMs)
+}
 function hush(){
+ cancelPendingSpeech()
  const previous=currentSpeech
  // Detach first: cancel() may synchronously fire error/end for the old voice.
  currentSpeech=null
+ syncDucking(false)
  previous?.clear()
  try{window.speechSynthesis?.cancel()}catch{}
  previous?.done?.(false)
 }
-function speak(q,opts=[],fairy=null,done=null,style=null){
+function speak(q,opts=[],fairy=null,done=null,style=null,duckMode='general'){
  const lines=[q,...opts.flatMap((v,i)=>[['กอ','ขอ','คอ','งอ'][i],v])];
- speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style)
+ speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style,duckMode)
 }
-function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null){
+function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null,duckMode='general'){
  hush()
  // Keep line and choice timing tied to the original line indices.
  const android=/Android/i.test(window.navigator?.userAgent||'')
  const nav=window.navigator
- const ios=/iPhone|iPad|iPod/i.test(nav?.userAgent||'')||
+ const ipad=/iPad/i.test(nav?.userAgent||'')||
    (nav?.platform==='MacIntel'&&nav.maxTouchPoints>1)
+ const ios=ipad||/iPhone|iPod/i.test(nav?.userAgent||'')
+ // iPad may play speech without delivering start/end. Hand off the whole
+ // narration (including destinations and choices) before waiting for events.
  const queue=[]
- lines.forEach((line,i)=>{
+ if(ipad){
+   const text=lines.map(line=>String(line).trim()).filter(Boolean).join(', ')
+   if(text)queue.push({text,delay:0,line:0})
+ }else lines.forEach((line,i)=>{
    for(const part of String(line).split(/(,| {1,2})/)){
      if(Object.hasOwn(speechPauseMs,part)){
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
@@ -35,9 +59,11 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  }
  const run={clear,done}
  currentSpeech=run
+ syncDucking(duckMode==='question'?'question':'general')
  function finish(){
    if(currentSpeech!==run)return
    currentSpeech=null
+   syncDucking(false)
    clear()
    done?.(true)
  }
@@ -85,6 +111,8 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      function retrySegment(){
        if(!live())return
+       // Never restart an entire iPad reading after evidence of playback.
+       if(ipad&&(started||reported))return hush()
        if(!ios){
          if(mode!=='normal'||(!android&&!i)||started)return hush()
          if(android)useSystemVoice=true
@@ -134,8 +162,8 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
          if(s.speaking){reported=true;if(!ios)started=true}
          idle=(started||reported)&&s.speaking===false&&!s.pending?idle+1:0
          if(idle>=3)return ios&&!started?retrySegment():u.onend()
-         if(!started&&!(ios&&reported)&&ticks>=SpeechConfig.startTicks)return retrySegment()
-         if(ticks>=limit)return ios?retrySegment():hush()
+         if(!started&&!(ios&&reported)&&ticks>=SpeechConfig.startTicks&&!ipad)return retrySegment()
+         if(ticks>=limit)return ios&&!ipad?retrySegment():hush()
          timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
      }

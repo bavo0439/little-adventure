@@ -4,6 +4,18 @@ async function prepareDragonMaze(){
  const config=DragonMazeConfig;
  const {n,x,y,point}=DragonMaze;
  const el=id=>document.getElementById(id),board=el('board'),action=el('action');
+ function resolveSound(){
+  try{
+   if(window.frameElement?.mazeSound)return window.frameElement.mazeSound;
+  }catch{}
+  if(typeof GameSound!=='undefined')return GameSound;
+  return null;
+ }
+ function playSfx(name){
+  const sound=resolveSound();
+  if(!sound)return;
+  try{sound[name]?.()}catch{}
+ }
 
  let graph,sealed,keyCell,exit,start,side,path,phase='ready',drag,reward;
  let retries;
@@ -85,10 +97,12 @@ function resetPath(savedPath){
  checkDeadEnd();
  checkpoint();
 }
-function checkDeadEnd(){
+function checkDeadEnd(announce=false){
  if(graph[path.at(-1)].some(j=>!path.includes(j)&&(path.includes(keyCell)||j!==exit)))return;
+ const wasStuck=phase==='stuck';
  phase='stuck';drag=null;
  el('hint').textContent=retries>0?'ทางตันแล้ว กดลองใหม่เพื่อเริ่มจากต้นทาง':'ทางตันแล้ว กดออกเพื่อจบเกม';
+ if(announce&&!wasStuck)playSfx('mazeDeadEnd');
 }
 function draw(){
  const has=path.includes(keyCell);
@@ -108,11 +122,14 @@ function step(i){
  if(!graph[u].includes(i))error='ผ่านกำแพงไม่ได้';
  else if(path.includes(i))error='ห้ามทับเส้นเดิม';
  else if(i===exit&&!path.includes(keyCell))error='เก็บกุญแจก่อนเปิดหีบ';
- if(error){el('hint').textContent=error+' • ลากต่อจากกัปตัน';return false}
+ if(error){el('hint').textContent=error+' • ลากต่อจากกัปตัน';playSfx('mazeBump');return false}
+ const pickedKey=i===keyCell&&!path.includes(keyCell);
  path.push(i);action.disabled=false;draw();
+ if(pickedKey)playSfx('mazeKey');
  if(i===exit){
   phase='won';drag=null;
   drawChest(true);
+  playSfx('mazeChest');
   if(voyage){
    voyage.finish(true);
    return true;
@@ -121,7 +138,7 @@ function step(i){
   el('result').innerHTML='<strong>สมบัติเป็นของเจ้า!</strong>🪙 '+reward.coin+' เหรียญ · 🍎 อาหาร&nbsp;'+reward.food;
   el('result').hidden=false;el('status').textContent='ใช้กุญแจแล้ว';action.textContent='เล่นอีกครั้ง';
  }else{
-  checkDeadEnd();
+  checkDeadEnd(true);
   checkpoint();
  }
  return true;
@@ -155,7 +172,7 @@ board.onlostpointercapture=board.onpointercancel=board.onpointerup=e=>{if(drag?.
   if(phase==='won')return play();
   if(phase!=='draw'&&phase!=='stuck')return;
   if(!retries)return leave();
-  if(path.length>1){retries--;resetPath()}
+  if(path.length>1){retries--;playSfx('mazeReset');resetPath()}
  };
  newMaze();
  paintMaze();

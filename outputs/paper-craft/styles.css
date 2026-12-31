@@ -54,8 +54,7 @@ button{pointer-events:auto}
 .life .empty{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.4}
 .life .left{clip-path:inset(0 49% 0 0)}
 .life .right{clip-path:inset(0 0 0 49%)}
-#reset{width:clamp(46px,5vw,64px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
-#reset svg{width:68%}
+#advancedMenu,#reset{width:clamp(46px,5vw,64px);height:clamp(46px,5vw,64px);padding:0;flex:none;border-radius:50%;display:grid;place-items:center}
 #hint,#hurt{display:flex;align-items:center;gap:10px;padding:14px 22px}
 #hint svg,#hurt svg{width:1.55em;flex:none}#hurt{font-size:.8em}
 @media(max-width:650px){#hint,#hurt{padding:12px 14px;gap:6px}#hurt{font-size:13px}footer{flex-wrap:wrap;justify-content:center}#hint{font-size:16px}}
@@ -105,9 +104,7 @@ dialog svg{width:150px}dialog button{border-radius:25px;background:#14766f;color
 .portrait>svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 /* Captain's log and learning cards */
 #route{position:static;transform:none;white-space:nowrap;font-size:clamp(14px,1.6vw,19px);padding:11px 17px}
-#advancedMenu{display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffdc75}
 #advancedMenu[hidden]{display:none}
-#advancedMenu .actionIcon{width:24px;height:24px;margin:0}
 header{justify-content:flex-start}
 #healthBar{display:flex;align-items:center;flex:none;margin-right:auto;gap:3px}
 #heldSword{width:clamp(23px,3vw,36px);aspect-ratio:160/212}
@@ -137,7 +134,7 @@ button.paper:focus-visible,dialog button:focus-visible{outline:3px solid #128ba3
 button.paper,dialog button{border-radius:12px;box-shadow:none}
 button .actionIcon{display:inline-block;width:1.22em;height:1.22em;vertical-align:-.24em;margin-inline-end:.38em;pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 #gate .tiles button,#gate .answers button{border-width:1px;border-radius:10px}
-#reset .actionIcon{margin:0;width:55%;height:auto}
+#advancedMenu .actionIcon,#reset .actionIcon{display:block;margin:0;width:62%;height:62%;stroke-width:2.1}
 #hurt .actionIcon,#spyglass .actionIcon{width:1.4em;height:1.4em;margin:0}
 #briefing #repeatCourse{border:1px solid #14766f}
 #gate .symbol[aria-pressed=true]{outline:2px solid #ae4524;outline-offset:2px}
@@ -245,7 +242,7 @@ body.sunset main{background:radial-gradient(ellipse at 65% 10%,#ffbf73,#cb7090 3
  #wallet{padding:7px 5px}
  #route{padding:8px 6px}
  #lives{gap:0;padding:5px}
- #reset{width:39px}
+ #advancedMenu,#reset{width:39px;height:39px}
  header{gap:4px}
 }
 @media(max-width:370px){#wallet{position:absolute;left:0;top:48px}}

@@ -128,11 +128,40 @@ assert.equal(current().voice,undefined,'iOS retries with system Thai voice on vo
 current().onerror({error:'voice-unavailable'})
 assert(!busy);assert.equal(timers.size,0)
 start(intro);advance(12500);assert(!busy)
-// WebKit may report speaking before the platform has actually started.
+// iPad can play a whole utterance with no start, boundary or end event.
 for(const nav of [
- {userAgent:'iPhone'},
+ {userAgent:'Mozilla/5.0 (iPad; CPU OS 15_8 like Mac OS X)'},
  {userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X)',platform:'MacIntel',maxTouchPoints:5}
 ]){
+ ctx.window.navigator=nav
+ for(const extra of [[],['จงจำไว้ให้ดี','เพราะเจ้าจะต้องใช้มัน']]){
+   const lines=['คำใบ้ของเจ้าคือ ดาว',...extra,'เจ้าจงไปตามหาเบาะแส ได้ที่เกาะเต่า']
+   const before=spoken.length,results=[]
+   ctx.speakLines(lines,400,null,ok=>results.push(ok),lines.length-1,400)
+   const clue=current()
+   synth.speaking=true;advance(500)
+   synth.speaking=false;synth.pending=false;advance(9000)
+   assert.deepEqual(spoken.slice(before).map(u=>u.text),[lines.join(', ')])
+   clue.onend()
+   assert.deepEqual(results,[false],'missing events must release locks without claiming success')
+ }
+ const choices=['สี แดง','เขียว',0,'น้ำเงิน']
+ start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,done))
+ assert.equal(current().text,'สีอะไร, กอ, สี แดง, ขอ, เขียว, คอ, 0, งอ, น้ำเงิน')
+ current().onstart();current().onend();assert(!busy)
+ ctx.speakQuestion({images:true},'ดูภาพ',choices)
+ assert.equal(current().text,'ดูภาพ')
+ current().onerror({error:'voice-unavailable'});advance(500)
+ assert.equal(current().voice,undefined)
+ const count=spoken.length
+ current().onstart();current().onerror({error:'interrupted'});advance(1000)
+ assert.equal(spoken.length,count)
+ start(intro);advance(60000)
+ assert.equal(spoken.length,count+1);assert(!busy)
+ assert.equal(timers.size,0)
+}
+// WebKit may report speaking before the platform has actually started.
+for(const nav of [{userAgent:'iPhone'},{userAgent:'iPod'}]){
  ctx.window.navigator=nav
  for(let round=0;round<5;round++){
    const parts=['เสียใจด้วยกัปตัน','เธอตอบปริศนาไม่ผ่าน','พยายามใหม่นะ','ลองนึกถึงภาพคำใบ้ที่ได้รับ','ถ้าเป็นดาว','ให้ดูว่าลูกศรชี้ไปทางไหน']

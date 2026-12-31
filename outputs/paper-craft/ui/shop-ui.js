@@ -16,6 +16,10 @@ const ShopUI=(()=>{
    speechTimer=0;
    if(typeof hush==='function')hush();
  }
+ function playSound(fn){
+   if(typeof GameSound==='undefined')return;
+   try{fn(GameSound)}catch{}
+ }
  function stepButton(kind,label,onClick){
    const b=document.createElement('button');
    b.type='button';
@@ -154,7 +158,7 @@ const ShopUI=(()=>{
      const replayAction=()=>{
        if(answered)return;
        if(typeof hush==='function')hush();
-       if(typeof speak==='function')speak(q.question);
+       if(typeof speak==='function')speak(q.question,[],null,null,null,'question');
      };
      const replayBtn=typeof button==='function'
        ?button(controlsRow,'ฟังอีกครั้ง',replayAction,'gateReplayBtn')
@@ -181,14 +185,17 @@ const ShopUI=(()=>{
      b.innerHTML=directionCueSvg(delta)+`<span class="gateChoiceLabel">${label}</span>`;
      b.onclick=()=>{
        if(answered||b.disabled)return;
+       if(typeof hush==='function')hush();
        if(delta===q.expectedDelta){
          answered=true;
+         playSound(s=>s.answer?.(true));
          dlg.close();
          if(typeof onCorrect==='function')onCorrect();
          return;
        }
        wrongCount++;
        dlg.dataset.wrongCount=String(wrongCount);
+       playSound(s=>s.answer?.(false));
        if(wrongCount===1){
          dlg.dataset.retry='true';
          b.disabled=true;
@@ -215,7 +222,7 @@ const ShopUI=(()=>{
    };
    document.body.append(dlg);
    dlg.showModal();
-   if(typeof speak==='function')speak(q.question);
+   if(typeof speak==='function')speak(q.question,[],null,null,null,'question');
  }
  function buildTradeShop(screen,cfg,mode){
    const realMode=mode==='map'&&!isAdvancedMode()&&typeof state==='object'&&!!state;
@@ -378,6 +385,7 @@ const ShopUI=(()=>{
      });
 
      if(realMode&&!outcome.ok){
+       playSound(s=>s.answer?.(false,true));
        if(outcome.reason==='rejected-stock'&&inputKey==='coin'){
          const message=tradeError??=block(screen,'tradeError','');
          message.setAttribute('role','alert');
@@ -392,12 +400,14 @@ const ShopUI=(()=>{
        const beforeOut=CurrencyManager.get(outputKey);
        const beforeIn=stock;
        if(!CurrencyManager.trade(inputKey,outputKey,outcome)){
+         playSound(s=>s.answer?.(false,true));
          const message=tradeError??=block(screen,'tradeError','');
          message.setAttribute('role','alert');
          message.textContent='บันทึกไม่ได้ ยอดยังเท่าเดิม กรุณาลองอีกครั้ง';
          return;
        }
        clearTradeError();
+       playSound(s=>outcome.penalty?s.shopPenalty?.():s.coin?.());
        const afterIn=CurrencyManager.get(inputKey);
        const afterOut=CurrencyManager.get(outputKey);
        tradeLocked=true;
@@ -422,6 +432,7 @@ const ShopUI=(()=>{
        return;
      }
 
+     playSound(s=>outcome.penalty?s.shopPenalty?.():s.coin?.());
      showResult(outcome);
    };
 

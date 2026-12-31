@@ -26,7 +26,7 @@
 | สุ่มโจทย์ เลื่อนระดับ ชุดต่อเนื่องและจำนวนข้อ Advanced | questions/config.js | QuestionConfig.progress, storySizes, practiceSizes, listeningPracticeMin, previewCount, previewAttempts |
 | เวลาจำภาพ การเลี่ยงโจทย์ซ้ำ พับกระดาษ ระดับน้ำในภาชนะ ระดับน้ำเพิ่ม/ลด ระดับน้ำล้น ความเข้มข้นในน้ำ | questions/config.js | QuestionConfig.memory, visual, paperFold, waterLevel.scenarios, waterLevel.mixModes และค่ารายหมวดใน waterLevel |
 | คณิตศาสตร์และตัวเลือกตัวเลข | questions/math/config.js | MathConfig.levels, expression, choices, quiz, counting, inventoryLimits |
-| เสียงอ่าน จังหวะและเวลารอ | audio/config.js | speechPauseMs, SpeechConfig |
+| เสียงอ่าน จังหวะ เวลารอ และสมดุลความดัง/limiter/ducking/คิวเสียง/เรือจม | audio/config.js | speechPauseMs, SpeechConfig, SoundMixConfig (trimDb, limiter, ducking, queue, navySinking) |
 | ข้อความ FPS เวลาดาวน์โหลด เวลาโหลดเกม จังหวะร้านค้า ทองเริ่มต้นและรางวัล Advanced | ui/config.js | UiConfig.gameLoadTimeoutMs สำหรับหน้าโหลดเกม, UiConfig.advancedStartingGold สำหรับกระเป๋าใหม่, AdvancedRewards |
 
 ## Settings และ Questions

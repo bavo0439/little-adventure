@@ -206,6 +206,8 @@
       sailOutMs: 1500,
       // countRewardMs เวลานับเหรียญถึงยอดรางวัล เพิ่มแล้วตัวเลขวิ่งช้าลง
       countRewardMs: 800,
+      // countTickMinMs ช่วงห่างขั้นต่ำระหว่างเสียงติ๊กเหรียญขณะนับขึ้น (มิลลิวินาที) เพิ่มแล้วติ๊กห่างลง ลดแล้วติ๊กถี่ขึ้น
+      countTickMinMs: 90,
       // maxBoatSinkRatio ระยะจมสูงสุดเทียบความสูงภาพเรือ (สัดส่วน 0–1) เพิ่มแล้วเรือจมลึกขึ้นเมื่อบรรทุกเท่าเดิม
       maxBoatSinkRatio: 0.18
     }),
@@ -417,7 +419,7 @@
       if (typeof a.enabled !== 'boolean') {
         errors.push('animation.enabled: must be a boolean');
       }
-      for (const key of ['loadMs', 'returnMs', 'bounceMs', 'warnMs', 'sailInMs', 'ladderDropMs', 'ladderPullMs', 'sailOutMs', 'countRewardMs']) {
+      for (const key of ['loadMs', 'returnMs', 'bounceMs', 'warnMs', 'sailInMs', 'ladderDropMs', 'ladderPullMs', 'sailOutMs', 'countRewardMs', 'countTickMinMs']) {
         if (!isNonNegativeInt(a[key])) {
           errors.push('animation.' + key + ': must be a non-negative integer');
         }

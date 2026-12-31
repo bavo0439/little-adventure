@@ -96,11 +96,19 @@
           return true;
         }
         if (name === 'full' && typeof sound.answer === 'function') {
-          sound.answer(true);
+          sound.answer(true,true);
           return true;
         }
         if (name === 'warn' && typeof sound.answer === 'function') {
-          sound.answer(false);
+          sound.answer(false,true);
+          return true;
+        }
+        if (name === 'tick' && typeof sound.coinTick === 'function') {
+          sound.coinTick();
+          return true;
+        }
+        if (name === 'reward' && typeof sound.coin === 'function') {
+          sound.coin();
           return true;
         }
       } catch {
@@ -158,6 +166,7 @@
       if (typeof onTick !== 'function') return () => {};
       if (!motionEnabled || ms <= 0 || target === 0 || !win || typeof win.requestAnimationFrame !== 'function') {
         onTick(target);
+        if (target > 0) playSfx('reward');
         return () => {};
       }
       const startTime = typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -165,6 +174,8 @@
         : Date.now();
       let active = true;
       let currentRaf = null;
+      let lastVal = 0;
+      let lastTickAt = -Infinity;
       const entry = {
         flush() {
           if (!active) return;
@@ -176,6 +187,7 @@
             currentRaf = null;
           }
           onTick(target);
+          if (target > 0) playSfx('reward');
         },
         stop() {
           if (!active) return;
@@ -195,13 +207,22 @@
         const t = typeof now === 'number' ? now : Date.now();
         const progress = Math.min(1, Math.max(0, (t - startTime) / ms));
         const eased = 1 - Math.pow(1 - progress, 3);
-        onTick(Math.round(target * eased));
+        const val = progress >= 1 ? target : Math.round(target * eased);
+        onTick(val);
+        if (val !== lastVal) {
+          lastVal = val;
+          if (val < target && t - lastTickAt >= (animCfg.countTickMinMs ?? 90)) {
+            lastTickAt = t;
+            playSfx('tick');
+          }
+        }
         if (progress < 1) {
           currentRaf = win.requestAnimationFrame(step);
           rafIds.add(currentRaf);
         } else {
           active = false;
           activeCountUps.delete(entry);
+          playSfx('reward');
         }
       }
       onTick(0);

@@ -35,6 +35,7 @@ function init(previous){
  else if(!fishingDemo&&!state.ready&&!state.n&&!state.barrelRevealed)briefing()
 }
 cards.onclick=()=>{
+ playUiTap();
  if(FreeSail.active)return FreeSail.destinations();
  cancelAnimationFrame(walking);cancelAnimationFrame(frame);ship.classList.remove('moving');GameSound.sail(false);$('target').setAttribute('visibility','hidden');
  if(state.ready)return showClue();
@@ -43,8 +44,8 @@ cards.onclick=()=>{
 };
 $('hurt').onclick=()=>{zoom=!zoom;camera()};
 $('advancedMenu').onclick=()=>{pausePlay();Advanced.open('map')};
-$('reset').onclick=()=>{pausePlay();chooseLevel(true)};
-$('again').onclick=()=>{$('end').close();chooseLevel()};$('end').oncancel=e=>e.preventDefault();
+$('reset').onclick=()=>{playUiTap();pausePlay();chooseLevel(true)};
+$('again').onclick=()=>{playUiTap();$('end').close();chooseLevel()};$('end').oncancel=e=>e.preventDefault();
 window.onresize=()=>{if(state)camera()};
 state=fishingDemo?fresh('normal'):SaveManager.load();
 if(FreeSail.active&&!BossScene.preview)state??=fresh();

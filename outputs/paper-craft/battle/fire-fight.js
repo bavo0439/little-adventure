@@ -1,6 +1,6 @@
 // Display updates use the same monotonic clock as answer validation.
 const FireFight=(()=>{
- let frame,timer,current,question,view,hero,dragon,fire,choices,notice,active=false;
+ let frame,timer,current,question,view,hero,dragon,fire,choices,notice,active=false,lastWarnSecond=null;
  function updateHP(){
   $('captainHP').textContent=state.life+' / '+levels[state.difficulty].max;
   $('dragonHP').textContent=state.dragonHP+' / '+DragonConfig.hp;
@@ -25,10 +25,17 @@ const FireFight=(()=>{
   const now=performance.now();
   paint(Math.min(1,1-(current.end-now)/question.ms));
   if(now>=current.end)return answer(null,now);
+  const left=Math.ceil((current.end-now)/1000);
+  const warn=DragonConfig.warnSeconds??0;
+  if(left>0&&left<=warn&&left!==lastWarnSecond){
+   lastWarnSecond=left;
+   if(typeof GameSound!=='undefined')GameSound.timerTick?.()
+  }
   frame=requestAnimationFrame(tick)
  }
  function launch(next){
   if(!active)return;
+  lastWarnSecond=null;
   view.classList.remove('bossHurt','kidHurt','throwing','dragonDown');
   hero.classList.remove('swing');
   question=next??FireMath.question(state.difficulty);
@@ -61,7 +68,7 @@ const FireFight=(()=>{
   }
   cancelAnimationFrame(frame);
   const remaining=Math.max(0,current.end-now);
-  current=null;
+  current=null;lastWarnSecond=null;
   for(const b of choices.children){
    b.disabled=true;
    if(Number(b.textContent)===question.answer)b.classList.add('right')
@@ -121,7 +128,7 @@ const FireFight=(()=>{
  }
  function stop(){
   cancelAnimationFrame(frame);clearTimeout(timer);
-  current=null;active=false
+  current=null;active=false;lastWarnSecond=null
  }
  function start(){
   stop();active=true;

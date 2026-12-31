@@ -14,7 +14,7 @@ const ChestSound=(()=>{
     env.gain.setValueAtTime(0,t);
     env.gain.linearRampToValueAtTime(volume,t+.005);
     env.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    osc.connect(env);env.connect(audio.destination);
+    osc.connect(env);env.connect(GameSound.output?.()||audio.destination);
     osc.start(t);osc.stop(t+duration+.01)
    }
    tone(0,570,190,.09,.16,'triangle');

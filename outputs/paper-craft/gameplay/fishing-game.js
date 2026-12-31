@@ -183,6 +183,7 @@ const FishingGame=(()=>{
   }
   if(orbit===1&&biteAt===null){
    biteAt=clock
+   sceneCue(GameSound.fishBite)
    speak('ปลากินเบ็ดแล้ว กัปตัน',[],null,null,'excited')
   }
   return {x:tx,y:ty}
@@ -366,6 +367,7 @@ const FishingGame=(()=>{
   if(result==='empty'){
    const scene=panel
    el('fcall')?.remove()
+   GameSound.fishEscape()
    speak(escapeLine,[],null,()=>{if(panel===scene)close()})
    return
   }
@@ -386,6 +388,7 @@ const FishingGame=(()=>{
    else startLift()
    return
   }
+  GameSound.fishEscape()
   showResult()
  }
  function startLift(){

@@ -207,7 +207,7 @@ async function prepareTreasureDive(){
    gain.gain.setValueAtTime(0,start);
    gain.gain.linearRampToValueAtTime(pickupGain,start+.01);
    gain.gain.exponentialRampToValueAtTime(.0001,start+(air?.14:.32));
-   tone.connect(gain).connect(ctx.destination);
+   tone.connect(gain).connect(GameSound.output?.()||ctx.destination);
    tone.onended=()=>{tone.disconnect();gain.disconnect()};
    tone.start(start);
    tone.stop(start+.33);
@@ -251,7 +251,7 @@ async function prepareTreasureDive(){
   }
   const sound=ctx.createBufferSource();
   sound.buffer=buffer;
-  sound.connect(ctx.destination);
+  sound.connect(GameSound.output?.()||ctx.destination);
   sound.onended=()=>{
    sound.disconnect();
    if(attackSound===sound)attackSound=null;
@@ -279,7 +279,7 @@ async function prepareTreasureDive(){
   tone.type='sawtooth';
   tone.frequency.setValueCurveAtTime([zapHz,zapHz*.36,zapHz*.78,zapHz*.18,zapHz*.43,zapHz*.08],start,duration);
   volume.gain.setValueCurveAtTime([0,zapGain,zapGain*.24,zapGain*.82,zapGain*.1,zapGain*.5,0],start,duration);
-  tone.connect(volume).connect(ctx.destination);
+  tone.connect(volume).connect(GameSound.output?.()||ctx.destination);
   tone.onended=()=>{
    tone.disconnect();
    volume.disconnect();
@@ -479,6 +479,7 @@ async function prepareTreasureDive(){
   angle=0;
   tilt.style.transform='scale('+scale+')';
   el('breath').style.visibility='hidden';
+  GameSound.diveBoard();
   if(!reduced){
    const timing={duration:TreasureDiveConfig.climbMs};
    const animations=[];
@@ -647,7 +648,7 @@ async function prepareTreasureDive(){
   swimEnemies();
   applyDamage(entered,enemyAt(index),bubble||treasure||chest);
   // หลังหักค่าว่ายกลับช่องเรือ ต้องมีออกซิเจนเหลือจึงนำของเข้าคลังได้
-  if(lowAir())GameSound.answer(false);
+  if(lowAir())GameSound.answer(false,true);
   const boarding=phase==='carrying'&&col===home&&row===0&&remaining>0;
   const exhausted=remaining<stepCost;
   const loss=phase==='carrying'?'lost':'empty';

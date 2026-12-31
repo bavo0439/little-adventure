@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const [version,mode]=process.argv.slice(2)
-if(!['0.6','0.61','0.62','0.7','0.71','0.72','0.8','0.81','0.9','0.91','0.10','1.1','1.12','1.13','0.14','1.15','1.16','1.17','1.18','1.19','1.20','1.21'].includes(version)||!['--save','--check','--restore'].includes(mode))
- throw Error('Usage: node release.cjs 0.6|0.61|0.62|0.7|0.71|0.72|0.8|0.81|0.9|0.91|0.10|1.1|1.12|1.13|0.14|1.15|1.16|1.17|1.18|1.19|1.20|1.21 --save|--check|--restore')
+if(!['0.6','0.61','0.62','0.7','0.71','0.72','0.8','0.81','0.9','0.91','0.10','1.1','1.12','1.13','0.14','1.15','1.16','1.17','1.18','1.19','1.20','1.21','1.22'].includes(version)||!['--save','--check','--restore'].includes(mode))
+ throw Error('Usage: node release.cjs 0.6|0.61|0.62|0.7|0.71|0.72|0.8|0.81|0.9|0.91|0.10|1.1|1.12|1.13|0.14|1.15|1.16|1.17|1.18|1.19|1.20|1.21|1.22 --save|--check|--restore')
 const root=__dirname,release=path.join(root,'releases','v'+version)
 const manifest=path.join(release,'manifest.json')
 const game='outputs/paper-craft'

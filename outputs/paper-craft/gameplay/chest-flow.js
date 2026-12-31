@@ -48,12 +48,18 @@ function playSkullMaze(reward){
     CurrencyManager.add('coin',reward.coin)
    }
    save();
+   scene.mazeSound=null;
    dialog.close();
    dialog.remove();
    showSkullVictory(reward);
-   if(!reward.missed)GameSound.result('victory')
+   if(!reward.missed){
+    const delay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterMazeChestMs'):0;
+    if(delay>0&&GameSound.scheduleCue)GameSound.scheduleCue(delay,()=>GameSound.result('victory'));
+    else GameSound.result('victory')
+   }
   }
  };
+ if(typeof GameSound!=='undefined')scene.mazeSound=GameSound;
  scene.src='minigames/dragon-maze.html';
  dialog.append(scene);
  document.body.append(dialog);
@@ -108,7 +114,7 @@ function chestRun(onDone=null){
  function narrate(id,lines,next){
    box('',[]);
    const fairy=chestFairy(gate);
-   const reading=chestReading(o,id,done=>speakLines(lines,ChestConfig.speechMs,fairy,done));
+   const reading=chestReading(o,id,done=>speakLines(lines,ChestConfig.speechMs,fairy,done,0,0,null,'question'));
    const open=button(gate,'เปิดหีบ',next);
    if(onDone)menuBack(onDone);
    reading(busy=>open.disabled=busy)
@@ -131,7 +137,9 @@ function chestRun(onDone=null){
      record(question,answerOK);
      if(result.healed)$('lives').children[state.life-1].classList.remove('lost');
      else if(result.damage)$('lives').children[state.life].classList.add('lost');
-     const bonus=result.correct?award():'';
+     const chestDelay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterChestAnswerMs'):0;
+     const correctDelay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterCorrectMs'):0;
+     const bonus=result.correct?award(result.opened?chestDelay+700:correctDelay):'';
      save();hint();
      const feedback=result.correct?'ถูกทั้งคำตอบและเครื่องหมาย ⭐':
        (!markOK?'เลือกเครื่องหมายผิด':hasImageChoices(question)?'คำตอบคือภาพนี้':'คำตอบคือ '+answer)+
@@ -145,7 +153,10 @@ function chestRun(onDone=null){
      if(result.opened){
        TreasureArt.setMap(nodes[i].querySelector('.chest'),true);
        if(result.coinEarned)TreasureArt.celebrate(gate);
-       gate.scrollTop=0;ChestSound.play(result.coinEarned);
+       gate.scrollTop=0;
+       if(chestDelay>0&&typeof GameSound!=='undefined'&&GameSound.scheduleCue){
+         GameSound.scheduleCue(chestDelay,()=>{if(gate.open)ChestSound.play(result.coinEarned)});
+       }else ChestSound.play(result.coinEarned);
        const next=gate.querySelector('button');
        next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coins,o.correctCount)},ChestConfig.giftDelayMs)
      }

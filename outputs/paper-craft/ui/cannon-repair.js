@@ -23,6 +23,13 @@ const CannonRepair=(()=>{
   function escapeText(value){
     return String(value||'').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))
   }
+  function playSound(fn){
+    let sound=null
+    try{if(typeof window!=='undefined'&&window.frameElement?.navalSound)sound=window.frameElement.navalSound}catch{}
+    if(!sound&&typeof GameSound!=='undefined')sound=GameSound
+    if(!sound)return
+    try{fn(sound)}catch{}
+  }
   function ensureDialog(){
     let dialog=document.getElementById('repairDialog')
     if(dialog?.showModal)return dialog
@@ -106,7 +113,9 @@ const CannonRepair=(()=>{
       let res
       try{res=onRepair?.()}
       catch{res={ok:false,reason:'storage-failed',coins:info.coins}}
-      if(res?.ok||res?.reason==='already'){exit();return}
+      if(res?.ok){playSound(s=>s.cannonRepair?.());exit();return}
+      if(res?.reason==='already'){exit();return}
+      playSound(s=>s.answer?.(false,true))
       if(coinsEl&&Number.isFinite(res?.coins))coinsEl.textContent=String(res.coins)
       if(noteEl)noteEl.textContent=res?.reason==='insufficient'?'เหรียญไม่พอสำหรับซ่อม':
         'บันทึกไม่สำเร็จ คืนเหรียญแล้ว กด “ไม่ซ่อม” เพื่อกลับแผนที่'

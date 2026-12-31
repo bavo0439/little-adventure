@@ -267,12 +267,17 @@ const RoyalNavy=(()=>{
    let restoreMap
    scene.leave=()=>{
      window.removeEventListener('message',receiveRetreat);
+     scene.navalSound?.cancelCues?.();
+     scene.navalSound?.stopClips?.();
+     scene.navalSound=null;
      dialog.close();dialog.remove();restoreMap?.();restoreMap=null;hint()
    };
+   if(typeof GameSound!=='undefined')scene.navalSound=GameSound;
    dialog.oncancel=e=>e.preventDefault();
    dialog.append(scene);
    document.body.append(dialog);
    dialog.showModal()
+   if(typeof GameSound!=='undefined')GameSound.navyHorn?.();
    restoreMap=suspendMap()
  }
  function tick(now){

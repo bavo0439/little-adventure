@@ -431,8 +431,17 @@ const Advanced=(()=>{
    button(panel,'ดูเฉลย',()=>reveal(null));
    const status=block(panel,'testResult','');
    status.setAttribute('aria-live','polite');
+   let replay;
    function reveal(i){
      const ok=i!==null&&QuestionEngine.grade(q,answers[i]).ok;
+     if(replay){
+       replay.remove();
+       replay=null;
+       choices.forEach((b,j)=>{b.querySelector('.quizGlyph').innerHTML=WaterLevelArt.choice(q,q.a.indexOf(answers[j]))})
+     }
+     if(i!==null&&!ok&&q.waterLevel&&WaterLevelArt.canAnimate(q)){
+       replay=WaterLevelArt.animate(panel,q,answers,grid)
+     }
      choices.forEach((b,j)=>{
        b.classList.toggle('testRight',j===key);
        b.classList.toggle('testWrong',j===i&&!ok)

@@ -24,6 +24,7 @@ $('spyglass').onclick=()=>{
  }
  pausePlay();
  state.barrelRevealed=true;
+ if(typeof GameSound!=='undefined')GameSound.spyglassFind();
  state.seen.push([state.bx,state.by]);
  SeaFog.reveal(state.bx,state.by);
  zoom=true;camera(state.bx,state.by);

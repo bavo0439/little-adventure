@@ -109,7 +109,7 @@ const DiveSpot=(()=>{
    flight.onfinish=()=>{
     item.remove();
     if(coin)GameSound.coin();
-    else GameSound.answer(true);
+    else GameSound.answer(true,true);
     if(!reduced)target.animate({scale:[1,1.2,1]},{duration:rewardGapMs});
    };
   }

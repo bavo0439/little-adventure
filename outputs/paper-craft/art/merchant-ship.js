@@ -494,6 +494,7 @@ const MerchantShip=(()=>{
     dialog.append(scene);
     document.body.append(dialog);
     dialog.showModal();
+    if(typeof GameSound!=='undefined')GameSound.shipBell?.();
     restoreMap=suspendMap();
     if(isLiveMainSave()){
       state.merchantRaidIsland=roundIsland;

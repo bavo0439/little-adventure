@@ -19,5 +19,6 @@ const DragonConfig=Object.freeze({
  hp:7,firstShotMs:950,hitMs:380,fallMs:450,nextShotMs:1350,
  // nextShotMs เว้นก่อนลูกถัดไป finishMs เว้นก่อนสรุปเมื่อมังกรหมดพลัง closeMs เว้นก่อนปิดหน้าสู้ เพิ่มแล้วแต่ละขั้นเริ่มช้าลง
  // restartMs เพิ่มเวลารอก่อนกลับเมนูเริ่มใหม่ speechPauseMs เพิ่มช่วงเงียบระหว่างคำถามกับสถานะที่อ่านออกเสียง
- finishMs:1900,closeMs:2400,restartMs:4200,speechPauseMs:450
+ // warnSeconds จำนวนวินาทีสุดท้ายต่อโจทย์ที่ส่งเสียงเตือนเบา ๆ (วินาที) เพิ่มแล้วเริ่มเตือนเร็วขึ้น ตั้งเป็นศูนย์จะไม่เตือน
+ finishMs:1900,closeMs:2400,restartMs:4200,speechPauseMs:450,warnSeconds:3
 });

@@ -19,6 +19,7 @@ function showSwordGift(){
  button(dialog,'เก็บไว้',()=>dialog.close());
  dialog.onclose=hush;
  dialog.showModal();
+ if(typeof GameSound!=='undefined')GameSound.sword();
  speak(message)
 }
 function dragonDock(disembark){
@@ -30,15 +31,18 @@ function dragonDock(disembark){
    save();hint();
    for(const heart of $('lives').children)heart.classList.add('lost');
    const defeat='เจ้าถูกมังกรพ่นไฟใส่ แพ้แล้ว! ลองใหม่อีกครั้งนะ';
-   let timer;
+   let timer,cancelDefeat=()=>{};
    function restartMenu(){
      clearTimeout(timer);
+     cancelDefeat();
      chooseLevel()
    }
    box(defeat,[['เริ่มเกมใหม่',restartMenu]]);
    gate.insertAdjacentHTML('afterbegin',DragonArt.guardian(true));
    GameSound.flame();
-   GameSound.result('defeat');
+   const delay=GameSound.queueMs?GameSound.queueMs('afterImpactMs'):0;
+   if(delay>0&&GameSound.scheduleCue)cancelDefeat=GameSound.scheduleCue(delay,()=>GameSound.result('defeat'));
+   else GameSound.result('defeat');
    speak(defeat);
    timer=setTimeout(restartMenu,DragonConfig.restartMs)
  }]]);

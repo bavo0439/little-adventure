@@ -450,6 +450,17 @@ const cannons=navalCannons.map((spec,i)=>{
 })
 const brokenSides=()=>cannons.filter(c=>!c.hp).map(c=>mounts[c.i].side)
 ended=cannons.every(c=>!c.hp)
+let resultPlayed=ended
+function resolveSound(){
+  try{if(window.frameElement?.navalSound)return window.frameElement.navalSound}catch{}
+  if(typeof GameSound!=='undefined')return GameSound
+  return null
+}
+function playSfx(fn){
+  const s=resolveSound()
+  if(!s)return
+  try{fn(s)}catch{}
+}
 function finishBattle(saveHp=false){
   if(ended)return
   ended=true
@@ -465,6 +476,7 @@ const events=[]
 const soundBank=[[],[]],soundIndex=[0,0]
 const soundRate=44100
 function prepareSounds(){
+  prepareSinkingSound()
   if(soundBank[1].length||!window.AudioContext)return
   for(const big of [0,1]){
     const len=big ? .95 : .32
@@ -481,17 +493,20 @@ function prepareSounds(){
   }
 }
 function boom(big){
-  if(!audio)return
+  const shared=resolveSound()
+  const ctx=shared?.context?.()||audio
+  if(!ctx)return
   const index=big?1:0,bank=soundBank[index]
   const sample=bank[soundIndex[index]++%bank.length]
-  if(!sample.buffer){
-    sample.buffer=audio.createBuffer(1,sample.data.length,soundRate)
+  if(!sample.buffer||sample.ctx!==ctx){
+    if(!sample.data)return
+    sample.buffer=ctx.createBuffer(1,sample.data.length,soundRate)
     sample.buffer.getChannelData(0).set(sample.data)
-    sample.data=null
+    sample.ctx=ctx
   }
   const buffer=sample.buffer
-  const src=audio.createBufferSource()
-  src.buffer=buffer;src.connect(audio.destination);src.start()
+  const src=ctx.createBufferSource()
+  src.buffer=buffer;src.connect(shared?.output?.()||ctx.destination);src.start()
 }
 function rect(g,x,y,width,height,fill,rx=14){
   return add(g,'rect',{x,y,width,height,fill,rx})
@@ -516,11 +531,13 @@ function bar(x,y,width,value,max,ui){
   textAt(ui,x,y+16,value+' / '+max,22)
 }
 function leaveClash(){
+  stopSinkingSound()
   if(navalParams.get('advanced')==='1')location.replace('../index.html'+location.search)
   else location.replace('../index.html?advanced=1&miniGames=1')
 }
 function flee(){
   if(ended||!allowFlee)return
+  stopSinkingSound()
   finishBattle()
   const scene=window.frameElement
   const remaining={navy:hp,cannons:cannons.map(c=>c.hp)}
@@ -657,6 +674,16 @@ function draw(){
       food.innerHTML=CurrencyIcons.breadSvgInner()
     }
     textAt(ui,800,396,hp?'ปืนใหญ่พังหมดแล้ว':'ชนะแล้ว กัปตัน!',48)
+    if(!resultPlayed){
+      resultPlayed=true
+      if(hp){
+        playSfx(s=>{
+          const delay=s.queueMs?s.queueMs('afterImpactMs'):0
+          if(delay>0&&s.scheduleCue)s.scheduleCue(delay,()=>{if(ended)s.result?.('defeat')})
+          else s.result?.('defeat')
+        })
+      }else playSfx(s=>s.result?.('victory'))
+    }
     if(window.frameElement?.settle){
       const scene=window.frameElement
       if(voyageResult==null)voyageResult=scene.settle(!hp,{cannons:cannons.map(c=>c.hp)})
@@ -693,10 +720,13 @@ function damage(c,amount,blast){
 }
 function answer(c,v){
   if(ended||!c.hp||c.phase!=='quiz'||v===c.miss)return
-  if(v===c.q.answer)c.phase='loaded'
-  else{
+  if(v===c.q.answer){
+    c.phase='loaded'
+    playSfx(s=>s.navalLoad?.())
+  }else{
     const second=c.miss!==null
     damage(c,10,second)
+    if(!second&&c.hp)playSfx(s=>s.answer?.(false))
     if(c.hp){
       if(second)resetQuestion(c)
       else c.miss=v
@@ -708,6 +738,7 @@ function ignite(c){
   if(ended||!c.hp||c.phase!=='loaded')return
   c.phase='burn'
   c.lit=battleTime()
+  playSfx(s=>s.navalFuse?.())
   draw()
 }
 let nextShot=Infinity
@@ -807,6 +838,35 @@ function paintWreck(p){
   }
   ink.restore()
 }
+let sinkingSound=null,sinkingPrepared=false
+function prepareSinkingSound(){
+  if(sinkingPrepared)return
+  sinkingPrepared=true
+  playSfx(s=>s.preload?.('navySinking',true))
+}
+function stopSinkingSound(){
+  sinkingSound?.stop?.()
+  sinkingSound=null
+}
+function syncSinkingSound(now){
+  if(sinkAt===null||!wreckVisible||document.hidden||pausedAt!==null){
+    stopSinkingSound()
+    return
+  }
+  const elapsedSec=Math.max(0,(now-sinkAt)/1000)
+  if(elapsedSec>=NavalConfig.sinkingMs/1000-.15){
+    stopSinkingSound()
+    return
+  }
+  if(!sinkingSound){
+    sinkingSound=resolveSound()?.playClip?.('navySinking',elapsedSec)||null
+  }
+}
+document.addEventListener?.('visibilitychange',()=>{
+  if(document.hidden)stopSinkingSound()
+  else if(sinkAt!==null&&wreckVisible)syncSinkingSound(battleTime())
+})
+window.addEventListener?.('pagehide',stopSinkingSound)
 function update(now){
   if(pausedAt!==null){requestAnimationFrame(update);return}
   now-=pausedDuration
@@ -823,11 +883,12 @@ function update(now){
       document.querySelector('.hullWash').style.display='none'
       document.getElementById('washStrip').style.display='none'
       document.getElementById('wreck').setAttribute('display','inline')
-      boom(true)
+      syncSinkingSound(now)
     }
     beginEffects()
     paintWreck(Math.min(p,1))
     if(p>=1){
+      stopSinkingSound()
       sinkAt=null
       surface.style.display='none'
       draw()
@@ -874,6 +935,7 @@ function update(now){
           guns[e.to](true)
           if(!hp){
             finishBattle(true)
+            prepareSinkingSound()
             sinkAt=now+NavalConfig.impactMs
           }
           events.push({start:now,point,amount:e.c.damage})

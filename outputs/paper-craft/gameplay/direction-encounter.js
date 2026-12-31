@@ -27,6 +27,7 @@ function directionEncounter(island,monster,disembark){
      if(!attempt.retry){
        attempt.retry=true
        save()
+       if(typeof GameSound!=='undefined'&&GameSound.queueMs)attempt.delayReadMs=GameSound.queueMs('afterWrongMs')
        return ask()
      }
    }
@@ -59,8 +60,19 @@ function showCompassGift(disembark){
  dialog.append(title)
  block(dialog,'coinTotal','สะสมแล้ว '+state.compasses+' ชิ้น')
  button(dialog,'เก็บไว้',()=>dialog.close())
- dialog.onclose=()=>{hush();disembark()}
+ let cancelCoin=()=>{},cancelSpeak=()=>{}
+ dialog.onclose=()=>{cancelCoin();cancelSpeak();hush();disembark()}
  dialog.showModal()
- GameSound.coin()
- speak('เจ้าตอบถูกตั้งแต่ครั้งแรก รับเข็มทิศไป'+(VoyageConfig.firstTryCompasses===1?'หนึ่ง':VoyageConfig.firstTryCompasses)+'ชิ้น')
+ const line='เจ้าตอบถูกตั้งแต่ครั้งแรก รับเข็มทิศไป'+(VoyageConfig.firstTryCompasses===1?'หนึ่ง':VoyageConfig.firstTryCompasses)+'ชิ้น'
+ const speakGift=()=>{if(dialog.open)speak(line)}
+ const playCoin=()=>{
+   if(!dialog.open)return
+   GameSound.coin()
+   const coinDelay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterCoinMs'):0
+   if(coinDelay>0&&typeof GameSound!=='undefined'&&GameSound.scheduleCue)cancelSpeak=GameSound.scheduleCue(coinDelay,speakGift)
+   else speakGift()
+ }
+ const delay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterCorrectMs'):0
+ if(delay>0&&typeof GameSound!=='undefined'&&GameSound.scheduleCue)cancelCoin=GameSound.scheduleCue(delay,playCoin)
+ else playCoin()
 }

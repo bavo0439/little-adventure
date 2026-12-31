@@ -94,6 +94,10 @@
 #gate .topBoard svg{width:48%;height:clamp(145px,27dvh,290px)}
 #gate .topBoard svg:only-of-type{width:100%}
 #gate .topBoard .foldLegend{flex-basis:100%;font-size:14px}
+#gate .waterReplay .answers{width:100%;gap:5px}
+#gate .waterReplay .imageChoice:only-child{grid-column:1/-1}
+#gate .waterReplay .imageChoice.waterCorrect{background:#dcf5ef;border-color:#147b71}
+#gate .waterReplay .imageChoice:only-child svg{max-height:26dvh}
 /* Give wide diagrams two columns even in landscape and on the cube screen. */
 #gate.lesson .answers:has(.imageChoice.wideChoice){grid-template-columns:repeat(2,minmax(0,1fr))}
 #gate .answers .imageChoice:not(.observerChoice,.cubeChoice) .quizGlyph{width:100%;max-width:100%}

@@ -1,5 +1,17 @@
 window.MerchantChase = function (main, returnToMenu, openRaid, options) {
   const config = MerchantRaidConfig.CHASE;
+  function resolveSound() {
+    try {
+      if (window.frameElement && window.frameElement.raidSound) return window.frameElement.raidSound;
+    } catch {}
+    if (typeof GameSound !== 'undefined') return GameSound;
+    return null;
+  }
+  function playSfx(fn) {
+    const s = resolveSound();
+    if (!s) return;
+    try { fn(s); } catch {}
+  }
 
   document.querySelector('.mrSubtitle').textContent =
     `${config.seconds} วินาที · ตอบถูก ${config.goal} ครั้ง`;
@@ -256,12 +268,17 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) drawAlongside();
       else timer = setTimeout(drawAlongside, config.turnMs);
       order.textContent = 'ตามทันแล้ว!';
-      const go = button('ไปเอาสินค้ากัน', openRaid);
+      playSfx(s => s.result?.('victory'));
+      const go = button('ไปเอาสินค้ากัน', () => {
+        playSfx(s => s.stopMusic?.());
+        openRaid();
+      });
       go.className = 'mrBtn mrBtnSail mcGo';
       go.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="-32 -24 64 48"><use href="#shipEmblem"/></svg>');
     } else {
       clock.textContent = '0 วิ';
       keys.hidden = true;
+      playSfx(s => s.result?.('defeat'));
       if (options && typeof options.onTimeout === 'function') {
         options.onTimeout();
         return;
@@ -285,7 +302,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
       arrow.classList.remove('wiggle','point');
     }
     el.classList.add(correct ? 'hit' : 'miss');
-    GameSound.answer(correct);
+    playSfx(s => s.answer?.(correct));
     escape();
     replay.disabled = true;
     timer = setTimeout(() => follow(dir, el, correct), config.turnMs);
@@ -298,7 +315,7 @@ window.MerchantChase = function (main, returnToMenu, openRaid, options) {
     timer = setTimeout(() => {
       if (course.classList.contains('grounded')) {
         course.classList.add('stuck');
-        GameSound.hookSplash();
+        playSfx(s => s.hookSplash?.());
         timer = setTimeout(resume, config.sandMs);
       } else resume();
     }, config.turnMs);

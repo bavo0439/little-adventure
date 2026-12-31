@@ -1,5 +1,5 @@
-// GAME_VERSION คือป้ายรุ่นที่หน้าเกมและเมนู Advanced แสดง (ข้อความ ไม่มีหน่วย) เปลี่ยนเพื่อระบุรุ่นใหม่ ไม่ได้ย้ายข้อมูลเซฟ
-const GAME_VERSION='1.21';
+// GAME_VERSION คือหมายเลขรุ่นที่หน้าเกมและเมนู Advanced แสดง (ข้อความ ไม่มีหน่วย) เปลี่ยนเพื่อระบุรุ่นใหม่ ไม่ได้ย้ายข้อมูลเซฟ
+const GAME_VERSION='1.22';
 // CHEST_SIZE จำนวนข้อเต็มต่อหีบ เพิ่มแล้วต้องตอบมากขึ้นจึงเปิดได้ และต้องถูกครบทุกข้อจึงได้เหรียญ
 const CHEST_SIZE=5;
 // Food is stored in tenths. Distance is measured in map units.

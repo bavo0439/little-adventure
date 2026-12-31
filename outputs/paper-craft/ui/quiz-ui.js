@@ -26,7 +26,7 @@ function renderQuestionPicture(parent,q){
 }
 function hasImageChoices(q){return !!(q.images||diagramArt(q))}
 function speakQuestion(q,prompt,choices,fairy=null,done=null){
- speak(prompt,hasImageChoices(q)?[]:choices,fairy,done,q.commaPause)
+ speak(prompt,hasImageChoices(q)?[]:choices,fairy,done,q.commaPause,'question')
 }
 function renderChoice(b,q,a,i){
    const badge=document.createElement('span');
@@ -84,15 +84,17 @@ function present(q,label,finish,required=null,teacher=null,chest=null,onBack=nul
  quizPicture(gate,q.memory,q.skill,q.referenceIcons);
  button(gate,'จำได้แล้ว',reveal);
  if(onBack)menuBack(onBack);
- speak(memo+'นะ',[],chest?chestFairy(gate,'quiz'):null);
+ speak(memo+'นะ',[],chest?chestFairy(gate,'quiz'):null,null,null,'question');
  memoryTimer=setTimeout(reveal,QuestionConfig.memory.baseMs-q.level*QuestionConfig.memory.perLevelMs)
 }
 
+const waterChoiceOrder=new WeakMap()
 function quiz(q,label,finish,required=null,chest=null){
  const isChest=required!==null;
  const retryable=isChest&&chest&&hasImageChoices(q);
  let retry=retryable&&chest.imageRetry?.index===chest.count?chest.imageRetry:null;
  const a=retry?.order??q.choiceOrder??shuffle(q.a);
+ if(q.waterLevel)waterChoiceOrder.set(q,a);
  let mark=null,chosen=-1;
  const prompt=q.exactPicture?q.q+' เลือกภาพที่ตรงทุกรายละเอียด':q.q;
  box(prompt,[]);
@@ -115,7 +117,7 @@ function quiz(q,label,finish,required=null,chest=null){
  let reading=false,helper;
  const startReading=isChest?chestReading(chest,'question'+chest?.count,read):null;
  if(!isChest){
-   if(q.listening)add('ฟังเรื่องซ้ำ',()=>speak(q.story));
+   if(q.listening)add('ฟังเรื่องซ้ำ',()=>speak(q.story,[],null,null,null,'question'));
    add(q.listening?'ฟังคำถาม':'ฟัง',()=>read())
  }
  if(q.id&&!(isChest&&q.story)){
@@ -124,34 +126,42 @@ function quiz(q,label,finish,required=null,chest=null){
      const help=block(gate,q.story?'help story':'help',msg);helper.after(help);speak(msg,[],fairy);helper.disabled=true
    })
  }
+ const playStamp=()=>{
+   if(reading||(typeof isSpeaking==='function'&&isSpeaking())||(typeof Advanced!=='undefined'&&Advanced.active))return;
+   if(typeof GameSound!=='undefined')GameSound.quizStamp?.()
+ };
  const marks=(isChest?Object.keys(chestMarks):[]).map(m=>{
- const b=add(m,()=>{mark=m;paint()});b.className='symbol';b.setAttribute('aria-label',markName(m));
+ const b=add(m,()=>{const changed=mark!==m;mark=m;paint();if(changed)playStamp()});b.className='symbol';b.setAttribute('aria-label',markName(m));
  b.onpointerdown=e=>{
  if(!e.isPrimary)return;
  const previousMark=mark;
  b.onpointercancel=()=>{mark=previousMark;paint()};
- b.setPointerCapture(e.pointerId);mark=m;paint();
+ b.setPointerCapture(e.pointerId);const changed=mark!==m;mark=m;paint();if(changed)playStamp();
  const g=document.createElement('span');g.textContent=m;g.style.cssText='position:fixed;pointer-events:none;font-size:38px;color:#c33;transform:translate(-50%,-50%)';gate.append(g);
  b.onpointermove=v=>{g.style.left=v.clientX+'px';g.style.top=v.clientY+'px'};b.onpointermove(e);
  b.onlostpointercapture=()=>{g.remove();b.onpointermove=null};
- b.onpointerup=v=>{const j=choices.indexOf(document.elementFromPoint(v.clientX,v.clientY));if(j>=0&&!choices[j].disabled)chosen=j;paint()}
+ b.onpointerup=v=>{const j=choices.indexOf(document.elementFromPoint(v.clientX,v.clientY));const changedChoice=j>=0&&!choices[j].disabled&&chosen!==j;if(j>=0&&!choices[j].disabled)chosen=j;paint();if(changedChoice)playStamp()}
  };return b});
  const grid=document.createElement('div');grid.className='answers';gate.append(grid);
- const choices=a.map((v,i)=>{const b=add('',()=>{chosen=i;paint()});grid.append(b);return b});
+ const choices=a.map((v,i)=>{const b=add('',()=>{const changed=!b.disabled&&chosen!==i;chosen=i;paint();if(changed)playStamp()});grid.append(b);return b});
  const submit=add('ตรวจคำตอบ',()=>{
    if(chosen<0||(isChest&&!mark))return;
    const {ok,correct,answerOK,markOK}=QuestionEngine.grade(q,a[chosen],mark,required);
-   if(isChest)GameSound.answer(ok);
+   hush();
+   if(typeof GameSound!=='undefined')GameSound.answer(ok);
    if(retryable&&markOK&&!answerOK&&!retry){
      retry=chest.imageRetry={index:chest.count,order:a,wrong:chosen};
      mark=null;chosen=-1;save();paint();
      const msg='ลองเลือกคำตอบใหม่อีกครั้ง';
      const note=block(gate,'topic',msg);
-     grid.before(note);speak(msg,[],fairy);
+     grid.before(note);
+     const delay=typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterWrongMs'):0;
+     if(delay>0&&typeof speakAfter==='function')speakAfter(delay,()=>speak(msg,[],fairy));
+     else speak(msg,[],fairy);
      return
    }
    if(retry)delete chest.imageRetry;
-   hush();gate.close();finish(ok,correct,answerOK,markOK)
+   gate.close();finish(ok,correct,answerOK,markOK)
  });
  function paint(){
  marks.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mark)));
@@ -176,5 +186,9 @@ function quiz(q,label,finish,required=null,chest=null){
    submit.disabled=busy||chosen<0||!mark
  });
  else if(q.listening&&q.part===1)speakQuestion(q,q.story+' ... '+q.q,a);
- else read()
+ else if(q.delayReadMs>0&&typeof speakAfter==='function'){
+   const delay=q.delayReadMs;
+   delete q.delayReadMs;
+   speakAfter(delay,()=>read())
+ }else read()
 }

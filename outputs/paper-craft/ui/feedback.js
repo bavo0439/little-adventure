@@ -1,6 +1,7 @@
 function feedbackCard(text,actions,q,answerOK,earned,markOK){
  if(markOK===false)return box(text,actions);
- if(markOK===true&&!answerOK&&hasImageChoices(q)){
+ const showWater=answerOK===false&&q.waterLevel&&WaterLevelArt.canAnimate(q);
+ if(!showWater&&markOK===true&&!answerOK&&hasImageChoices(q)){
    box(text,actions);
    const picture=block(gate,'quizGlyph','');
    picture.style.cssText='width:min(52vw,32dvh,210px);max-width:none;margin:10px auto';
@@ -13,10 +14,12 @@ function feedbackCard(text,actions,q,answerOK,earned,markOK){
    gate.querySelector('p').after(picture);
    return
  }
- if(q.foldSymmetry||q.analogy||q.waterLevel)text=text.replace(/^คำตอบคือ [^\n]*/,'คำตอบคือภาพนี้');
+ const order=showWater&&(waterChoiceOrder.get(q)??q.choiceOrder??q.a);
+ if(showWater)text=text.replace(/^คำตอบคือ[^\n]*/,'คำตอบคือข้อ '+'กขคง'[order.indexOf(q.a[q.k])]);
+ else if(q.foldSymmetry||q.analogy||q.waterLevel)text=text.replace(/^คำตอบคือ [^\n]*/,'คำตอบคือภาพนี้');
  box(text,actions);
  if(q.waterLevel){
-   gate.querySelector('p').after(WaterLevelArt.render(gate,q))
+   gate.querySelector('p').after(showWater?WaterLevelArt.animate(gate,q,order):WaterLevelArt.render(gate,q))
  }else if(q.analogy){
    gate.querySelector('p').after(AnalogyArt.render(gate,q,true))
  }else if(q.clock&&!q.numericHours){
