@@ -172,6 +172,8 @@ const PirateMirror=(()=>{
    const norm=LittleHero.normalizeLook(look);
    el.setAttribute('data-outfit',norm.outfit);
    el.setAttribute('data-hat',norm.hat);
+   el.setAttribute('data-weapon',norm.weapon);
+   el.setAttribute('data-boots',norm.boots);
    host.innerHTML=heroContent(norm,prefix,opts);
    return true;
  }

@@ -36,11 +36,20 @@ const SaveManager=(()=>{
      return {ok:false,reason:'corrupt',message:'อ่านเซฟเกมหลักไม่ได้ จึงไม่แก้ไขเพื่อป้องกันข้อมูลเสียหาย',error}
    }
  }
- function patchMainBalances(values){
+ function patchMainBalances(values,gear={}){
    const current=readMainBalances()
    if(!current.ok)return current
    try{
      const next=CurrencyManager.withBalances(current.data,values)
+     if(Object.keys(gear).length){
+       const wardrobe=PirateShopEngine.getWardrobe(current.data)
+       for(const [slot,id] of Object.entries(gear)){
+         if(!PirateShopEngine.getItem(slot,id))return {ok:false,reason:'gear',message:'ไม่พบของที่เลือก กรุณาเลือกใหม่'}
+         if(!wardrobe.owned[slot].includes(id))wardrobe.owned[slot].push(id)
+         wardrobe.equipped[slot]=id
+       }
+       next.wardrobe=wardrobe
+     }
      localStorage.setItem(mainSaveKey,JSON.stringify(next))
      return {ok:true,message:'บันทึกยอดลงเซฟเกมหลักแล้ว',balances:CurrencyManager.snapshot(next)}
    }catch(error){

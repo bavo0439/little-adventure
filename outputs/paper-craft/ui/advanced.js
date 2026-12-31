@@ -53,10 +53,10 @@ const Advanced=(()=>{
      location.href='minigames/merchant-chase.html?advanced=1&miniGames=1'+origin(from,demo)
    });
    button(list,'🔑 เขาวงกตสมบัติมังกร',()=>{
-     location.href='minigames/dragon-maze.html?advanced=1&miniGames=1'+origin(from,demo)
+     location.href=(typeof PirateShopEngine==='undefined'?url=>url:PirateShopEngine.sceneUrl)('minigames/dragon-maze.html?advanced=1&miniGames=1'+origin(from,demo))
    });
    const dive=button(list,'ดำน้ำล่าสมบัติ',()=>{
-     location.href='minigames/treasure-dive.html?advanced=1&miniGames=1'+origin(from,demo)
+     location.href=(typeof PirateShopEngine==='undefined'?url=>url:PirateShopEngine.sceneUrl)('minigames/treasure-dive.html?advanced=1&miniGames=1'+origin(from,demo))
    });
    const mask=$('diveBtn')?.querySelector('svg')?.cloneNode(true);
    if(mask){
@@ -67,8 +67,46 @@ const Advanced=(()=>{
    menuBack(home)
  }
  const rewards=AdvancedRewards;
- // Keep the Advanced wallet and unclaimed items in one isolated write.
+ // Keep the Advanced wallet, unclaimed items, and test pirate wardrobe in one isolated write.
  const rewardKey='little-adventure.advanced.rewards.v1';
+ function readRewardWallet(){
+   const previous=localStorage.getItem(rewardKey);
+   const wallet=previous===null?{gold:UiConfig.advancedStartingGold,items:{}}:JSON.parse(previous);
+   const valid=n=>Number.isSafeInteger(n)&&n>=0;
+   if(!valid(wallet.gold)||!wallet.items||wallet.items.constructor!==Object||
+      !Object.values(wallet.items).every(valid))throw Error();
+   return {previous,wallet};
+ }
+ function pirateStore(){
+   let previous=null,wallet=null;
+   function read(){
+     try{
+       const loaded=readRewardWallet();
+       previous=loaded.previous;
+       wallet=loaded.wallet;
+       return {
+         ok:true,
+         data:{coins:wallet.gold,wardrobe:wallet.wardrobe}
+       };
+     }catch{
+       return {ok:false,reason:'read-failed'};
+     }
+   }
+   function write(next){
+     try{
+       if(localStorage.getItem(rewardKey)!==previous)return false;
+       const nextWallet={...wallet,gold:next.coins,items:{...wallet.items},wardrobe:next.wardrobe};
+       const raw=JSON.stringify(nextWallet);
+       localStorage.setItem(rewardKey,raw);
+       previous=raw;
+       wallet=nextWallet;
+       return true;
+     }catch{
+       return false;
+     }
+   }
+   return {read,write,label:'ทองทดสอบ'};
+ }
  function rewardExchange(chest=false,selected=null,message=''){
    box(chest?'หีบสมบัติ':'แลกรางวัล',[]);
    gate.classList.add('book');
@@ -76,11 +114,7 @@ const Advanced=(()=>{
    menuBack(back);
    let wallet,previous;
    try{
-     previous=localStorage.getItem(rewardKey);
-     wallet=previous===null?{gold:UiConfig.advancedStartingGold,items:{}}:JSON.parse(previous);
-     const valid=n=>Number.isSafeInteger(n)&&n>=0;
-     if(!valid(wallet.gold)||!wallet.items||wallet.items.constructor!==Object||
-        !Object.values(wallet.items).every(valid))throw Error();
+     ({previous,wallet}=readRewardWallet());
    }catch{
      block(gate,'total','อ่านข้อมูลรางวัลไม่ได้ กรุณาลองใหม่');
      return
@@ -138,7 +172,7 @@ const Advanced=(()=>{
    summary.setAttribute('aria-live','polite');
    const confirm=button(panel,'',()=>{
      if(qty<1||qty>limit)return;
-     const next={gold:chest?gold:gold-price*qty,items:{...items,[id]:available+(chest?-qty:qty)}};
+     const next={...wallet,gold:chest?gold:gold-price*qty,items:{...items,[id]:available+(chest?-qty:qty)}};
      try{
        if(localStorage.getItem(rewardKey)!==previous){
          rewardExchange(chest,null,'ยอดเปลี่ยนแล้ว กรุณาเลือกใหม่');
@@ -183,6 +217,7 @@ const Advanced=(()=>{
    }
    refreshFps();
    button(list,'ทดสอบเปิดหีบสมบัติ',chestMenu);
+   if(from==='map')Offline.panel({reloadOnly:true});
    menuBack(close)
  }
  function masterButton(parent,id,status,refresh){
@@ -466,5 +501,5 @@ const Advanced=(()=>{
    init();
    chestRun(chestMenu)
  }
- return {active,home,miniGames,open,shortcut,restore,fromBoss}
+ return {active,home,miniGames,open,shortcut,restore,fromBoss,pirateStore}
 })();

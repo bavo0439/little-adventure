@@ -14,11 +14,10 @@ async function prepareTreasureDive(){
   image.addEventListener('error',reject,{once:true});
  });
 
- // เก็บแนวคางจาก Dragon Fight แล้วตัดหมวกและผ้าโพกเฉพาะฉากนี้
- const parts=document.createElementNS('http://www.w3.org/2000/svg','g');
- parts.innerHTML=LittleHero.armed('diving').replaceAll('href="art/','href="../art/');
- const clip=parts.querySelector('#divingFace');
- el('portrait').append(clip,clip.nextElementSibling);
+ // Keep the mask and rotating limbs separate from the equipped outfit.
+ const costume=LittleHero.diving();
+ el('portrait').innerHTML=costume.head;
+ el('diveOutfit').innerHTML=costume.body;
 
  const stroke=(node,angles,offset=0)=>{
   if(reduced)return;
@@ -700,6 +699,6 @@ async function prepareTreasureDive(){
   loader.addEventListener('error',reject,{once:true});
   loader.src=href;
  });
- await Promise.all([loadingVisible,chestReady,...Array.from(document.querySelectorAll('#boat image,#portrait image'),waitForImage)]);
+ await Promise.all([loadingVisible,chestReady,...Array.from(document.querySelectorAll('#boat image,#portrait image,#diveOutfit image'),waitForImage)]);
  return startRound;
 }

@@ -42,7 +42,7 @@ const FishingArt=(()=>{
  // Keep the map's SVG identifiers and movement independent of the fishing scene.
  function boat(){
   const ship=pirateShip.replaceAll('id="','id="fishing-').replaceAll('#shipEmblem','#fishing-shipEmblem')
-  return `<svg viewBox="0 0 360 220" aria-hidden="true">
+  return `<svg viewBox="0 0 360 220" overflow="visible" aria-hidden="true">
    <g transform="translate(118 204) scale(.9)">${ship}</g>
    <g class="fisher">
    <g transform="translate(124 40) scale(.19)">${LittleHero.armed('fishingCaptain')}</g>

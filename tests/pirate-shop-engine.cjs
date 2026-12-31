@@ -31,6 +31,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   const warnings=[];
   const dom={
     coinCount:{textContent:''},
+    armedKid:{innerHTML:''},
     walkingKid:{innerHTML:'',attrs:{},setAttribute(k,v){this.attrs[k]=v;}}
   };
   const ctx={
@@ -42,8 +43,11 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
     state:JSON.parse(JSON.stringify(initial)),
     console:{error:(msg,err)=>warnings.push({msg,err})},
     document:{
-      getElementById(id){return id==='coinCount'?dom.coinCount:null;},
-      querySelector(sel){return sel==='#kid .walkingKid'?dom.walkingKid:null;},
+      getElementById(id){
+        if(id==='kid')return {querySelector:sel=>dom[sel.slice(1)]};
+        return id==='coinCount'?dom.coinCount:null;
+      },
+      querySelector(){return null;},
       createElement(){return {setAttribute(){},id:'',textContent:''};},
       body:{append(){}}
     },
@@ -81,7 +85,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
 {
   const {ctx}=makeEnv({initial:baseSave({coins:345})});
   const w=ctx.PirateShopEngine.getWardrobe();
-  same(w.equipped,{outfit:'deckhand',hat:'none'});
+  same(w.equipped,{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
   same(w.owned.outfit,['deckhand']);
   same(w.owned.hat,['none']);
   assert.equal(ctx.state.coins,345);
@@ -96,7 +100,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   assert.equal(r1.ok,true);
   assert.equal(r1.debited,200);
   assert.equal(ctx.state.coins,400);
-  same(ctx.state.wardrobe.equipped,{outfit:'deckhand',hat:'legend'});
+  same(ctx.state.wardrobe.equipped,{outfit:'deckhand',hat:'legend',weapon:'none',boots:'deckhand'});
   same(ctx.state.wardrobe.owned.hat,['none','legend']);
   assert.equal(dom.coinCount.textContent,'400');
   assert.equal(dom.walkingKid.attrs['data-hat'],'legend');
@@ -105,7 +109,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   // Verify persisted atomically in storage.
   const saved=JSON.parse(storage.get('pirate-paper-v3'));
   assert.equal(saved.coins,400);
-  same(saved.wardrobe.equipped,{outfit:'deckhand',hat:'legend'});
+  same(saved.wardrobe.equipped,{outfit:'deckhand',hat:'legend',weapon:'none',boots:'deckhand'});
 
   // Duplicate purchase rejected without deducting gold.
   const dup=ctx.PirateShopEngine.purchaseItem('hat','legend');
@@ -117,7 +121,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   const r2=ctx.PirateShopEngine.purchaseItem('outfit','legend');
   assert.equal(r2.ok,true);
   assert.equal(ctx.state.coins,0);
-  same(ctx.state.wardrobe.equipped,{outfit:'legend',hat:'legend'});
+  same(ctx.state.wardrobe.equipped,{outfit:'legend',hat:'legend',weapon:'none',boots:'deckhand'});
   assert.equal(ctx.PirateShopEngine.isOwned('outfit','mate'),false);
   assert.equal(ctx.PirateShopEngine.isOwned('hat','mate'),false);
 }
@@ -143,7 +147,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   // Remove hat -> free
   const rem=ctx.PirateShopEngine.removeHat();
   assert.equal(rem.ok,true);
-  same(ctx.state.wardrobe.equipped,{outfit:'deckhand',hat:'none'});
+  same(ctx.state.wardrobe.equipped,{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
   assert.equal(ctx.state.coins,100);
   // Re-equip owned hat -> free
   const eq=ctx.PirateShopEngine.equipItem('hat','mate');
@@ -166,7 +170,7 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   assert.equal(res.reason,'save-failed');
   assert.equal(ctx.state.coins,300);
   assert.equal(ctx.PirateShopEngine.isOwned('outfit','captain'),false);
-  same(ctx.PirateShopEngine.getEquipped(),{outfit:'deckhand',hat:'none'});
+  same(ctx.PirateShopEngine.getEquipped(),{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
   assert.equal(storage.get('pirate-paper-v3'),before);
   assert.equal(warnings.length,1);
 }
@@ -178,12 +182,12 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   const p0=ctx.PirateShopEngine.createPreview();
   const p1=ctx.PirateShopEngine.setPreviewItem(p0,'outfit','legend');
   const p2=ctx.PirateShopEngine.setPreviewItem(p1,'hat','mate');
-  same(p0,{outfit:'deckhand',hat:'none'});
-  same(p2,{outfit:'legend',hat:'mate'});
+  same(p0,{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
+  same(p2,{outfit:'legend',hat:'mate',weapon:'none',boots:'deckhand'});
   const summary=ctx.PirateShopEngine.previewSummary(p2);
   assert.equal(summary.totalPrice,450);
   assert.equal(summary.canAffordAll,false);
-  same(ctx.PirateShopEngine.getEquipped(),{outfit:'deckhand',hat:'none'});
+  same(ctx.PirateShopEngine.getEquipped(),{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
   assert.equal(ctx.state.coins,120);
   assert.equal(writes,0);
 }
@@ -213,6 +217,45 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
   assert(cap.includes('captain-slim.png'));
   assert(ctx.LittleHero.hatThumbnail('none')===null);
   assert(ctx.LittleHero.hatThumbnail('legend').endsWith('legend-floating.png'));
+}
+
+// The hero is detached from document while sailing. Exercise mixed pairs and hat removal.
+{
+  const {ctx,dom}=makeEnv();
+  const {LittleHero:hero,PirateShopEngine:shop}=ctx;
+  for(const outfit of hero.OUTFITS)for(const hat of hero.HATS){
+    ctx.state.wardrobe={owned:{outfit:[outfit],hat:[hat]},equipped:{outfit,hat}};
+    assert(shop.refreshHero());
+    const dive=hero.diving();
+    for(const svg of [dom.armedKid.innerHTML,dom.walkingKid.innerHTML,hero.fallen(),dive.head]){
+      assert(svg.includes('data-outfit="'+outfit+'" data-hat="'+hat+'"'));
+      assert.equal(svg.includes('legend-full.png'),hat==='legend');
+      assert.equal(svg.includes('captain-front.png'),hat==='captain');
+      assert.equal(svg.includes('mate-fitted.png'),hat==='mate');
+    }
+    assert(dive.body.includes('../art/pirate-shop/outfit-'+outfit+'.png'));
+    assert(dom.armedKid.innerHTML.includes('class="bladeHand"'));
+    assert.equal(shop.sceneUrl('game?mapDive=1'),'game?mapDive=1&outfit='+outfit+'&hat='+hat);
+  }
+  ctx.Advanced.active=true;
+  ctx.Advanced.pirateStore=()=>({read:()=>({ok:true,data:{}})});
+  same(shop.sceneLook(),{outfit:'deckhand',hat:'none',weapon:'none',boots:'deckhand'});
+}
+
+{
+ const {ctx}=makeEnv(), shop=ctx.PirateShopEngine;
+ ctx.state.wardrobe={owned:{hat:['mate']},equipped:{hat:'mate'}};
+ assert(!shop.getItem('weapon','captain'));
+ assert(shop.purchaseItem('weapon','legend').ok);
+ assert(shop.purchaseItem('boots','captain').ok);
+ assert.equal(ctx.state.coins,200);
+ same(shop.getEquipped(),{outfit:'deckhand',hat:'mate',weapon:'legend',boots:'captain'});
+ const view=ctx.LittleHero.walking(shop.getEquipped());
+ for(const file of ['weapons/legend-back','weapons/hand-front','boots/captain-left','boots/captain-right'])assert(view.includes(file));
+ assert(shop.equipItem('weapon','none').ok);
+ assert(shop.equipItem('boots','deckhand').ok);
+ assert(!ctx.LittleHero.walking(shop.getEquipped()).includes('weapons/'));
+ assert.equal(ctx.state.coins,200);
 }
 
 console.log('Pirate shop config, atomic purchase, equip, failure rollback, preview isolation, Advanced guard and hero renderer OK');

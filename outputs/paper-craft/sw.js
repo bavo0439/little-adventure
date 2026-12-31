@@ -6,14 +6,22 @@ const index=address('index.html');
 const naval=address('naval/index.html');
 const meta=address('.offline-state');
 const pirateShopAssets=[
+ 'weapons/hand-front','boots/solo-deckhand',
+ ...['wooden','cutlass','legend'].flatMap(id=>['weapons/solo-'+id,...['back','shadow','guard-front'].map(part=>'weapons/'+id+'-'+part)]),
+ ...['mate','captain','legend'].flatMap(id=>['boots/solo-'+id,...['left','right','shadow'].map(part=>'boots/'+id+'-'+part)]),
  'base-bare-head','captain-back','captain-floating','captain-front','captain-slim',
  'legend-floating','legend-full','legend-wearer','mate-fitted','mate-floating','mate-wearer',
  'outfit-captain','outfit-deckhand','outfit-legend','outfit-mate'
 ].map(name=>'art/pirate-shop/'+name+'.png');
-const extras=[...['demo.html','advanced.html','boss-demo.html',
- 'captain','captain-down','captain-sword','guardians','guardians-stop',
+const miniPages=['dragon-maze','merchant-chase','merchant-raid','treasure-dive'].map(id=>address('minigames/'+id+'.html'));
+const extras=['demo.html','advanced.html','boss-demo.html',
+ 'naval/c-pirate-hit.svg','naval/pirate-empty.png','naval/pirate-three.png','naval/torch-stick-open.png',
+ 'art/royal-navy/cutter.svg','art/royal-navy/flagship.svg',
+ ...['chocolate-cone','chocolate-donut','corn','excavator','monster-truck-box','passenger-jet','robot-kit-box','toy-target','water-slide'].map(id=>'art/redeem/'+id+'.png'),
+ ...['deck','dinghy-wash','merchant-side','raid-water','rope-ladder','variants/dinghy-a','variants/dinghy-b','variants/dinghy-c','variants/dinghy-flag'].map(id=>'minigames/merchant-raid/art/'+id+'.svg'),
+ ...['captain','captain-down','captain-sword','guardians','guardians-stop',
  'icon-192','icon-512','little-captain','skull-bay','fish-shop','food-shop'
-].map(name=>name.endsWith('.html')?name:'art/'+name+'.png'),...pirateShopAssets];
+].map(name=>'art/'+name+'.png'),...pirateShopAssets];
 
 let current,downloading;
 async function active(){
@@ -37,11 +45,21 @@ async function download(){
  const cache=await caches.open(slot);
  try{
    async function store(url){
-     const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(90000)});
+     // Safari 15 รุ่นแรกยังไม่มี AbortSignal.timeout ให้จับเวลาจนเก็บเนื้อหาเสร็จ
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),90000);
+     try{
+       return await fetchAndStore(url,controller.signal)
+     }finally{
+       clearTimeout(timer)
+     }
+   }
+   async function fetchAndStore(url,signal){
+     const response=await fetch(url,{cache:'no-store',redirect:'error',signal});
      const type=response.headers.get('Content-Type')||'';
      if(!response.ok||response.status===204||(!url.endsWith('.html')&&type.includes('text/html')))
        throw Error('Invalid game resource '+url);
-     const html=url===index||url===naval?await response.clone().text():null;
+     const html=url===index||url===naval||miniPages.includes(url)?await response.clone().text():null;
      await cache.put(url,response);
      return html
    }
@@ -49,10 +67,14 @@ async function download(){
    if(!html.includes('id="battle"')||!html.includes('href="manifest.json"'))throw Error('Missing game');
    // Read the actual entry point so both local scripts and inlined ZIP builds work.
    const files=new Set([index,...extras.map(address)]);
-   for(const [,file] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/gi)){
-     const url=address(file);
-     if(url.startsWith(root))files.add(url)
+   function addResources(page,source){
+     for(const [,file] of source.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/gi)){
+       const url=new URL(file,page).href;
+       if(url.startsWith(root))files.add(url)
+     }
    }
+   addResources(index,html);
+   for(const page of miniPages)addResources(page,await store(page));
    // Clash is a separate page. Its scripts may be inlined in the ZIP.
    const clash=await store(naval)
    const navalFiles=new Set()
@@ -72,8 +94,10 @@ async function download(){
      const progress={done:Math.min(i+6,files.size),total:files.size};
      for(const page of await self.clients.matchAll())page.postMessage({offlineProgress:progress})
    }
-   next.files.push(naval);
-   await (await caches.open(prefix)).put(meta,Response.json(next));
+   next.files.push(naval,...miniPages);
+   // Safari 15 อ่าน response.json() ได้ แต่ไม่มีเมธอด static Response.json()
+   const state=new Response(JSON.stringify(next),{headers:{'Content-Type':'application/json'}});
+   await (await caches.open(prefix)).put(meta,state);
    current=next
  }catch(error){
    await caches.delete(slot);
@@ -88,7 +112,7 @@ self.addEventListener('message',event=>{
  if(!port||!['prepare','update'].includes(event.data))return;
  event.waitUntil((async()=>{
    try{
-     if(event.data==='update'||!await complete()||!current.files.includes(naval)){
+     if(event.data==='update'||!await complete()||![naval,...miniPages].every(page=>current.files.includes(page))){
        downloading??=download().finally(()=>{downloading=null});
        await downloading
      }

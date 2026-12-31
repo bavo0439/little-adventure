@@ -1,6 +1,7 @@
 /* Pirate Shop dressing mirror dialog — matches existing .paper / .shopScreen palette */
 dialog.pirateShopScreen{
   box-sizing:border-box;
+  margin:auto;
   width:min(94vw,980px);
   max-width:980px;
   height:min(92dvh,760px);
@@ -66,6 +67,12 @@ dialog.pirateShopScreen::backdrop{
   height:24px;
   display:block;
 }
+.psCoinLabel{
+  font-size:.76rem;
+  font-weight:700;
+  color:#f5d580;
+  white-space:nowrap;
+}
 .psCloseBtn{
   appearance:none;
   width:36px;
@@ -86,6 +93,7 @@ dialog.pirateShopScreen::backdrop{
 .psCloseBtn:focus-visible{outline:3px solid #ffe07d;outline-offset:2px;}
 
 .psBody{
+  grid-template-rows:minmax(0,1fr);
   flex:1 1 auto;
   min-height:0;
   display:grid;
@@ -96,6 +104,7 @@ dialog.pirateShopScreen::backdrop{
 }
 
 .psMirrorPane{
+  overflow-y:auto;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -104,7 +113,7 @@ dialog.pirateShopScreen::backdrop{
 }
 .psMirrorWrap{
   width:100%;
-  max-width:270px;
+  max-width:min(270px,34dvh);
   margin:0 auto;
 }
 .psMirrorWrap svg.pirateMirrorSvg{
@@ -186,7 +195,16 @@ dialog.pirateShopScreen::backdrop{
 }
 .psStatus.error{color:#9d261d;}
 
+@media (min-width:760px){
+  .psMirrorPane:has(.psActionBtn:nth-child(4)){
+    gap:4px;
+  }
+  .psMirrorPane:has(.psActionBtn:nth-child(4)) .psMirrorWrap{max-width:min(230px,28dvh);}
+}
+.psSection{flex-shrink:0;}
 .psCatalogPane{
+  min-height:0;
+  overflow-y:auto;
   display:flex;
   flex-direction:column;
   gap:12px;
@@ -356,6 +374,7 @@ dialog.pirateConfirmDialog::backdrop{
     min-width:56px;
   }
   .psCoinBadge svg{width:20px;height:20px;}
+  .psCoinLabel{font-size:.68rem;}
   .psCloseBtn{width:32px;height:32px;font-size:1.2rem;}
   .psBody{
     display:flex;
@@ -366,6 +385,7 @@ dialog.pirateConfirmDialog::backdrop{
   }
   .psMirrorPane{
     flex:0 0 auto;
+    max-height:55dvh;
     display:grid;
     grid-template-columns:118px minmax(0,1fr);
     grid-template-areas:

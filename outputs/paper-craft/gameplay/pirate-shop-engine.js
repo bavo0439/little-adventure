@@ -32,10 +32,11 @@ const PirateShopEngine=(()=>{
    return listItems(slot).map(item=>item.id).filter(id=>seen.has(id));
  }
 
+ const bySlot=fn=>Object.fromEntries(slots.map(slot=>[slot,fn(slot)]));
  function cloneWardrobe(w){
    return {
-     owned:{outfit:[...w.owned.outfit],hat:[...w.owned.hat]},
-     equipped:{outfit:w.equipped.outfit,hat:w.equipped.hat}
+     owned:bySlot(slot=>[...w.owned[slot]]),
+     equipped:{...w.equipped}
    };
  }
 
@@ -44,17 +45,9 @@ const PirateShopEngine=(()=>{
    const raw=data&&typeof data==='object'&&data.wardrobe&&typeof data.wardrobe==='object'?data.wardrobe:{};
    const rawOwned=raw.owned&&typeof raw.owned==='object'?raw.owned:{};
    const rawEquipped=raw.equipped&&typeof raw.equipped==='object'?raw.equipped:{};
-   const owned={
-     outfit:uniqueValidIds('outfit',rawOwned.outfit),
-     hat:uniqueValidIds('hat',rawOwned.hat)
-   };
-   const outfit=typeof rawEquipped.outfit==='string'&&owned.outfit.includes(rawEquipped.outfit)
-     ?rawEquipped.outfit
-     :defaultLook.outfit;
-   const hat=typeof rawEquipped.hat==='string'&&owned.hat.includes(rawEquipped.hat)
-     ?rawEquipped.hat
-     :defaultLook.hat;
-   return {owned,equipped:{outfit,hat}};
+   const owned=bySlot(slot=>uniqueValidIds(slot,rawOwned[slot]));
+   const equipped=bySlot(slot=>owned[slot].includes(rawEquipped[slot])?rawEquipped[slot]:defaultLook[slot]);
+   return {owned,equipped};
  }
 
  function getEquipped(data=state){
@@ -77,21 +70,37 @@ const PirateShopEngine=(()=>{
      ||(typeof Advanced!=='undefined'&&!!Advanced.active);
  }
 
- // Updates only the in-game walking hero DOM element when present.
+ // Read only committed items, including the isolated Advanced wallet.
+ function sceneLook(data=state){
+   if(isDetached()&&typeof Advanced!=='undefined'&&Advanced.pirateStore){
+     const saved=Advanced.pirateStore().read();
+     return getEquipped(saved?.ok?saved.data:{});
+   }
+   return getEquipped(data);
+ }
+
+ function sceneUrl(url){
+   const {outfit,hat}=sceneLook();
+   return url+(url.includes('?')?'&':'?')+'outfit='+outfit+'&hat='+hat;
+ }
+
  function refreshHero(data=state){
    if(typeof document==='undefined'||typeof LittleHero==='undefined') return false;
-   const host=document.querySelector('#kid .walkingKid');
+   // The map keeps the same SVG node detached while sailing and during init.
+   const figure=typeof kid!=='undefined'?kid:document.getElementById('kid');
+   const host=figure?.querySelector('.walkingKid');
    if(!host) return false;
-   const look=getEquipped(data);
+   const look=sceneLook(data);
+   const armed=figure.querySelector('.armedKid');
+   if(armed) armed.innerHTML=LittleHero.armed('mapCaptain',look);
    host.innerHTML=LittleHero.walking(look,{prefix:'mapWalkLayered_'});
-   host.setAttribute('data-outfit',look.outfit);
-   host.setAttribute('data-hat',look.hat);
+   for(const slot of slots)host.setAttribute('data-'+slot,look[slot]);
    return true;
  }
 
  // Atomic purchase of a single item (skip-tier allowed).
  // Equips only the confirmed purchased slot immediately; never alters the other slot.
- function purchaseItem(slot,id,data=state){
+ function purchaseItem(slot,id,data=state,opts={}){
    const item=getItem(slot,id);
    const currentWardrobe=getWardrobe(data);
    const currentCoins=getCoins(data);
@@ -115,13 +124,15 @@ const PirateShopEngine=(()=>{
    const next=CurrencyManager.withBalances(data,{coins:nextCoins});
    next.wardrobe=nextWardrobe;
 
-   // Atomic write: if SaveManager.write fails (or detached/blocked), leave data untouched.
-   if(!SaveManager.write(next)){
+   const writer=typeof opts.write==='function'?opts.write:SaveManager.write;
+   const syncUI=opts.syncUI!==undefined?opts.syncUI:data===state;
+   // Atomic write: if write fails (or detached/blocked), leave data untouched.
+   if(!writer(next)){
      return {ok:false,reason:'save-failed',item,coins:currentCoins,wardrobe:currentWardrobe};
    }
    data.coins=nextCoins;
    data.wardrobe=cloneWardrobe(nextWardrobe);
-   if(typeof document!=='undefined'&&data===state){
+   if(syncUI&&typeof document!=='undefined'){
      CurrencyManager.refreshHUD();
      refreshHero(data);
    }
@@ -132,7 +143,7 @@ const PirateShopEngine=(()=>{
  }
 
  // Free equip of an already-owned item (including 'deckhand' and 'none').
- function equipItem(slot,id,data=state){
+ function equipItem(slot,id,data=state,opts={}){
    const item=getItem(slot,id);
    const currentWardrobe=getWardrobe(data);
    if(!item){
@@ -148,18 +159,20 @@ const PirateShopEngine=(()=>{
    nextWardrobe.equipped[slot]=id;
    const next={...data,wardrobe:nextWardrobe};
 
-   if(!SaveManager.write(next)){
+   const writer=typeof opts.write==='function'?opts.write:SaveManager.write;
+   const syncUI=opts.syncUI!==undefined?opts.syncUI:data===state;
+   if(!writer(next)){
      return {ok:false,reason:'save-failed',item,wardrobe:currentWardrobe};
    }
    data.wardrobe=cloneWardrobe(nextWardrobe);
-   if(typeof document!=='undefined'&&data===state){
+   if(syncUI&&typeof document!=='undefined'){
      refreshHero(data);
    }
    return {ok:true,reason:'equipped',item,wardrobe:cloneWardrobe(nextWardrobe)};
  }
 
- function removeHat(data=state){
-   return equipItem('hat','none',data);
+ function removeHat(data=state,opts={}){
+   return equipItem('hat','none',data,opts);
  }
 
  // Pure preview helpers: strictly never mutate state, coins, ownership, or saves.
@@ -168,12 +181,7 @@ const PirateShopEngine=(()=>{
  }
 
  function setPreviewItem(preview,slot,id){
-   const base=preview&&typeof preview==='object'
-     ?{
-       outfit:getItem('outfit',preview.outfit)?preview.outfit:defaultLook.outfit,
-       hat:getItem('hat',preview.hat)?preview.hat:defaultLook.hat
-     }
-     :{...defaultLook};
+   const base=bySlot(key=>getItem(key,preview?.[key])?preview[key]:defaultLook[key]);
    if(!getItem(slot,id)) return base;
    return {...base,[slot]:id};
  }
@@ -193,10 +201,7 @@ const PirateShopEngine=(()=>{
    return {
      look,
      coins,
-     ownedBySlot:{
-       outfit:wardrobe.owned.outfit.includes(look.outfit),
-       hat:wardrobe.owned.hat.includes(look.hat)
-     },
+     ownedBySlot:bySlot(slot=>wardrobe.owned[slot].includes(look[slot])),
      unowned,
      totalPrice,
      canAffordAll:coins>=totalPrice
@@ -207,6 +212,6 @@ const PirateShopEngine=(()=>{
    getItem,listItems,getWardrobe,getEquipped,isOwned,getCoins,isDetached,
    purchaseItem,equipItem,removeHat,
    createPreview,setPreviewItem,previewSummary,
-   refreshHero
+   refreshHero,sceneLook,sceneUrl
  };
 })();

@@ -186,7 +186,7 @@ const DiveSpot=(()=>{
   const localFile=location.protocol==='file:';
   if(localFile)window.addEventListener('message',connectFile);
   dialog.oncancel=e=>{e.preventDefault();if(finished)close()};
-  scene.src='minigames/treasure-dive.html'+(localFile?'?mapDive=1':'');
+  scene.src=(typeof PirateShopEngine==='undefined'?url=>url:PirateShopEngine.sceneUrl)('minigames/treasure-dive.html'+(localFile?'?mapDive=1':''));
   dialog.append(scene);
   document.body.append(dialog);
   dialog.showModal();

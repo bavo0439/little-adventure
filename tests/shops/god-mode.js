@@ -96,7 +96,18 @@ window.addEventListener('load', async () => {
     expect(getAmt('coins') === 10, 'edited coins=10');
     expect(getAmt('compasses') === 0, 'compasses floored at 0');
     expect(statusEl.dataset.kind === 'dirty', 'dirty status shown');
+    function chooseGear(screen,slot,id){
+      const menu=screen.querySelector('.godModeGear');
+      menu.open=true;
+      const select=menu.querySelector('select[name="'+slot+'"]');
+      expect(select.options.length===4 && !select.disabled,'four choices '+slot);
+      select.value=id;
+      expect(select.value===id,'valid option '+id);
+      select.dispatchEvent(new Event('change'));
+    }
+    chooseGear(dlg,'weapon','wooden');
     const beforeBack = JSON.parse(localStorage.getItem(MAIN_KEY));
+    expect(!beforeBack.wardrobe,'no auto unlock');
     expect(beforeBack.coins === 7 && beforeBack.compasses === 2, 'edits must not auto-save before Save click');
     backBtn.click();
     await new Promise(r => setTimeout(r, 30));
@@ -145,6 +156,23 @@ window.addEventListener('load', async () => {
     await clickBackAndWait(fDlg);
     expect(!fDlg.open, 'fDlg closed');
 
+    godBtn.click();
+    const gearDlg=document.querySelector('dialog.godMode[open]');
+    const look={outfit:'mate',hat:'captain',weapon:'legend',boots:'captain'};
+    for(const [slot,id] of Object.entries(look))chooseGear(gearDlg,slot,id);
+    const latest=JSON.parse(localStorage.getItem(MAIN_KEY));
+    latest.coins=47;
+    latest.wardrobe={owned:{boots:['mate']}};
+    localStorage.setItem(MAIN_KEY,JSON.stringify(latest));
+    gearDlg.querySelector('.godModeSaveBtn').click();
+    const granted=JSON.parse(localStorage.getItem(MAIN_KEY));
+    expect(granted.coins===47 && granted.wardrobe.owned.boots.includes('mate'),'preserve gold and ownership');
+    for(const [slot,id] of Object.entries(look))expect(PirateShopEngine.getEquipped(granted)[slot]===id,'equip '+slot);
+    expect(!granted.wardrobe.owned.weapon.includes('wooden'),'Back discards');
+    chooseGear(gearDlg,'weapon','none');
+    gearDlg.querySelector('.godModeSaveBtn').click();
+    expect(JSON.parse(localStorage.getItem(MAIN_KEY)).wardrobe.equipped.weapon==='none','remove sword');
+    await clickBackAndWait(gearDlg);
     // 7. Missing save error handling (query last dialog if previous closed asynchronously)
     localStorage.removeItem(MAIN_KEY);
     godBtn.click();

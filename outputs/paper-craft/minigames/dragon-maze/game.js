@@ -34,11 +34,14 @@ async function prepareDragonMaze(){
  // LittleHero uses image paths relative to the main game page.
  const hero=board.querySelector('.duelCaptain');
  hero.innerHTML=LittleHero.armed('duelCaptain').replaceAll('href="art/','href="../art/');
- const captain=new Image();
- captain.src=hero.querySelector('image').getAttribute('href');
+ const layers=new Set(Array.from(hero.querySelectorAll('image'),image=>image.getAttribute('href')));
  TreasureArt.setMap(el('closedChest'),false);
  TreasureArt.setMap(el('openChest'),true);
- await captain.decode();
+ await Promise.all(Array.from(layers,href=>{
+  const image=new Image();
+  image.src=href;
+  return image.decode();
+ }));
 
  function newMaze(){
   const saved=voyage?.progress.board;

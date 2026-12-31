@@ -20,6 +20,7 @@ window.addEventListener('load', () => {
       click('compasses', 'plus', 4);
       click('fish', 'minus', 6);
       click('food', 'plus', 2);
+      d.querySelector('.godModeGear select[name="weapon"]').value='cutlass';
       d.querySelector('.godModeSaveBtn').click();
       location.replace(location.pathname);
       return;
@@ -32,7 +33,8 @@ window.addEventListener('load', () => {
     expect(coin === '12', 'HUD coin expected 12 got ' + coin);
     expect(comp === '6', 'HUD compass expected 6 got ' + comp);
     expect(fish === '9', 'HUD fish expected 9 got ' + fish);
-    expect(food === '5', 'HUD food expected 5 got ' + food);
+    expect(food === '5.0' && state.crew.food===5, 'HUD food expected 5.0 got ' + food);
+    expect(PirateShopEngine.getEquipped(state).weapon==='cutlass','God Mode weapon persisted');
     expect(state.life === 4 && state.customSetting === 'updated-later' && state.crew.extraTag === 'keep-me', 'unrelated progress intact after reload');
     const el = document.createElement('div');
     el.id = 'testResult';

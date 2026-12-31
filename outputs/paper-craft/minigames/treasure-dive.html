@@ -92,32 +92,19 @@
     <path fill="#164963" d="M45-22H148V-1H45ZM45 61H148V82H45Z"/>
     <path d="M116-86H155" stroke-width="21"/>
    </g>
-   <path fill="#103052" stroke="#081d38" stroke-width="12" d="M-75-82Q0-120 75-82L62 99Q0 152-62 99Z"/>
-   <path fill="#0cc6c7" d="M-61-70L-23 30L-52 96L-65 70ZM61-70L23 30L52 96L65 70Z"/>
-   <path fill="#ffac25" d="M-69 44H69V74H-69Z"/>
-   <rect x="-20" y="40" width="40" height="38" rx="6" fill="#ffe66b" stroke="#48283a" stroke-width="7"/>
+   <g id="diveOutfit"></g>
    <g id="arms"></g>
-   <g id="head" transform="translate(0 -82) scale(.82) translate(-238 -248)">
-    <g transform="translate(-62 -260)">
-     <defs>
-      <clipPath id="hairline">
-       <path d="M157 424Q200 336 256 313Q356 247 412 289L434 346L466 411V524H158Z"/>
-      </clipPath>
-      <linearGradient id="hair" x2=".3" y2="1">
-       <stop stop-color="#47383a"/><stop offset="1" stop-color="#20191e"/>
-      </linearGradient>
-      <linearGradient id="lens" x2=".2" y2="1">
-       <stop stop-color="#a6ffff" stop-opacity=".54"/><stop offset=".6" stop-color="#29dbfa" stop-opacity=".19"/><stop offset="1" stop-color="#008cce" stop-opacity=".44"/>
-      </linearGradient>
-     </defs>
-     <g clip-path="url(#hairline)"><g id="portrait" transform="translate(62 260)"></g></g>
-     <path fill="url(#hair)" stroke="#221921" stroke-width="5" stroke-linejoin="round"
-      d="M166 441Q144 420 149 372L137 390Q140 330 178 294L158 301Q188 245 252 234L229 222Q270 207 306 225Q330 209 354 212L341 225Q413 229 434 314L440 349Q416 313 391 296L400 316L369 291L380 321L343 291L336 321L320 294L301 325L301 301L267 331L272 313Q246 348 245 384L222 374L180 413Z"/>
-     <path fill="#685253" opacity=".5" d="M175 330Q223 239 312 242Q256 251 214 298L221 279ZM314 240Q381 233 410 289Q373 255 314 240M163 370Q177 320 235 297Q186 329 163 370"/>
-     <g transform="rotate(-8 368 383)" stroke-linejoin="round">
-      <path fill="#12304a" stroke="#081b30" stroke-width="7" d="M150 332L316 360V399L151 367Z"/>
-      <path fill="#17c9cc" d="M149 342L316 369V385L149 356Z"/>
-      <rect x="232" y="345" width="30" height="44" rx="8" fill="#ffc43c" stroke="#132638" stroke-width="6"/>
+   <g id="head">
+    <g id="portrait"></g>
+    <defs>
+     <linearGradient id="lens" x2=".2" y2="1">
+      <stop stop-color="#a6ffff" stop-opacity=".54"/><stop offset=".6" stop-color="#29dbfa" stop-opacity=".19"/><stop offset="1" stop-color="#008cce" stop-opacity=".44"/>
+     </linearGradient>
+    </defs>
+    <g transform="translate(-7 -164) scale(.89 .82) translate(-368 -383)">
+     <g stroke-linejoin="round">
+      <path stroke="#12304a" stroke-width="20" d="M274 379H290M444 379H455"/>
+      <path stroke="#17c9cc" stroke-width="8" d="M274 379H290M444 379H455"/>
       <defs><path id="maskRim" d="M297 349Q309 338 357 340L424 343Q446 345 446 378Q447 412 424 413L416 413L411 429Q394 441 374 429L368 415L316 415Q293 414 289 391Q284 362 297 349Z"/></defs>
       <use href="#maskRim" fill="url(#lens)" stroke="#082338" stroke-width="22"/>
       <use href="#maskRim" fill="none" stroke="#28e4ea" stroke-width="10"/>
@@ -127,11 +114,11 @@
     </g>
    </g>
    <g fill="none" stroke-linecap="round">
-    <path id="hose" d="M150-86C231-94 221 29 154 15S178-121 85-123"/>
+    <path id="hose" d="M150-86C231-94 221 29 154 15S178-121 0-112"/>
     <use href="#hose" stroke="#071b2f" stroke-width="22"/>
     <use href="#hose" stroke="#507488" stroke-width="8"/>
    </g>
-   <g id="regulator" transform="translate(82 -123)">
+   <g id="regulator" transform="translate(0 -112)">
     <circle r="24" fill="#ffbc31" stroke="#09253c" stroke-width="9"/>
     <circle r="12" fill="#122f48"/>
     <path d="M-7-3H7M-6 4H6" stroke="#adf8ff" stroke-width="3"/>

@@ -85,6 +85,17 @@ window.addEventListener('load', async () => {
     expect(PirateShopEngine.getEquipped().hat === 'captain', 'owned hat re-equipped');
     expect(state.coins === 160, 're-equipping owned hat is free');
 
+    for(const [slot,id] of [['weapon','wooden'],['boots','captain']]){
+      shopDlg.querySelector('.psCard[data-slot="'+slot+'"][data-item-id="'+id+'"]').click();
+      expect(mirror.dataset[slot]===id,'preview '+slot);
+      const balance=state.coins;
+      shopDlg.querySelector('.psActionBtn[data-action-slot="'+slot+'"]').click();
+      const confirm=document.querySelector('dialog.pirateConfirmDialog[open]');
+      expect(confirm && state.coins===balance,'confirm before spending');
+      confirm.querySelector('.psConfirmYes').click();
+      expect(JSON.parse(localStorage.getItem(key)).wardrobe.equipped[slot]===id,'persist '+slot);
+    }
+    expect(state.coins===10 && PirateShopEngine.getEquipped().outfit==='deckhand','only confirmed items');
     // 7. On narrow screens, scrolling the catalog to the bottom keeps the mirror visible inside the dialog.
     if (window.innerWidth < 760) {
       const catalog = shopDlg.querySelector('.psCatalogPane');

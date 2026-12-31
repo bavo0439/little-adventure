@@ -8,7 +8,7 @@ const chrome=process.env.CHROME_BIN||[
  '/usr/bin/google-chrome','/usr/bin/chromium'
 ].find(p=>fs.existsSync(p))
 assert(chrome,'Set CHROME_BIN to a Chrome/Chromium executable')
-const cases=['low-food','direction','trading','advanced','god-mode','hud-reload','performance','pirate']
+const cases=['low-food','direction','trading','advanced','god-mode','hud-reload','performance','pirate','pirate-advanced']
 const selected=process.argv.slice(2).filter(arg=>arg!=='--inline')
 const root=path.resolve(__dirname,'..')
 const game=path.join(root,'outputs/paper-craft')
@@ -32,7 +32,7 @@ for(const name of selected.length?selected:cases){
  const page=path.join(dir,name+'.html')
  fs.writeFileSync(page,html.replace('</html>',()=>'<script>\n'+script+'\n</script></html>'))
  const url=pathToFileURL(page)
- if(['advanced','god-mode','hud-reload','performance'].includes(name))url.search='advanced=1'
+ if(['advanced','god-mode','hud-reload','performance','pirate-advanced'].includes(name))url.search='advanced=1'
  const sizes=['advanced','hud-reload'].includes(name)?['1280,720']:['1280,720','500,892']
  for(const size of sizes){
    const output=execFileSync(chrome,['--headless=new','--disable-gpu','--no-first-run',

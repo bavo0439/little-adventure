@@ -15,10 +15,10 @@ const ShopEngine=(()=>{
  function createDirectionQuestion(destination,idxX,idxY){
    const x=Number.isInteger(idxX)&&idxX>=0&&idxX<4?idxX:GameRandom.integer(4);
    const y=Number.isInteger(idxY)&&idxY>=0&&idxY<4?idxY:GameRandom.integer(4);
-   const dirX=DirectionEngine.short[x];
-   const dirY=DirectionEngine.short[y];
+   const dirX=DirectionEngine.cardinal[x];
+   const dirY=DirectionEngine.cardinal[y];
    const expectedDelta=computeRelativeTurn(x,y);
-   const question=`กัปตันครับ ตอนนี้หัวเรือแล่นไปทางทิศ ${dirX} ถ้า${destination}อยู่ทางทิศ ${dirY} เราต้องเลี้ยวไปทางไหนครับ`;
+   const question=`กัปตันครับ ตอนนี้หัวเรือแล่นไปทางทิศ${dirX} ถ้า${destination}อยู่ทางทิศ${dirY} เราต้องเลี้ยวไปทางไหนครับ`;
    return {idxX:x,idxY:y,dirX,dirY,expectedDelta,question,choices:DIRECTION_CHOICES};
  }
  function evaluateTrade({offered,requested,rate,stock,realMode,inputKey,outputKey}){

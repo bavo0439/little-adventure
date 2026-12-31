@@ -60,7 +60,7 @@ function playSkullMaze(reward){
   }
  };
  if(typeof GameSound!=='undefined')scene.mazeSound=GameSound;
- scene.src='minigames/dragon-maze.html';
+ scene.src=(typeof PirateShopEngine==='undefined'?url=>url:PirateShopEngine.sceneUrl)('minigames/dragon-maze.html');
  dialog.append(scene);
  document.body.append(dialog);
  dialog.showModal()

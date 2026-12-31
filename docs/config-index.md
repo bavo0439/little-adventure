@@ -17,7 +17,7 @@
 | ตกปลา อุปกรณ์ อัตราเกิด พลัง รางวัลและเวลา | gameplay/fishing-config.js | fishStats, fishingEquipment, FishingConfig.missDamageRatio |
 | ตำแหน่งจุดตกปลา ความเร็วปลา ปลากระโดดและฟองคำตอบ | gameplay/fishing-config.js | FishingConfig.spots, swim, jump, quiz |
 | ร้านค้าและอัตราแลก | gameplay/shop-config.js | fish_conversion, food_conversion, ShopConfig |
-| ร้านหมวกและชุดโจรสลัด ราคา ลุคเริ่มต้น | gameplay/pirate-shop-config.js | PirateShopConfig.defaultLook, slots, items, gate |
+| ร้านโจรสลัด ชุด หมวก ดาบ รองเท้า ราคา ลุคเริ่มต้นและจุดจับดาบ | gameplay/pirate-shop-config.js | PirateShopConfig.defaultLook, slots, items, gripOffsets, gate |
 | เรือสินค้า ไล่จับ เวลารอเชื่อมกับแผนที่และแอนิเมชันปล้นเรือ | minigames/merchant-raid/config.js | CHASE, MAP.handshakeMs, PULSE, DEFAULT_CONFIG.animation, DEFAULT_CONFIG.reward.foodByStars สำหรับช่วงอาหารตามดาว และ DEFAULT_CONFIG สำหรับกติกา |
 | เขาวงกตสมบัติมังกร ขนาด ระยะอ้อมและจุดเลี้ยวไปหีบ ทางตันติดหีบ ทางแยก การลากและจำนวนครั้งที่ลองใหม่ | minigames/dragon-maze/config.js | DragonMazeConfig, retries, chestMargin, minSteps, maxSteps, detour, turns, decoySteps, decoyTurns, decoyLengths, trapSteps และใช้รางวัลจาก ChestConfig.bonus |
 | จุดดำน้ำและรางวัลบนแผนที่ | minigames/treasure-dive/config.js | TreasureDiveConfig.markerSize, markerMinPx, rewardFlightMs, rewardGapMs ใช้ระยะจาก FishingConfig.spots และขนาดปุ่มจาก MerchantRaidConfig.MAP.hintSize |

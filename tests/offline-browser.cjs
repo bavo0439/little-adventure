@@ -8,8 +8,12 @@ let fail=false,origin
 const server=http.createServer((req,res)=>{
  const f=req.url.split('?')[0].slice(1)||'index.html'
  if(!files.includes(f)||fail&&f==='art/guardians.png'){res.writeHead(404).end();return}
- res.setHeader('Content-Type',({'.js':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json','.css':'text/css','.png':'image/png'})[path.extname(f)])
+ res.setHeader('Content-Type',({'.js':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream')
  res.setHeader('Cache-Control','no-store')
+ // Simulate missing worker APIs only. This does not emulate the Safari engine.
+ if(f==='sw.js'&&process.argv.includes('--safari15')){
+   res.write('Response.json=undefined;AbortSignal.timeout=undefined;\n')
+ }
  fs.createReadStream(path.join(base,f)).pipe(res)
 })
 const profile=fs.mkdtempSync(path.resolve('temp/offline-profile-'))
@@ -49,7 +53,7 @@ async function test(){
  const cached=await b.run("(async()=>{const c=await caches.open((await caches.keys()).find(s=>s.endsWith(':a')));return (await c.keys()).map(r=>new URL(r.url).pathname.slice(1))})()")
  assert.deepEqual(files.filter(f=>f!=='sw.js'&&!cached.includes(f)),[])
  console.log('Ready:',cached.length,'files')
- fs.writeFileSync('temp/offline-menu.png',Buffer.from((await b.send('Page.captureScreenshot')).data,'base64'))
+ fs.writeFileSync(path.join(profile,'offline-menu.png'),Buffer.from((await b.send('Page.captureScreenshot')).data,'base64'))
  fail=true
  await b.run("document.querySelector('.offlinePanel button').click()")
  await b.expect("document.body.innerText.includes('ยังเล่นเวอร์ชันเดิมได้')")
@@ -60,9 +64,43 @@ async function test(){
  await b.expect("document.body.innerText.includes('อัปเดตสำเร็จ')")
  await b.run("document.querySelector('.offlinePanel button').click()")
  await wait(700);await b.expect(ready)
+ const resetCache="document.querySelector('.offlinePanel button:last-child').click()"
+ const slot="caches.keys().then(keys=>keys.find(k=>k.endsWith(':a')||k.endsWith(':b')))"
+ const before=await b.run(slot)
+ await b.run("localStorage.setItem('offline-test','keep');window.confirm=()=>false;"+resetCache)
+ assert.equal(await b.run(ready),true)
+ fail=true
+ await b.run("window.confirm=()=>true;"+resetCache)
+ await b.expect("document.body.innerText.includes('ยังเล่นเวอร์ชันเดิมได้')")
+ assert.equal(await b.run(slot),before)
+ fail=false
+ await b.send('Emulation.setDeviceMetricsOverride',{mobile:false,width:1280,height:800,deviceScaleFactor:1})
+ const fits="Array.from(document.querySelectorAll('.offlinePanel button')).every(el=>el.offsetWidth&&el.getBoundingClientRect().right<=innerWidth&&el.getBoundingClientRect().left>=0)"
+ assert.ok(await b.run(fits))
+ await b.run("window.waitingForReload=true;"+resetCache)
+ await wait(500)
+ await b.expect("!window.waitingForReload&&"+ready)
+ assert.notEqual(await b.run(slot),before)
+ assert.equal(await b.run('caches.keys().then(keys=>keys.length)'),2)
+ assert.equal(await b.run("localStorage.getItem('offline-test')"),'keep')
+ await b.send('Emulation.setDeviceMetricsOverride',{mobile:true,width:390,height:840,deviceScaleFactor:1})
+ assert.ok(await b.run(fits))
+ console.log('Cache refresh cancelled, recovered, replaced and reloaded')
  await b.run("document.querySelector('.levelList button').click()")
  await b.expect("document.querySelector('#briefing').open")
  console.log('Updated, started voyage')
+ await b.run("$('setSail').click();$('advancedMenu').click()")
+ await wait(500)
+ await b.expect(ready)
+ const mapReload="location.search.includes('from=map')&&document.querySelectorAll('.offlinePanel button').length===1&&document.querySelector('.offlinePanel button').textContent.includes('ล้างแคชและโหลดใหม่')"
+ await b.expect(mapReload)
+ assert.ok(await b.run(fits))
+ await b.run("window.confirm=()=>true;window.waitingForReload=true;"+resetCache)
+ await wait(500)
+ await b.expect("!window.waitingForReload&&"+ready+"&&"+mapReload)
+ await b.send('Emulation.setDeviceMetricsOverride',{mobile:false,width:1280,height:800,deviceScaleFactor:1})
+ assert.ok(await b.run(fits))
+ console.log('Map gear opened Advanced and refreshed offline files')
  }finally{await b.close()}
  console.log('Stopping server');server.closeAllConnections();await new Promise(r=>server.close(r))
  b=await browser()
@@ -70,11 +108,15 @@ async function test(){
  await b.visit('index.html')
  await b.expect("document.querySelector('#briefing')?.open")
  await b.expect("document.querySelector('#briefing img').naturalWidth>0")
- await b.run("$('setSail').click();menu()");await b.expect(ready)
+ await b.visit('');await b.expect("document.querySelector('#briefing')?.open")
+ await b.run("$('setSail').click();$('reset').click()");await b.expect(ready)
  assert.equal(await b.run('state.difficulty'),'easy')
  await b.visit('advanced.html');await b.expect("document.body.innerText.includes('ทดสอบเปิดหีบสมบัติ')")
  await b.visit('boss-demo.html');await b.expect("document.body.innerText.includes('ฝึกสู้มังกร')")
- await b.visit('');await b.expect("document.querySelector('#briefing')?.open")
+ for(const page of ['dragon-maze','merchant-chase','merchant-raid','treasure-dive']){
+   await b.visit('minigames/'+page+'.html')
+   await b.expect("document.title.includes('Little Adventure') && document.querySelector('link[rel=stylesheet]')?.sheet!=null")
+ }
  console.log('PASS server stopped, fresh browser process, saved voyage, captain, advanced, boss, root')
  }finally{await b.close()}
 }

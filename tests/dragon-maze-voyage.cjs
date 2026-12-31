@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 function element(){
  return {
   style:{},dataset:{},classList:{toggle(){}},setAttribute(){},getAttribute(){return ''},
-  querySelector(){return this},append(){},replaceChildren(...items){this.items=items},
+  querySelector(){return this},querySelectorAll(){return [this]},append(){},replaceChildren(...items){this.items=items},
   showModal(){this.open=true},close(){this.open=false},remove(){},setPointerCapture(){},
   getBoundingClientRect(){return {left:0,top:0,width:1000,height:1000}}
  };

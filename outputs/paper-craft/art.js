@@ -56,14 +56,14 @@ ${Pier.svg}
 <g id="kid" visibility="hidden" pointer-events="none" role="img" aria-label="กัปตันโจรสลัดตัวน้อย">
  <ellipse rx="29" ry="6" fill="#51361966"/>
  <g id="stride" class="cut">
-  <g class="armedKid" transform="translate(-54 -128) scale(.22)">${LittleHero.armed('mapCaptain')}</g>
+  <g class="armedKid" transform="translate(-54 -128) scale(.22)">${LittleHero.armed('mapCaptain',LittleHero.DEFAULT_LOOK)}</g>
   <g class="walkingKid" transform="translate(-44 -131) scale(.22)">${LittleHero.walking()}</g>
-  <g class="captainPlume" transform="translate(11 -15)" stroke-linejoin="round" stroke-linecap="round">
+  <g class="captainPlume" style="display:none" transform="translate(11 -15)" stroke-linejoin="round" stroke-linecap="round">
    <path d="M21-112Q13-132 39-138L36-129L40-131Q38-115 21-112Z" fill="#9363dd" stroke="#452140" stroke-width="2"/>
    <path d="M21-112Q26-124 34-131" stroke="#ffde70" fill="none" stroke-width="2"/>
    <circle cx="21" cy="-112" r="4" fill="#ffb626" stroke="#63341b" stroke-width="1.5"/>
   </g>
-  <text id="crown" text-anchor="middle" y="-152" font-size="34">👑</text>
+  <text id="crown" style="display:none" text-anchor="middle" y="-152" font-size="34">👑</text>
  </g>
 </g><g id="flowers" style="display:none"><use href="#flower" x="-49" y="-44"/><use href="#flower" x="98" y="-17"/><use href="#flower" x="45" y="111"/></g></g>
 <g id="target" visibility="hidden"><ellipse rx="23" ry="10" fill="none" stroke="white" stroke-width="3" stroke-dasharray="5 4"/></g>

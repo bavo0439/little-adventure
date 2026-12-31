@@ -168,7 +168,7 @@ console.log('1000 voyages with 4000 chests, 12 last-answer cases passed');
 vm.runInContext(`
 let shown,seenAt,prompt,said,awardCalls=0,plays=0,question,feedback,ended;
 nodes.push(...Array.from({length:5},()=>({querySelector:()=>({classList:{add(){}}})})));
-const kid={remove(){}},ship={style:{}},gate={replaceChildren(){},classList:{add(){}},insertAdjacentHTML(){},querySelector:()=>({})};
+const kid={remove(){}},ship={style:{}},gate={open:true,replaceChildren(){},classList:{add(){}},insertAdjacentHTML(){},querySelector:()=>({})};
 const lives={children:Array.from({length:5},()=>({classList:{add(){}}}))};
 let fights=0;
 const battle={querySelector(){return null},showModal(){fights++},close(){this.onclose()}};
@@ -189,7 +189,21 @@ function award(){awardCalls++;return ''}
 function record(){}
 function present(q,l,cb,mark){question=cb;assert.equal(mark,state.symbols[state.n])}
 function feedbackCard(msg,actions){feedback=actions[0][1]}
-function setTimeout(cb){cb()}
+// Let scheduleCue register its timer ID before any chest callbacks run.
+const timers=new Set();
+function setTimeout(cb,delay=0){
+ const timer={cb,delay};
+ timers.add(timer);
+ return timer
+}
+function clearTimeout(timer){timers.delete(timer)}
+function flushTimers(){
+ while(timers.size){
+  const timer=[...timers].sort((a,b)=>a.delay-b.delay)[0];
+  timers.delete(timer);
+  timer.cb()
+ }
+}
 let gifts=0,coinsShown=0,coinSounds=0,flameSounds=0;GameSound.coin=()=>coinSounds++;GameSound.flame=()=>flameSounds++;
 const coinDialog={append(title){assert.equal(title.textContent,'พบเหรียญทองจากหีบสมบัติ')},querySelector(){return {classList:{add(){}}}},showModal(){coinsShown++;assert.equal(gifts,0);this.collect()},close(){this.onclose()}};
 const giftDialog={replaceChildren(){},append(){},showModal(){gifts++}};
@@ -209,6 +223,7 @@ for(let n=0;n<4;n++){
  chestRun();prompt[0][1]();
  for(let k=0;k<5;k++){
   question(true,'answer',true,true);
+  flushTimers();
   if(k<4)feedback()
  }
  assert.equal(plays,n+1);assert.equal(state.coins,(n+1)*2);assert.equal(state.n,n);
@@ -237,9 +252,9 @@ kid.removeAttribute=()=>{};nodes[4].append=()=>{};
 state=voyage();land=null;prompt=null;
 let levelMenus=0;
 function chooseLevel(){levelMenus++}
-function clearTimeout(){}
+
 enter(4);assert.equal(land,null);assert.equal(prompt[0][0],'กลับเรือ');
-assert.equal(state.life,5);prompt[1][1]();
+assert.equal(state.life,5);prompt[1][1]();flushTimers();
 assert.equal(state.life,0);assert.equal(land,null);assert.equal(levelMenus,1);assert.equal(flameSounds,1);
 state=voyage();state.n=3;state.life=1;state.islands[state.order[3]].count=4;
 assert(IslandFlow.submit(state,state.order[3],false,true).lost);assert(!hasDragonSword(state));
@@ -248,8 +263,8 @@ assert(IslandFlow.submit(state,state.order[3],true,false).sword);assert.equal(st
 IslandFlow.depart(state,state.order[3]);state=JSON.parse(JSON.stringify(state));IslandFlow.init(state);
 assert(hasDragonSword(state));
 for(let i=0;i<2;i++){
- enter(4);assert.equal(land,null);prompt[1][1]();assert.equal(state.ashore,4);assert.equal(land.i,4);
- assert.equal(fights,i);assert(BossScene.firstMove());assert.equal(fights,i+1);
+ enter(4);assert.equal(land,null);prompt[1][1]();flushTimers();assert.equal(state.ashore,4);assert.equal(land.i,4);
+ assert.equal(fights,i);assert(BossScene.firstMove());flushTimers();assert.equal(fights,i+1);
  battle.close();assert(!BossScene.firstMove());
  prompt=null;enter(4);assert.equal(prompt,null);
  board();assert.equal(land,null)

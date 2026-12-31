@@ -14,18 +14,13 @@ const BattleEffects=(()=>{
  <path fill="#f4ffff" d="M16 5Q90 8 79 82Q82 25 16 5M40 3Q73 9 83 38Q69 14 40 3"/>
  </svg>`;
  // Large diagonal marks keep the expression legible at phone size.
- const down=`<svg class="captainDownArt" viewBox="0 0 1966 800" role="img" aria-label="กัปตันน้อยนอนตาเป็นกากบาท">
-  ${LittleHero.fallen(`<image href="art/captain-down.png" width="1966" height="800"/>
-  <g fill="#ffbf8c" stroke-linecap="round">
-   <circle cx="561" cy="430" r="47"/>
-   <circle cx="649" cy="339" r="47"/>
-   <path fill="none" stroke="#35182a" stroke-width="25" d="M529 398l64 64M529 462l64-64M617 307l64 64M617 371l64-64"/>
-  </g>`)}
- </svg>`;
  function attach(hero){
-  if(hero.querySelector('.bladeHand'))return;
-  hero.querySelector('.duelCaptain').innerHTML=LittleHero.armed('duelCaptain');
-  hero.insertAdjacentHTML('beforeend',slash+down+impact)
+  const look=LittleHero.sceneLook();
+  hero.querySelector('.duelCaptain').innerHTML=LittleHero.armed('duelCaptain',look);
+  if(!hero.querySelector('.captainDownArt')){
+   hero.insertAdjacentHTML('beforeend',slash+'<svg class="captainDownArt" viewBox="0 0 1966 800" role="img" aria-label="กัปตันน้อยนอนตาเป็นกากบาท"></svg>'+impact)
+  }
+  hero.querySelector('.captainDownArt').innerHTML=LittleHero.fallen(look);
  }
  function swing(hero){
   hero.classList.remove('swing');

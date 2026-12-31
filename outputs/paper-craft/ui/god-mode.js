@@ -14,7 +14,7 @@ const GodMode=(()=>{
    panel.className='godModePanel';
    const note=document.createElement('p');
    note.className='godModeNote';
-   note.textContent='แก้ไขยอดจริงในเซฟเกมหลัก (กด Save เพื่อบันทึก)';
+   note.textContent='กด Save เพื่อบันทึกยอดและเครื่องแต่งกายในเซฟเกมหลัก';
 
    const status=document.createElement('div');
    status.className='godModeStatus';
@@ -34,6 +34,33 @@ const GodMode=(()=>{
      ?{...loaded.balances}
      :{coins:0,compasses:0,fish:0,food:0};
    let editable=loaded.ok;
+   const original={...draft};
+   const equipped=PirateShopEngine.getEquipped(loaded.data||{});
+   const gear=document.createElement('details');
+   gear.className='godModeGear';
+   const summary=document.createElement('summary');
+   summary.textContent='Simple Menu · เลือกเครื่องแต่งกาย';
+   const hint=document.createElement('p');
+   hint.className='godModeNote';
+   hint.textContent='ปลดล็อกและสวมของที่เลือกฟรีเมื่อกด Save';
+   const grid=document.createElement('div');
+   grid.className='godGearGrid';
+   gear.append(summary,hint,grid);
+   const choices={};
+   for(const slot of PirateShopConfig.slots){
+     const label=document.createElement('label');
+     label.textContent=PirateShopUI.slotLabels[slot];
+     const select=document.createElement('select');
+     select.name=slot;
+     for(const item of PirateShopEngine.listItems(slot)){
+       select.add(new Option(item.label,item.id));
+     }
+     select.value=equipped[slot];
+     select.onchange=()=>setStatus('dirty','ยังไม่ได้บันทึก');
+     choices[slot]=select;
+     label.append(select);
+     grid.append(label);
+   }
    const rowDefs=[
      {key:'coins',label:'เหรียญทอง',art:coinIconSvg('เหรียญทอง')},
      {key:'compasses',label:'เข็มทิศ',art:compassIconSvg('เข็มทิศ')},
@@ -56,6 +83,7 @@ const GodMode=(()=>{
    function setEditable(flag){
      editable=flag;
      for(const b of stepBtns)b.disabled=!flag;
+     for(const select of Object.values(choices))select.disabled=!flag;
      saveBtn.disabled=!flag;
    }
 
@@ -97,15 +125,22 @@ const GodMode=(()=>{
 
    saveBtn.onclick=()=>{
      if(!editable)return;
-     const result=SaveManager.patchMainBalances(draft);
+     const changes={};
+     for(const [slot,select] of Object.entries(choices)){
+       if(select.value!==equipped[slot])changes[slot]=select.value;
+     }
+     const balances=Object.fromEntries(Object.entries(draft).filter(([key,value])=>value!==original[key]));
+     const result=SaveManager.patchMainBalances(balances,changes);
      if(!result.ok){
        setStatus('error',result.message);
        if(result.reason==='missing'||result.reason==='corrupt')setEditable(false);
        return;
      }
      Object.assign(draft,result.balances);
+     Object.assign(original,result.balances);
+     Object.assign(equipped,changes);
      for(const def of rowDefs)syncRow(def);
-     setStatus('ok',result.message);
+     setStatus('ok','บันทึกลงเซฟเกมหลักแล้ว');
    };
 
    if(!loaded.ok){
@@ -115,7 +150,7 @@ const GodMode=(()=>{
      setStatus('idle','โหลดยอดจากเซฟเกมหลักแล้ว');
    }
 
-   panel.append(note,list,saveBtn,status);
+   panel.append(note,list,gear,saveBtn,status);
    screen.append(topBar,panel);
    return {start(){},cleanup(){}};
  }

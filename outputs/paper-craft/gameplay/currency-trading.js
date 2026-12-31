@@ -3,7 +3,7 @@ const CurrencyTrading=(()=>{
    box('Shops',[]);
    gate.classList.add('book');
    const list=block(gate,'levelList','');
-   for(const name of [...Object.keys(ShopConfig),'Compass Shop']){
+   for(const name of [...Object.keys(ShopConfig),'Compass Shop','Pirate Shop']){
      button(list,name,()=>enter(name,{mode:'dummy'}));
    }
    button(list,'God Mode',()=>enter('God Mode',{mode:'dummy'}));
@@ -19,6 +19,10 @@ const CurrencyTrading=(()=>{
    ShopUI.openDirectionGate(cfg,()=>enter(shopName,{mode:'map'}));
  }
  function enter(name,opts={}){
+   if(name==='Pirate Shop'){
+     if(typeof PirateShopUI!=='undefined')PirateShopUI.open({mode:'advanced'});
+     return;
+   }
    const mode=opts.mode==='map'?'map':'dummy';
    for(const old of document.querySelectorAll('dialog.shopScreen:not([open])'))old.remove();
    const screen=document.createElement('dialog');
