@@ -1,6 +1,8 @@
 # ประวัติรุ่น
 
 ## รุ่นที่บันทึก
+- v1.24 เพิ่มป้าย ก ข ค ง และเสียงอ่านตัวเลือกโจทย์ทิศทางเข้าร้านปลาและร้านขนมปัง ตรวจด้วย node release.cjs 1.24 --check
+- v1.23 ปรับการโหลดภาพใน Treasure Dive สำหรับ Safari บน iPadOS 15 ตรวจด้วย node release.cjs 1.23 --check
 - v1.22 ปรับเสียงเอฟเฟกต์และการอ่านโจทย์บน iPad ตรวจด้วย node release.cjs 1.22 --check
 - v1.21 ปรับการอ่านเสียงภาษาไทยบน iOS เมื่อเสียงสะดุด ตรวจด้วย node release.cjs 1.21 --check
 - v1.20 เพิ่ม Dragon Maze และ Treasure Dive ปรับโจทย์และการแจ้งอาหารใกล้หมด ตรวจด้วย node release.cjs 1.20 --check

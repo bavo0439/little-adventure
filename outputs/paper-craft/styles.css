@@ -138,7 +138,8 @@ button .actionIcon{display:inline-block;width:1.22em;height:1.22em;vertical-alig
 #hurt .actionIcon,#spyglass .actionIcon{width:1.4em;height:1.4em;margin:0}
 #briefing #repeatCourse{border:1px solid #14766f}
 #gate .symbol[aria-pressed=true]{outline:2px solid #ae4524;outline-offset:2px}
-#gate .choiceLetter{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;border-radius:.38em;background:#fee1a2;color:#56331b;margin-inline-end:.35em;vertical-align:middle}
+#gate .choiceLetter,
+dialog.fishShopGate .choiceLetter{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;border-radius:.38em;background:#fee1a2;color:#56331b;margin-inline-end:.35em;vertical-align:middle}
 #gate [aria-pressed=true] .choiceLetter{background:#14766f;color:white}
 @media(max-width:420px){#briefing button,#gate.clueScreen button{padding-inline:10px;font-size:16px}}
 #gate .story{padding:10px;background:#fff8df;border-radius:14px}

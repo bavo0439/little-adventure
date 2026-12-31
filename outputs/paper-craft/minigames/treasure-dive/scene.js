@@ -683,6 +683,23 @@ async function prepareTreasureDive(){
  };
  layout();
  addEventListener('resize',layout);
- await Promise.all([loadingVisible,chestReady,...Array.from(document.querySelectorAll('#boat image,#portrait image'),image=>image.decode())]);
+ const waitForImage=image=>new Promise((resolve,reject)=>{
+  if(typeof image.decode==='function'){
+   image.decode().then(resolve,reject);
+   return;
+  }
+  const href=image.getAttribute('href')||image.href?.baseVal;
+  if(!href){
+   image.addEventListener('load',resolve,{once:true});
+   image.addEventListener('error',reject,{once:true});
+   return;
+  }
+  // Safari iPadOS 15 ไม่มี SVGImageElement.decode จึงรอผ่าน Image แทน
+  const loader=new Image();
+  loader.addEventListener('load',resolve,{once:true});
+  loader.addEventListener('error',reject,{once:true});
+  loader.src=href;
+ });
+ await Promise.all([loadingVisible,chestReady,...Array.from(document.querySelectorAll('#boat image,#portrait image'),waitForImage)]);
  return startRound;
 }

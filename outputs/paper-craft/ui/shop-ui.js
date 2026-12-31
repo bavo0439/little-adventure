@@ -126,6 +126,10 @@ const ShopUI=(()=>{
    if(typeof hush==='function')hush();
    const headingIdx=typeof cfg.getHeadingIndex==='function'?cfg.getHeadingIndex():undefined;
    const q=createDirectionQuestion(cfg.destination,headingIdx);
+   const labels=q.choices.map(([label])=>label);
+   const readQuestion=()=>{
+     if(typeof speak==='function')speak(q.question,labels,null,null,null,'question');
+   };
    const isEasy=state.difficulty==='easy';
 
    const dlg=document.createElement('dialog');
@@ -158,7 +162,7 @@ const ShopUI=(()=>{
      const replayAction=()=>{
        if(answered)return;
        if(typeof hush==='function')hush();
-       if(typeof speak==='function')speak(q.question,[],null,null,null,'question');
+       readQuestion();
      };
      const replayBtn=typeof button==='function'
        ?button(controlsRow,'ฟังอีกครั้ง',replayAction,'gateReplayBtn')
@@ -177,12 +181,16 @@ const ShopUI=(()=>{
 
    const choicesEl=document.createElement('div');
    choicesEl.className='answers gateChoices';
-   for(const [label,delta] of q.choices){
+   for(const [i,[,delta]] of q.choices.entries()){
      const b=document.createElement('button');
      b.type='button';
      b.className='imageChoice';
      b.dataset.delta=String(delta);
-     b.innerHTML=directionCueSvg(delta)+`<span class="gateChoiceLabel">${label}</span>`;
+     b.innerHTML=directionCueSvg(delta);
+     const label=document.createElement('span');
+     label.className='gateChoiceLabel';
+     renderChoice(label,q,labels,i);
+     b.append(label);
      b.onclick=()=>{
        if(answered||b.disabled)return;
        if(typeof hush==='function')hush();
@@ -222,7 +230,7 @@ const ShopUI=(()=>{
    };
    document.body.append(dlg);
    dlg.showModal();
-   if(typeof speak==='function')speak(q.question,[],null,null,null,'question');
+   readQuestion();
  }
  function buildTradeShop(screen,cfg,mode){
    const realMode=mode==='map'&&!isAdvancedMode()&&typeof state==='object'&&!!state;
