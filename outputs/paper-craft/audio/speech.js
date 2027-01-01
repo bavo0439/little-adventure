@@ -30,6 +30,21 @@ function speak(q,opts=[],fairy=null,done=null,style=null,duckMode='general'){
  const lines=[q,...choices.flatMap((v,i)=>[SpeechConfig.choiceLabels[i],v])];
  speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style,duckMode,choices.length>0)
 }
+function hybridSpeechPlan(line){
+ const text=String(line??'')
+ for(const pattern of SpeechConfig.hybridPatterns){
+   const match=pattern.exec(text)
+   if(!match)continue
+   const clips=[],joiners=[]
+   for(let i=1;i<match.length;i+=2){
+     if(match[i]===undefined)continue
+     if(clips.length)joiners.push(match[i-1])
+     clips.push(match[i])
+   }
+   return {clips,joiners}
+ }
+ return null
+}
 function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null,duckMode='general',hasChoices=false){
  hush()
  // Keep line and choice timing tied to the original line indices.
@@ -47,6 +62,11 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  // merged, but split question and choices so each boundary waits in real time.
  const queue=[]
  if(ipad){
+   // Keep the iPad fallback merged to avoid waiting for missing end events.
+   lines=lines.map(line=>{
+     const plan=hybridSpeechPlan(line)
+     return plan?.clips.length===1?plan.clips[0]:line
+   })
    if(hasChoices){
      const promptText=lines.slice(0,promptEnd+1).map(line=>line==null?'':String(line).trim()).filter(Boolean).join(', ')
      if(promptText)queue.push({text:promptText,delay:questionPause,line:0})
@@ -60,7 +80,13 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      if(text)queue.push({text,delay:0,line:0})
    }
  }else lines.forEach((line,i)=>{
-   for(const part of String(line??'').split(/(,| {1,2})/)){
+   const plan=hybridSpeechPlan(line)
+   // Split only the separators in a plan. Spaces inside a clip stay with its voice.
+   const splitPauses=text=>text.split(/(,| {1,2})/)
+   const parts=plan
+     ?plan.clips.flatMap((clip,j)=>j?[...splitPauses(plan.joiners[j-1]).filter(s=>s!=='...'),clip]:[clip])
+     :splitPauses(String(line??''))
+   for(const part of parts){
      if(Object.hasOwn(speechPauseMs,part)){
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
      }else if(part.trim())queue.push({text:part.trim(),delay:0,line:i})

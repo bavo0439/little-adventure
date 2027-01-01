@@ -120,7 +120,7 @@ const FireFight=(()=>{
  function finish(){
   active=false;
   fire.replaceChildren();choices.replaceChildren();
-  notice.textContent='ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว';
+  notice.textContent='เย้ ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว';
   const back=$('battleBack');
   back.hidden=false;
   labelAction(back,'กลับเกาะ');

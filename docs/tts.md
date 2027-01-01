@@ -24,3 +24,45 @@
 
 ## 4. สถานะผู้ให้บริการอื่น
 - **Azure AI Speech:** ยังไม่ได้ตั้งค่าคีย์/Region ในเครื่องนี้
+
+---
+
+## 5. Candidate Audio Reference (`th-TH-Chirp3-HD-Laomedeia`)
+
+ชุดไฟล์เสียงต้นแบบสำหรับอ้างอิงการ implement จริง เก็บไว้ที่ `docs/design/tts-candidates-laomedeia/` (และสำเนาสำหรับหน้าทดสอบที่ `temp/tts-four-demo/public/audio/candidates-laomedeia/` — เปิดฟังได้จากแท็บ **`Candidate Audio (Laomedeia)`** ที่ `http://127.0.0.1:8094/`)
+
+- **เสียงที่ใช้:** `th-TH-Chirp3-HD-Laomedeia` (`speakingRate: 0.95`, `LINEAR16` WAV 24kHz Mono, ตัดความเงียบเดิมก่อนแล้วฝังช่วงเงียบแม่นยำตามสเปก)
+- **Manifest อ้างอิง:** `docs/design/tts-candidates-laomedeia/manifest.json`
+- **ข้อควรปฏิบัติเมื่อสังเคราะห์ด้วย Chirp 3: HD:** แปลงตัวเลขอารบิกเป็นคำอ่านภาษาไทยทุกครั้งก่อนส่ง API เพื่อป้องกันการอ่านเพี้ยน/hallucination
+
+### 5.1 หมวด Choice (`docs/design/tts-candidates-laomedeia/choices/` — 4 ไฟล์)
+
+| ตัวเลือก | ข้อความที่ส่ง TTS | ไฟล์ | เว้นก่อนเริ่ม | เว้นหลังจบ |
+|---|---|---|---:|---:|
+| ก | `กอ` | `choices/choice-a.wav` | **400 ms** | **500 ms** |
+| ข | `ขอ` | `choices/choice-b.wav` | 0 ms | **500 ms** |
+| ค | `คอ` | `choices/choice-c.wav` | 0 ms | **500 ms** |
+| ง | `งอ` | `choices/choice-d.wav` | 0 ms | **500 ms** |
+
+### 5.2 หมวดตัวเลข 1–20 (`docs/design/tts-candidates-laomedeia/numbers/` — 20 ไฟล์)
+
+ทุกไฟล์ส่งเป็นคำอ่านภาษาไทย (`หนึ่ง`–`ยี่สิบ`) และฝัง **ช่วงเว้นหลังจบ 400 ms** (`padStartMs: 0`, `padEndMs: 400`):
+
+- `numbers/num-01.wav` (`หนึ่ง`) .. `numbers/num-10.wav` (`สิบ`)
+- `numbers/num-11.wav` (`สิบเอ็ด`) .. `numbers/num-20.wav` (`ยี่สิบ`)
+- หมายเหตุไฟล์ที่คัดเลือก/ปรับเฉพาะตัว: `num-05.wav` ใช้ต้นฉบับ Laomedeia รอบแรก (`CL-1032.mp3` แปลง WAV 24kHz +400ms), `num-09.wav` ตัดคำ `"เก้า"` จากบริบท `"เลข... เก้า"` เพื่อให้วรรณยุกต์ตรงคำว่าเก้า (+400ms), และ `num-10.wav` ใช้ต้นฉบับ `"สิบ"` รอบแก้ก่อนหน้า (`CL-NUM-10-TIGHT.wav` +400ms)
+- ดูระยะเวลาจริง (`speechMs` / `totalMs`), ขนาดไฟล์ และ `sha256Short` รายไฟล์ใน `docs/design/tts-candidates-laomedeia/manifest.json`
+
+---
+
+## 6. Candidate Audio Reference (`th-TH-Chirp3-HD-Kore` — ประโยคฉลองชัยชนะ)
+
+ชุดไฟล์เสียงประโยคฉลองชัยชนะที่สร้างเสร็จแล้วและเก็บไว้เป็น reference ที่ `docs/design/tts-candidates-kore/` (สำเนาสำหรับหน้าทดสอบที่ `temp/tts-four-demo/public/audio/candidates-kore/` — เปิดฟังได้จากแท็บ **`Candidate Audio (Laomedeia)`** ที่ `http://127.0.0.1:8094/`)
+
+- **เสียงที่ใช้:** `th-TH-Chirp3-HD-Kore` (`speakingRate: 0.95`, `LINEAR16` WAV 24kHz Mono)
+- **Manifest อ้างอิง:** `docs/design/tts-candidates-kore/manifest.json`
+
+| รหัส | สถานะ | ข้อความบนหน้าจอ (UI) | ข้อความที่ส่ง TTS (Kore) | ไฟล์ | ความยาว | จุดใช้งานในเกม |
+|---|---|---|---|---|---:|---|
+| `win-dragon` | **สร้างแล้ว** | `เย้ ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว` | `เย้, ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว` | `victory/win-dragon.wav` | 4,270 ms | `outputs/paper-craft/battle/fire-fight.js` |
+| `win-fishing` | **สร้างแล้ว** | `เย้, ตกปลาได้แล้วกัปตัน` | `เย้, ตกปลาได้แล้วกัปตัน` | `victory/win-fishing.wav` | 3,236 ms | `outputs/paper-craft/gameplay/fishing-game.js` |
