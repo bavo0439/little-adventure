@@ -95,7 +95,28 @@ const SpeechConfig=Object.freeze({
  checkMs:500,startTicks:12,minTicks:18,ticksPerCharacter:.6,
  // ipadNarrationTicksPerCharacter จำนวนรอบตรวจต่ออักขระที่เหลือเมื่อ iPad ไม่แจ้งจบเสียงและมีขั้นตอนรออยู่หรืออ่านตัวเลือก (หีบ ทิศทางไล่เรือ กลับจากตกปลา โจทย์มีตัวเลือก) เพิ่มแล้วรอนานขึ้น ลดแล้วไปต่อเร็วขึ้น ขั้นต่ำ startTicks รอบสำหรับข้อความหลัก
  // ipadChoiceMinTicks จำนวนรอบตรวจขั้นต่ำต่อหนึ่งตัวเลือกบน iPad เมื่อไม่แจ้งจบเสียง (รอบ, รอบละ checkMs มิลลิวินาที) เพิ่มแล้วรอแต่ละตัวเลือกนานขึ้น ลดแล้วไปตัวเลือกถัดไปเร็วขึ้น
- ipadNarrationTicksPerCharacter:.3,ipadChoiceMinTicks:6
+ ipadNarrationTicksPerCharacter:.3,ipadChoiceMinTicks:6,
+ // tts ค่าคุมการเล่นไฟล์เสียง MP3 แบบ Hybrid ผ่าน Web Audio ก่อนตกกลับใช้ Web Speech
+ // cacheMax จำนวนสูงสุดของ AudioBuffer ที่ถอดรหัสค้างในหน่วยความจำแบบ LRU (ไฟล์) ลดแล้วประหยัด RAM บน iPad มากขึ้น เพิ่มแล้วลดการถอดรหัสซ้ำ
+ // trimThreshold ระดับสัญญาณขั้นต่ำสำหรับตัดความเงียบหัว-ท้ายคลิป (ไม่มีหน่วย 0–1) เพิ่มแล้วตัดชิดเสียงมากขึ้น
+ // trimPadSec ระยะเผื่อความเงียบหัว-ท้ายหลังตัดต่อหนึ่งฝั่ง (วินาที, 0.01 = 10 ms รวมสองฝั่ง 20 ms) นำไปชดเชยกับ speechPauseMs เพื่อไม่บวกซ้อน
+ // tightGapMs ระยะต่อชิดระหว่างคลิปที่ไม่มีเว้นวรรค (มิลลิวินาที) เพิ่มแล้วเว้นห่างขึ้น
+ // ellipsisMs ระยะพักเมื่อเจอตัวคั่น '...' ระหว่างคลิป (มิลลิวินาที) เพิ่มแล้วหยุดนานขึ้น
+ // resumeTimeoutMs เวลารอปลดล็อก AudioContext สูงสุดก่อนตกกลับ Web Speech (มิลลิวินาที) ลดแล้วตกกลับเร็วขึ้น
+ // loadTimeoutMs เวลารอโหลดและถอดรหัสไฟล์ MP3 ต่อบรรทัดสูงสุดก่อนตกกลับ Web Speech (มิลลิวินาที) ลดแล้วไม่ค้างเมื่อเครือข่ายช้า
+ // startLeadSec เวลาตั้งหลักก่อนเริ่มเล่นโหนดเสียงแรกบน AudioContext (วินาที) เพิ่มแล้วกันเสียงต้นขาด
+ // endGuardPaddingMs เวลาเผื่อหลังความยาวเสียงรวมสำหรับกันกรณี onended ไม่ยิง (มิลลิวินาที) เพิ่มแล้วลดโอกาสตัดก่อนจบ
+ tts:Object.freeze({
+  cacheMax:24,
+  trimThreshold:.008,
+  trimPadSec:.01,
+  tightGapMs:25,
+  ellipsisMs:500,
+  resumeTimeoutMs:1200,
+  loadTimeoutMs:6000,
+  startLeadSec:.02,
+  endGuardPaddingMs:1500
+ })
 });
 // ตัวคูณเสียงชนวนทั้งไฟล์จริงและเสียงสำรอง (ไม่มีหน่วย) 1 คือระดับเดิม ลดแล้วเบาลง เพิ่มแล้วดังขึ้น
 const navalFuseGain=0.5;

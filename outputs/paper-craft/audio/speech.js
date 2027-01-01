@@ -1,4 +1,135 @@
 let currentSpeech=null,pendingSpeakTimer=0
+const ttsScriptBase=(()=>{
+ try{
+   const src=typeof document!=='undefined'&&document.currentScript?.src
+   if(src)return new URL('./tts/',src).href
+ }catch{}
+ return './audio/tts/'
+})()
+let ttsCtx=null
+const ttsBuffers=new Map()
+function ttsCfg(){
+ return (typeof SpeechConfig!=='undefined'&&SpeechConfig.tts)||{
+   cacheMax:24,trimThreshold:.008,trimPadSec:.01,tightGapMs:25,ellipsisMs:500,
+   resumeTimeoutMs:1200,loadTimeoutMs:6000,startLeadSec:.02,endGuardPaddingMs:1500
+ }
+}
+function ensureTtsCtx(){
+ if(typeof window==='undefined')return null
+ const AC=window.AudioContext||window.webkitAudioContext
+ if(!AC)return null
+ if(!ttsCtx)try{ttsCtx=new AC()}catch{return null}
+ return ttsCtx
+}
+function unlockTtsAudio(){
+ const ctx=ensureTtsCtx()
+ if(ctx&&ctx.state==='suspended')try{ctx.resume()?.catch?.(()=>{})}catch{}
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ for(const ev of ['pointerdown','touchstart','keydown']){
+   window.addEventListener(ev,unlockTtsAudio,{passive:true})
+ }
+}
+function decodeTtsAudio(ctx,arr){
+ return new Promise((resolve,reject)=>{
+   try{
+     const p=ctx.decodeAudioData(arr,resolve,reject)
+     if(p&&typeof p.then==='function')p.then(resolve,reject)
+   }catch(err){reject(err)}
+ })
+}
+async function loadTtsBuffer(ctx,fileId,signal){
+ if(ttsBuffers.has(fileId)){
+   const cached=ttsBuffers.get(fileId)
+   ttsBuffers.delete(fileId)
+   ttsBuffers.set(fileId,cached)
+   return cached
+ }
+ const url=ttsScriptBase+fileId+'.mp3'
+ const res=await fetch(url,signal?{signal}:undefined)
+ if(!res.ok)throw new Error('TTS HTTP '+res.status)
+ const arr=await res.arrayBuffer()
+ const buf=await decodeTtsAudio(ctx,arr)
+ const max=Math.max(1,ttsCfg().cacheMax||24)
+ if(ttsBuffers.has(fileId))ttsBuffers.delete(fileId)
+ ttsBuffers.set(fileId,buf)
+ while(ttsBuffers.size>max){
+   const oldest=ttsBuffers.keys().next().value
+   ttsBuffers.delete(oldest)
+ }
+ return buf
+}
+function trimTtsBuffer(ctx,buf){
+ const {trimThreshold,trimPadSec}=ttsCfg()
+ const data=buf.getChannelData(0)
+ const sr=buf.sampleRate
+ let start=0,end=data.length-1
+ while(start<end&&Math.abs(data[start])<trimThreshold)start++
+ while(end>start&&Math.abs(data[end])<trimThreshold)end--
+ const pad=Math.floor(trimPadSec*sr)
+ start=Math.max(0,start-pad)
+ end=Math.min(data.length,end+pad)
+ const len=Math.max(1,end-start)
+ const trimmed=ctx.createBuffer(buf.numberOfChannels,len,sr)
+ for(let ch=0;ch<buf.numberOfChannels;ch++){
+   trimmed.copyToChannel(buf.getChannelData(ch).subarray(start,end),ch)
+ }
+ return trimmed
+}
+function parsePhraseEntry(entry){
+ if(!entry)return null
+ if(typeof entry==='string')return {fileId:entry,padStartMs:0,padEndMs:0}
+ if(Array.isArray(entry))return {fileId:entry[0],padStartMs:entry[1]||0,padEndMs:entry[2]||0}
+ return null
+}
+function lookupTtsPhrase(text,profile){
+ if(typeof TTSIndex==='undefined'||!TTSIndex?.phrases)return null
+ const profs=profile==='fairy'?['fairy','default']:[profile]
+ for(const p of profs){
+   const hit=parsePhraseEntry(TTSIndex.phrases[p+'|'+text])
+   if(hit)return hit
+ }
+ return null
+}
+function ttsJoinerGapMs(joiner){
+ const cfg=ttsCfg()
+ const padComp=Math.round((cfg.trimPadSec||.01)*2000)
+ if(!joiner)return cfg.tightGapMs||25
+ if(joiner.includes('...'))return Math.max(0,(cfg.ellipsisMs||500)-padComp)
+ if(joiner.includes(','))return Math.max(0,(speechPauseMs[',']||500)-padComp)
+ if(joiner.includes('  '))return Math.max(0,(speechPauseMs['  ']||400)-padComp)
+ if(joiner.includes(' '))return Math.max(0,(speechPauseMs[' ']||300)-padComp)
+ return cfg.tightGapMs||25
+}
+function resolveTtsLine(line,profile){
+ if(typeof TTSIndex==='undefined'||!TTSIndex)return null
+ const text=String(line??'').trim()
+ if(!text)return null
+ const profs=profile==='fairy'?['fairy','default']:[profile]
+ if(TTSIndex.sentences){
+   for(const p of profs){
+     const s=TTSIndex.sentences[p+'|'+text]
+     if(s&&Array.isArray(s[0])&&s[0].length){
+       return {files:s[0],joiners:s[1]||[],padStartMs:0,padEndMs:0}
+     }
+   }
+ }
+ const direct=lookupTtsPhrase(text,profile)
+ if(direct){
+   return {files:[direct.fileId],joiners:[],padStartMs:direct.padStartMs,padEndMs:direct.padEndMs}
+ }
+ const plan=hybridSpeechPlan(text)
+ if(plan&&plan.clips.length){
+   const files=[]
+   for(const clip of plan.clips){
+     const hit=lookupTtsPhrase(clip,profile)
+     if(!hit)return null
+     files.push(hit.fileId)
+   }
+   return {files,joiners:plan.joiners,padStartMs:0,padEndMs:0}
+ }
+ return null
+}
 function speechSound(){
  try{if(typeof window!=='undefined'&&window.frameElement?.raidSound)return window.frameElement.raidSound}catch{}
  return typeof GameSound!=='undefined'?GameSound:null
@@ -58,11 +189,14 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  const minChoicePause=SpeechConfig.choicePauseMinMs||0
  const questionPause=hasChoices?Math.max(minChoicePause,firstPause):firstPause
  const choicePause=Math.max(minChoicePause,SpeechConfig.choiceMs)
- // iPad may play speech without delivering start/end. Keep general narration
- // merged, but split question and choices so each boundary waits in real time.
+ const profile=style==='excited'?'excited':fairy?'fairy':'default'
+ const canAudio=typeof TTSIndex!=='undefined'&&typeof fetch==='function'&&!!(window.AudioContext||window.webkitAudioContext)
+ const linePlans=canAudio?lines.map(line=>resolveTtsLine(line,profile)):lines.map(()=>null)
+ const hasAnyTts=linePlans.some(Boolean)
+
  const queue=[]
- if(ipad){
-   // Keep the iPad fallback merged to avoid waiting for missing end events.
+ if(ipad&&!hasAnyTts){
+   // Keep the iPad Web Speech fallback merged to avoid waiting for missing end events.
    lines=lines.map(line=>{
      const plan=hybridSpeechPlan(line)
      return plan?.clips.length===1?plan.clips[0]:line
@@ -80,6 +214,19 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      if(text)queue.push({text,delay:0,line:0})
    }
  }else lines.forEach((line,i)=>{
+   const ttsPlan=linePlans[i]
+   const baseDelay=i<promptEnd?phrasePause:i===promptEnd?questionPause:(i-promptEnd)%2?SpeechConfig.labelMs:choicePause
+   if(ttsPlan){
+     // Compensate inter-line delay when the clip already carries trailing silence (e.g. choice labels 500ms, numbers 400ms).
+     const delay=ttsPlan.files.length===1&&ttsPlan.padEndMs?Math.max(0,baseDelay-ttsPlan.padEndMs):baseDelay
+     queue.push({text:String(line??'').trim(),ttsPlan,delay,line:i,choice:hasChoices&&i>promptEnd})
+     return
+   }
+   if(ipad){
+     const text=String(line??'').trim()
+     if(text)queue.push({text,delay:baseDelay,line:i,choice:hasChoices&&i>promptEnd})
+     return
+   }
    const plan=hybridSpeechPlan(line)
    // Split only the separators in a plan. Spaces inside a clip stay with its voice.
    const splitPauses=text=>text.split(/(,| {1,2})/)
@@ -91,13 +238,22 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
      }else if(part.trim())queue.push({text:part.trim(),delay:0,line:i})
    }
-   if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?questionPause:(i-promptEnd)%2?SpeechConfig.labelMs:choicePause
+   if(queue.length)queue.at(-1).delay+=baseDelay
  })
- let timer=0,utterance,s,useSystemVoice=false,allConfirmed=true
+ if(queue.length&&hasAnyTts)queue.at(-1).delay=0
+
+ let timer=0,endGuardTimer=0,loadTimer=0,loadAbort=null,utterance,s,useSystemVoice=false,allConfirmed=true
+ const activeSources=[]
  function clear(){
-   clearTimeout(timer)
-   timer=0
+   clearTimeout(timer);timer=0
+   clearTimeout(endGuardTimer);endGuardTimer=0
+   clearTimeout(loadTimer);loadTimer=0
+   if(loadAbort){try{loadAbort.abort()}catch{}loadAbort=null}
    utterance=null
+   while(activeSources.length){
+     const src=activeSources.pop()
+     try{src.onended=null;src.stop()}catch{}
+   }
    fairy?.classList.remove('speaking')
  }
  const run={clear,done}
@@ -110,13 +266,99 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    clear()
    done?.(completed)
  }
+ function ensureSynthesis(){
+   if(s)return s
+   try{
+     s=window.speechSynthesis
+     if(!s||!window.SpeechSynthesisUtterance)return null
+     s.resume()
+     return s
+   }catch{return null}
+ }
+ async function playTtsSegment(i){
+   const item=queue[i]
+   const plan=item.ttsPlan
+   const cfg=ttsCfg()
+   function fallbackToWebSpeech(){
+     if(currentSpeech!==run)return
+     clear()
+     nextWebSpeech(i,'normal')
+   }
+   try{
+     const ctx=ensureTtsCtx()
+     if(!ctx)return fallbackToWebSpeech()
+     if(ctx.state==='suspended'){
+       try{
+         await new Promise((resolve,reject)=>{
+           loadTimer=setTimeout(()=>{loadTimer=0;reject(new Error('AudioContext resume timeout'))},cfg.resumeTimeoutMs||1200)
+           Promise.resolve(ctx.resume()).then(()=>{clearTimeout(loadTimer);loadTimer=0;resolve()},err=>{clearTimeout(loadTimer);loadTimer=0;reject(err)})
+         })
+       }catch{
+         return fallbackToWebSpeech()
+       }
+     }
+     if(currentSpeech!==run)return
+     const controller=typeof AbortController!=='undefined'?new AbortController():null
+     loadAbort=controller
+     const rawBuffers=await new Promise((resolve,reject)=>{
+       loadTimer=setTimeout(()=>{
+         loadTimer=0
+         if(controller)try{controller.abort()}catch{}
+         reject(new Error('TTS load/decode timeout'))
+       },cfg.loadTimeoutMs||6000)
+       Promise.all(plan.files.map(id=>loadTtsBuffer(ctx,id,controller?.signal))).then(
+         res=>{clearTimeout(loadTimer);loadTimer=0;if(loadAbort===controller)loadAbort=null;resolve(res)},
+         err=>{clearTimeout(loadTimer);loadTimer=0;if(loadAbort===controller)loadAbort=null;reject(err)}
+       )
+     })
+     if(currentSpeech!==run)return
+     const multi=rawBuffers.length>1
+     const buffers=multi?rawBuffers.map(b=>trimTtsBuffer(ctx,b)):rawBuffers
+     const startEpoch=ctx.currentTime+(cfg.startLeadSec||.02)
+     let offset=startEpoch
+     let settled=false
+     function onSegmentDone(confirmed){
+       if(settled||currentSpeech!==run)return
+       settled=true
+       if(!confirmed)allConfirmed=false
+       clear()
+       if(i+1>=queue.length)return finish(allConfirmed)
+       if(item.delay>0)timer=setTimeout(()=>{timer=0;next(i+1,'normal')},item.delay)
+       else next(i+1,'normal')
+     }
+     fairy?.classList.add('speaking')
+     buffers.forEach((buf,idx)=>{
+       const src=ctx.createBufferSource()
+       src.buffer=buf
+       src.connect(ctx.destination)
+       activeSources.push(src)
+       src.start(offset)
+       const gapMs=idx<plan.joiners.length?ttsJoinerGapMs(plan.joiners[idx]):0
+       offset+=buf.duration+(gapMs/1000)
+       if(idx===buffers.length-1){
+         src.onended=()=>onSegmentDone(true)
+       }
+     })
+     const guardMs=Math.max(200,Math.ceil((offset-ctx.currentTime)*1000)+(cfg.endGuardPaddingMs||1500))
+     endGuardTimer=setTimeout(()=>{endGuardTimer=0;onSegmentDone(false)},guardMs)
+   }catch{
+     fallbackToWebSpeech()
+   }
+ }
  function next(i,mode='normal'){
    if(currentSpeech!==run)return
    if(i>=queue.length)return finish(allConfirmed)
+   if(queue[i].ttsPlan)return playTtsSegment(i)
+   return nextWebSpeech(i,mode)
+ }
+ function nextWebSpeech(i,mode='normal'){
+   if(currentSpeech!==run)return
+   if(i>=queue.length)return finish(allConfirmed)
+   if(!ensureSynthesis())return hush()
    try{
      let endIndex=i,speakText=queue[i].text
      if(ios&&mode==='merged'){
-       while(endIndex+1<queue.length&&queue[endIndex+1].line===queue[i].line)endIndex++
+       while(endIndex+1<queue.length&&queue[endIndex+1].line===queue[i].line&&!queue[endIndex+1].ttsPlan)endIndex++
        speakText=queue.slice(i,endIndex+1).map(item=>item.text).join(' ')
      }
      const isIpadChoice=ipad&&!!queue[i].choice
@@ -175,7 +417,7 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
          if(android)useSystemVoice=true
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>{timer=0;next(i,'retry')},SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;nextWebSpeech(i,'retry')},SpeechConfig.checkMs)
          return
        }
        // On iOS/iPadOS: retry with system Thai voice, then merge remaining unread parts of the same line, else hush(false).
@@ -183,13 +425,13 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        if(mode==='normal'){
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>{timer=0;next(i,'retry')},SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;nextWebSpeech(i,'retry')},SpeechConfig.checkMs)
          return
        }
-       if(mode==='retry'&&i+1<queue.length&&queue[i+1].line===queue[i].line){
+       if(mode==='retry'&&i+1<queue.length&&queue[i+1].line===queue[i].line&&!queue[i+1].ttsPlan){
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>{timer=0;next(i,'merged')},SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;nextWebSpeech(i,'merged')},SpeechConfig.checkMs)
          return
        }
        return hush()
@@ -233,10 +475,6 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
    }catch{if(currentSpeech===run)hush()}
  }
- try{
-   s=window.speechSynthesis
-   if(!s||!window.SpeechSynthesisUtterance)return hush()
-   s.resume()
- }catch{return hush()}
+ if(!queue.length)return finish(true)
  next(0)
 }

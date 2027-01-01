@@ -87,6 +87,19 @@ async function download(){
      navalFiles.add(new URL(file,naval).href)
    }
    for(const url of navalFiles)files.add(url)
+   // อ่านรายชื่อไฟล์ MP3 จาก audio/tts-index.js เพื่อแคชออฟไลน์ในสล็อตเดียวกับเกมโดยไม่ต้องฝังชื่อไฟล์ซ้ำใน sw.js
+   // หากพบ tts-index.js ในหน้าเกมแต่โหลดหรือ parse ไม่ได้ ต้อง fail เพื่อรักษา cache สล็อตเดิมไว้
+   const ttsIndexUrl=address('audio/tts-index.js');
+   if(files.has(ttsIndexUrl)){
+     const res=await fetch(ttsIndexUrl,{cache:'no-store',redirect:'error'});
+     if(!res.ok)throw Error('Failed to load TTS index '+ttsIndexUrl);
+     const src=await res.text();
+     const m=src.match(/"files":\[([^\]]*)\]/);
+     if(!m)throw Error('Invalid TTS index format');
+     const mp3s=[...m[1].matchAll(/"([^"]+\.mp3)"/g)];
+     if(!mp3s.length)throw Error('Empty TTS index');
+     for(const [,name] of mp3s)files.add(address('audio/tts/'+name))
+   }
    const next={slot,files:[...files]};
    for(let i=1;i<next.files.length;i+=6){
      const batch=await Promise.allSettled(next.files.slice(i,i+6).map(store));
