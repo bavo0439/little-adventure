@@ -98,8 +98,10 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      // WebKit sets speaking when it hands off an utterance, before audible start.
      let reported=false,lastBoundary=-1
      if(ios)u.onboundary=e=>{
-       if(!live()||!(e.charIndex>lastBoundary))return
+       if(!live()||!(e.charIndex>lastBoundary)||e.charIndex>u.text.length)return
        lastBoundary=e.charIndex
+       // iPad reads one long utterance. Only budget time for the unread suffix.
+       if(ipad)limit=timeoutTicks(u.text.length-lastBoundary)
        started=true
        ticks=idle=0
      }
@@ -153,14 +155,17 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      // Watch every segment, including narration without a completion callback.
      // Count active ticks so a suspended tab
      // does not time out a long story immediately when it becomes visible.
-     const limit=Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(u.text.length*SpeechConfig.ticksPerCharacter))
+     const timeoutTicks=length=>Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(length*SpeechConfig.ticksPerCharacter))
+     let limit=timeoutTicks(u.text.length)
      function check(){
        if(!live())return
        try{
          ticks++
          if(s.paused)s.resume()
          if(s.speaking){reported=true;if(!ios)started=true}
-         idle=(started||reported)&&s.speaking===false&&!s.pending?idle+1:0
+         // No second utterance is queued on iPad. Ignore stale pending only
+         // after observing playback, and still require consecutive idle polls.
+         idle=(started||reported)&&s.speaking===false&&(!s.pending||(ipad&&reported&&!s.paused))?idle+1:0
          if(idle>=3)return ios&&!started?retrySegment():u.onend()
          if(!started&&!(ios&&reported)&&ticks>=SpeechConfig.startTicks&&!ipad)return retrySegment()
          if(ticks>=limit)return ios&&!ipad?retrySegment():hush()

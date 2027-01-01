@@ -145,6 +145,31 @@ for(const nav of [
    clue.onend()
    assert.deepEqual(results,[false],'missing events must release locks without claiming success')
  }
+ const longText='กัปตันน้อย จงตามหาเบาะแสที่เกาะเต่า '.repeat(5).trim()
+ ctx.state.difficulty='easy'
+ for(const withStart of [true,false]){
+   start(done=>ctx.speak(longText,[],null,done))
+   const voice=current()
+   if(withStart)voice.onstart()
+   synth.speaking=true;synth.pending=true;advance(7000)
+   assert(busy&&replay.disabled)
+   synth.speaking=false;advance(1000)
+   assert(busy)
+   synth.speaking=true;advance(500)
+   synth.speaking=false;advance(1500)
+   assert(!busy&&!replay.disabled&&!ctx.isSpeaking(),'iPad pending flag stuck after playback')
+   synth.pending=false
+   voice.onend()
+   assert.equal(timers.size,0)
+ }
+ ctx.state.difficulty='hard'
+ start(done=>ctx.speak(longText,[],null,done))
+ synth.speaking=true
+ current().onboundary({charIndex:0});advance(10000)
+ assert(busy)
+ current().onboundary({charIndex:longText.length-4})
+ advance(9000)
+ assert(!busy&&!ctx.isSpeaking(),'iPad speaking stuck after final word')
  const choices=['สี แดง','เขียว',0,'น้ำเงิน']
  start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,done))
  assert.equal(current().text,'สีอะไร, กอ, สี แดง, ขอ, เขียว, คอ, 0, งองู, น้ำเงิน')

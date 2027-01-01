@@ -45,7 +45,16 @@ const GodMode=(()=>{
    hint.textContent='ปลดล็อกและสวมของที่เลือกฟรีเมื่อกด Save';
    const grid=document.createElement('div');
    grid.className='godGearGrid';
-   gear.append(summary,hint,grid);
+   const fitting=document.createElement('div');
+   fitting.className='godGearFitting';
+   const mirror=document.createElement('div');
+   mirror.className='psMirrorWrap';
+   mirror.innerHTML=PirateMirror.svg(equipped,{reflection:true});
+   fitting.append(mirror,grid);
+   gear.append(summary,hint,fitting);
+   gear.ontoggle=()=>{
+     if(gear.open)gear.scrollIntoView({block:'center'});
+   };
    const choices={};
    for(const slot of PirateShopConfig.slots){
      const label=document.createElement('label');
@@ -56,7 +65,11 @@ const GodMode=(()=>{
        select.add(new Option(item.label,item.id));
      }
      select.value=equipped[slot];
-     select.onchange=()=>setStatus('dirty','ยังไม่ได้บันทึก');
+     select.onchange=()=>{
+       const preview=Object.fromEntries(PirateShopConfig.slots.map(key=>[key,choices[key].value]));
+       PirateMirror.update(mirror,preview,{reflection:true});
+       setStatus('dirty','ยังไม่ได้บันทึก');
+     };
      choices[slot]=select;
      label.append(select);
      grid.append(label);

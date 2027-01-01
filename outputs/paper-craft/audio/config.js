@@ -14,11 +14,16 @@ const SpeechConfig=Object.freeze({
  // ticksPerCharacter จำนวนรอบที่เผื่อต่ออักขระ เพิ่มแล้วข้อความยาวได้เวลาพูดมากขึ้นก่อนระบบหยุดรอ
  checkMs:500,startTicks:12,minTicks:18,ticksPerCharacter:.6
 });
+// ตัวคูณเสียงชนวนทั้งไฟล์จริงและเสียงสำรอง (ไม่มีหน่วย) 1 คือระดับเดิม ลดแล้วเบาลง เพิ่มแล้วดังขึ้น
+const navalFuseGain=0.5;
 // SoundMixConfig คุมสมดุลความดังรายเสียง (หน่วย dB), master limiter และ ducking ระหว่างเสียงอ่าน TTS
 const SoundMixConfig=Object.freeze({
+ navalFuseGain,
  // trimDb ค่าปรับความดังรายเสียงใน SoundArt.render (เดซิเบล dB) ค่าบวกทำให้ดังขึ้น ค่าลบทำให้เบาลง เสียงที่ไม่อยู่ในตารางใช้ 0 dB
  trimDb:Object.freeze({
-  hookSplash:-4,navalFuse:-4.5,diveBoard:-3.5,buzzer:-2,
+  // navalFuse เสียงชนวนสำรอง ใช้ฐาน -4.5 dB บวกตัวคูณที่แปลงเป็น dB เพิ่มแล้วดังขึ้น ลดแล้วเบาลง
+  navalFuse:-4.5+20*Math.log10(navalFuseGain),
+  hookSplash:-4,diveBoard:-3.5,buzzer:-2,
   fishEntry:4,shipBell:3.5,shopPenalty:3.5,
   cannonRepair:3,navyHorn:3,correct:3,
   mazeBump:2.5,mazeDeadEnd:2.5,castWhistle:2.5,fishEscape:2.5,defeat:2.5,

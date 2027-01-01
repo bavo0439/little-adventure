@@ -464,6 +464,7 @@ function playSfx(fn){
 function finishBattle(saveHp=false){
   if(ended)return
   ended=true
+  stopTimedSounds()
   try{
     if(!practice){
       if(saveHp&&CannonStatus.recordHp)CannonStatus.recordHp(cannons.map(c=>c.hp),maxCannonHp)
@@ -472,12 +473,17 @@ function finishBattle(saveHp=false){
   }catch{storageError=true}
 }
 const events=[]
-// Synthesize once, before play. Rotate distinct noise samples for a volley.
+// Keep synthesized feedback for wrong answers and as a fallback while decoding.
+const cannonSounds=new Map()
 const soundBank=[[],[]],soundIndex=[0,0]
 const soundRate=44100
 function prepareSounds(){
   prepareSinkingSound()
   if(soundBank[1].length||!window.AudioContext)return
+  if(typeof loadCannonSounds==='function'){
+    const ctx=resolveSound()?.context?.()||audio
+    if(ctx?.decodeAudioData)loadCannonSounds(ctx,cannonSounds)
+  }
   for(const big of [0,1]){
     const len=big ? .95 : .32
     for(let variant=0;variant<(big?3:1);variant++){
@@ -492,10 +498,22 @@ function prepareSounds(){
     }
   }
 }
-function boom(big){
+function boom(big,cue){
+  playCannonSound(cue,ctx=>fallbackBoom(ctx,big))
+}
+function playCannonSound(cue,fallback){
   const shared=resolveSound()
   const ctx=shared?.context?.()||audio
-  if(!ctx)return
+  if(!ctx)return false
+  const buffer=cannonSounds.get(cue)||fallback?.(ctx)
+  if(!buffer)return false
+  const src=ctx.createBufferSource()
+  src.buffer=buffer
+  src.connect(shared?.output?.()||ctx.destination)
+  src.start()
+  return true
+}
+function fallbackBoom(ctx,big){
   const index=big?1:0,bank=soundBank[index]
   const sample=bank[soundIndex[index]++%bank.length]
   if(!sample.buffer||sample.ctx!==ctx){
@@ -504,9 +522,7 @@ function boom(big){
     sample.buffer.getChannelData(0).set(sample.data)
     sample.ctx=ctx
   }
-  const buffer=sample.buffer
-  const src=ctx.createBufferSource()
-  src.buffer=buffer;src.connect(shared?.output?.()||ctx.destination);src.start()
+  return sample.buffer
 }
 function rect(g,x,y,width,height,fill,rx=14){
   return add(g,'rect',{x,y,width,height,fill,rx})
@@ -557,6 +573,7 @@ function confirmFlee(){
   const dialog=document.getElementById('retreat')
   const scene=document.querySelector('#deckLayer')||document.querySelector('svg')
   pausedAt=performance.now()
+  stopTimedSounds()
   scene.pauseAnimations()
   dialog.returnValue='resume'
   dialog.onclose=()=>{
@@ -564,6 +581,7 @@ function confirmFlee(){
     pausedAt=null
     scene.unpauseAnimations()
     if(dialog.returnValue==='flee')flee()
+    else resumeTimedSounds()
   }
   dialog.showModal()
 }
@@ -706,23 +724,24 @@ function resetQuestion(c){
   c.q=navalQuestion(c.level,c.q.formula)
   c.phase='quiz';c.miss=null
 }
-function damage(c,amount,blast){
+function damage(c,amount,blast,cue){
   if(!c.hp)return
   c.hp=Math.max(0,c.hp-amount)
   if(!c.hp){
+    stopFuse(c)
     c.phase='dead';c.q=null;c.miss=null;c.animateFuse=null;c.lit=null
     guns['pirate'+(c.i+1)](true)
     if(cannons.every(p=>!p.hp))finishBattle(true)
   }
   const point=piratePositions[c.i]
   events.push({start:battleTime(),point,amount,blast:blast||!c.hp,big:!c.hp})
-  if(blast||!c.hp)boom(!c.hp)
+  if(blast||!c.hp)boom(!c.hp,cue)
 }
 function answer(c,v){
   if(ended||!c.hp||c.phase!=='quiz'||v===c.miss)return
   if(v===c.q.answer){
     c.phase='loaded'
-    playSfx(s=>s.navalLoad?.())
+    if(!playCannonSound('load'))playSfx(s=>s.navalLoad?.())
   }else{
     const second=c.miss!==null
     damage(c,10,second)
@@ -734,11 +753,58 @@ function answer(c,v){
   }
   draw()
 }
+function stopFuse(c){
+  c.fuseSource?.stop()
+  c.fuseSource=null
+}
+function stopTimedSounds(){
+  for(const c of cannons)stopFuse(c)
+  for(const e of events)if(e.flightSource)stopFlight(e)
+}
+function resumeTimedSounds(){
+  if(ended||pausedAt!==null||document.hidden)return
+  for(const c of cannons)if(c.phase==='burn'&&!c.fuseSource)playFuse(c)
+  for(const e of events)if(e.from&&!e.done&&!e.flightSource)playFlight(e,battleTime()-e.start)
+}
+function playFuse(c){
+  if(!cannonSounds.has('fuse'))return false
+  c.fuseSource=timedSound('fuse',battleTime()-c.lit-reachMs,burnMs,SoundMixConfig.navalFuseGain)
+  return !!c.fuseSource
+}
+function stopFlight(e){
+  e.flightSource?.stop()
+  e.flightSource=null
+}
+function playFlight(e,elapsed){
+  const delay=NavalConfig.flightSoundDelayMs
+  e.flightSource=timedSound('flight',elapsed-delay,flight-delay-NavalConfig.flightSoundTailMs)
+}
+function launch(e){
+  events.push(e)
+  boom(true,'shot')
+  playFlight(e,0)
+}
+function timedSound(cue,elapsed,duration,level=1){
+  const buffer=cannonSounds.get(cue)
+  if(!buffer||elapsed>=duration||document.hidden)return null
+  const shared=resolveSound()
+  const ctx=shared?.context?.()||audio
+  if(!ctx)return null
+  const source=ctx.createBufferSource()
+  source.buffer=buffer
+  source.playbackRate.value=buffer.duration*1000/duration
+  const gain=ctx.createGain()
+  gain.gain.value=level
+  source.connect(gain)
+  gain.connect(shared?.output?.()||ctx.destination)
+  source.start(ctx.currentTime+Math.max(0,-elapsed)/1000,Math.max(0,elapsed)*buffer.duration/duration)
+  return source
+}
 function ignite(c){
   if(ended||!c.hp||c.phase!=='loaded')return
   c.phase='burn'
   c.lit=battleTime()
-  playSfx(s=>s.navalFuse?.())
+  if(!playFuse(c))playSfx(s=>s.navalFuse?.())
   draw()
 }
 let nextShot=Infinity
@@ -748,9 +814,8 @@ function returnFire(now){
   const c=alive[randomInt(0,alive.length-1)]
   const from='navy'+randomInt(1,6)
   guns[from](false)
-  events.push({start:now,from,to:'pirate'+(c.i+1),c})
+  launch({start:now,from,to:'pirate'+(c.i+1),c})
   nextShot=now+navalShotSeconds*1000
-  boom(true)
 }
 // Damage text moves every frame, but its glyphs and outline do not change.
 const labels=new Map()
@@ -863,10 +928,13 @@ function syncSinkingSound(now){
   }
 }
 document.addEventListener?.('visibilitychange',()=>{
+  if(document.hidden)stopTimedSounds()
+  else resumeTimedSounds()
   if(document.hidden)stopSinkingSound()
   else if(sinkAt!==null&&wreckVisible)syncSinkingSound(battleTime())
 })
 window.addEventListener?.('pagehide',stopSinkingSound)
+window.addEventListener?.('pagehide',stopTimedSounds)
 function update(now){
   if(pausedAt!==null){requestAnimationFrame(update);return}
   now-=pausedDuration
@@ -900,9 +968,9 @@ function update(now){
   for(const c of cannons){
     if(!ended&&c.hp&&c.phase==='burn')c.animateFuse(now)
     if(!ended&&c.hp&&c.phase==='burn'&&now-c.lit>=reachMs+burnMs){
+      stopFuse(c)
       const target='navy'+randomInt(1,6)
-      events.push({start:now,from:'pirate'+(c.i+1),to:target,c})
-      boom(true)
+      launch({start:now,from:'pirate'+(c.i+1),to:target,c})
       c.phase='flight'
       redraw=true
     }
@@ -927,6 +995,7 @@ function update(now){
       fire(e,t)
       if(t>=flight&&!e.done){
         e.done=true
+        stopFlight(e)
         if(ended)continue
         const point=targets[e.to]
         if(e.from.startsWith('pirate')){
@@ -939,8 +1008,8 @@ function update(now){
             sinkAt=now+NavalConfig.impactMs
           }
           events.push({start:now,point,amount:e.c.damage})
-          boom(true)
-        }else damage(e.c,type.damage,true)
+          boom(true,'impact')
+        }else damage(e.c,type.damage,true,'impact')
         redraw=true
       }
     }else{

@@ -104,6 +104,10 @@ window.addEventListener('load', async () => {
       select.value=id;
       expect(select.value===id,'valid option '+id);
       select.dispatchEvent(new Event('change'));
+      const mirror=menu.querySelector('.pirateMirrorSvg');
+      expect(mirror.dataset[slot]===id,'preview updates '+slot);
+      const bounds=mirror.getBoundingClientRect();
+      expect(bounds.width>0 && bounds.right<=select.getBoundingClientRect().left,'mirror alongside choices');
     }
     chooseGear(dlg,'weapon','wooden');
     const beforeBack = JSON.parse(localStorage.getItem(MAIN_KEY));
@@ -160,6 +164,11 @@ window.addEventListener('load', async () => {
     const gearDlg=document.querySelector('dialog.godMode[open]');
     const look={outfit:'mate',hat:'captain',weapon:'legend',boots:'captain'};
     for(const [slot,id] of Object.entries(look))chooseGear(gearDlg,slot,id);
+    const preview=gearDlg.querySelector('.mirrorHeroHost').innerHTML;
+    for(const file of ['outfit-mate','captain-front','weapons/legend-back','boots/captain-left']){
+      expect(preview.includes(file+'.png'),'combined preview '+file);
+    }
+    expect(!JSON.parse(localStorage.getItem(MAIN_KEY)).wardrobe,'preview leaves main save intact');
     const latest=JSON.parse(localStorage.getItem(MAIN_KEY));
     latest.coins=47;
     latest.wardrobe={owned:{boots:['mate']}};
