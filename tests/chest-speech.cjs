@@ -22,6 +22,7 @@ const ctx={window:{speechSynthesis:synth,SpeechSynthesisUtterance},SpeechSynthes
  button(parent,label,click){return replay={click}}}
 for(const file of ['audio/config','questions/config','audio/speech','ui/quiz-ui'])
  vm.runInNewContext(fs.readFileSync('outputs/paper-craft/'+file+'.js','utf8'),ctx)
+const SpeechConfig=vm.runInNewContext('SpeechConfig',ctx)
 function start(read){
  replay=null
  ctx.chestReading({},'test',read)(value=>busy=value)
@@ -170,10 +171,113 @@ for(const nav of [
  current().onboundary({charIndex:longText.length-4})
  advance(9000)
  assert(!busy&&!ctx.isSpeaking(),'iPad speaking stuck after final word')
+ ctx.state.difficulty='easy'
  const choices=['สี แดง','เขียว',0,'น้ำเงิน']
- start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,done))
- assert.equal(current().text,'สีอะไร, กอ, สี แดง, ขอ, เขียว, คอ, 0, งองู, น้ำเงิน')
- current().onstart();current().onend();assert(!busy)
+ const expectedIpad=['สีอะไร','กอ, สี แดง','ขอ, เขียว','คอ, 0','งองู, น้ำเงิน']
+ const ipadPauses=[SpeechConfig.firstPauseMs,SpeechConfig.choiceMs,SpeechConfig.choiceMs,SpeechConfig.choiceMs]
+ assert(ipadPauses.every(ms=>ms>=500),'choice pauses must be at least 500ms')
+ // Normal iPad text quiz: real pauses after prompt and between choices, no skip/repeat/early unlock.
+ {
+   const before=spoken.length,results=[]
+   start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,ok=>{results.push(ok);done(ok)}))
+   let prev=null
+   for(let i=0;i<expectedIpad.length;i++){
+     const u=current()
+     assert.equal(u.text,expectedIpad[i])
+     assert(busy&&replay.disabled,'locked during iPad segment '+i)
+     u.onstart()
+     if(prev)prev.onend()
+     u.onend();u.onend()
+     if(i<ipadPauses.length){
+       advance(ipadPauses[i]-1)
+       assert(busy&&replay.disabled,'must stay locked during pause '+i)
+       assert.equal(current(),u,'must not start next choice before pause '+i)
+       advance(1)
+     }
+     prev=u
+   }
+   assert.deepEqual(spoken.slice(before).map(u=>u.text),expectedIpad)
+   assert.deepEqual(results,[true])
+   assert(!busy&&!replay.disabled&&timers.size===0)
+ }
+ // Fallback iPad text quiz without onend: pending (with/without onstart), silent and stuck.
+ for(const mode of ['pending-start','pending-nostart','silent','stuck']){
+   const before=spoken.length,results=[]
+   synth.speaking=false;synth.pending=false
+   start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,ok=>{results.push(ok);done(ok)}))
+   for(let i=0;i<expectedIpad.length;i++){
+     const u=current()
+     assert.equal(u.text,expectedIpad[i],mode+' segment '+i)
+     assert(busy&&replay.disabled,mode+' locked at segment '+i)
+     if(mode==='pending-start'){
+       u.onstart();synth.speaking=false;synth.pending=true
+       advance(1000);assert(busy&&current()===u)
+       advance(500)
+     }else if(mode==='pending-nostart'){
+       synth.speaking=true;synth.pending=true;advance(500)
+       synth.speaking=false;advance(1000);assert(busy&&current()===u)
+       advance(500)
+     }else{
+       synth.speaking=mode==='stuck';synth.pending=false
+       const minTicks=i===0?SpeechConfig.startTicks:SpeechConfig.ipadChoiceMinTicks
+       const limitTicks=Math.max(minTicks,Math.ceil(u.text.length*SpeechConfig.ipadNarrationTicksPerCharacter))
+       advance((limitTicks-1)*SpeechConfig.checkMs)
+       assert(busy&&current()===u,mode+' early advance at '+i)
+       advance(SpeechConfig.checkMs)
+     }
+     if(i<ipadPauses.length){
+       advance(ipadPauses[i]-1)
+       assert(busy&&current()===u,mode+' early choice before pause '+i)
+       advance(1)
+     }
+   }
+   synth.speaking=false;synth.pending=false
+   assert.deepEqual(spoken.slice(before).map(u=>u.text),expectedIpad,mode+' exact queue')
+   assert.deepEqual(results,[mode==='pending-start'],mode+' completion flag')
+   assert(!busy&&!replay.disabled&&!ctx.isSpeaking()&&timers.size===0,mode+' cleanup')
+ }
+ // Cancelling mid-pause on iPad clears timer and never speaks the next choice.
+ {
+   start(done=>ctx.speakQuestion({},'สีอะไร',choices,null,done))
+   const qUtterance=current()
+   qUtterance.onstart();qUtterance.onend()
+   advance(500)
+   const countBeforeHush=spoken.length
+   ctx.hush()
+   advance(5000)
+   assert.equal(spoken.length,countBeforeHush,'hush during pause must cancel remaining choices')
+   assert(!busy&&timers.size===0)
+ }
+ // Non-chest choices (done=null, e.g. shop gate) still read all choices on iPad silent fallback.
+ {
+   const before=spoken.length
+   synth.speaking=false;synth.pending=false
+   ctx.speak('ไปทางไหน',['ซ้าย','ตรงไป','ขวา'])
+   const expectedShop=['ไปทางไหน','กอ, ซ้าย','ขอ, ตรงไป','คอ, ขวา']
+   const shopPauses=[SpeechConfig.firstPauseMs,SpeechConfig.choiceMs,SpeechConfig.choiceMs]
+   for(let i=0;i<expectedShop.length;i++){
+     const u=current()
+     assert.equal(u.text,expectedShop[i])
+     const minTicks=i===0?SpeechConfig.startTicks:SpeechConfig.ipadChoiceMinTicks
+     const limitTicks=Math.max(minTicks,Math.ceil(u.text.length*SpeechConfig.ipadNarrationTicksPerCharacter))
+     advance(limitTicks*SpeechConfig.checkMs)
+     if(i<shopPauses.length){
+       advance(shopPauses[i]-1);assert.equal(current(),u)
+       advance(1)
+     }
+   }
+   assert.deepEqual(spoken.slice(before).map(u=>u.text),expectedShop)
+   assert(!ctx.isSpeaking()&&timers.size===0)
+ }
+ // Image choices on iPad still read only the prompt.
+ {
+   const before=spoken.length
+   ctx.speakQuestion({images:true},'ดูภาพ',choices)
+   assert.equal(current().text,'ดูภาพ')
+   current().onstart();current().onend()
+   advance(5000)
+   assert.deepEqual(spoken.slice(before).map(u=>u.text),['ดูภาพ'])
+ }
  ctx.speakQuestion({images:true},'ดูภาพ',choices)
  assert.equal(current().text,'ดูภาพ')
  current().onerror({error:'voice-unavailable'});advance(500)
@@ -276,6 +380,23 @@ for(const nav of [{userAgent:'iPhone'},{userAgent:'iPod'}]){
  const beforeStop=spoken.length
  ctx.hush();advance(1000);assert.equal(spoken.length,beforeStop)
  assert.equal(timers.size,0)
+ // iPhone/iPod text quiz also pauses >= 500ms after prompt and between choices.
+ {
+   start(done=>ctx.speakQuestion({},'สีอะไร',['แดง','เขียว'],null,done))
+   assert.equal(current().text,'สีอะไร')
+   current().onstart();current().onend()
+   advance(SpeechConfig.firstPauseMs-1);assert.equal(current().text,'สีอะไร')
+   advance(1);assert.equal(current().text,'กอ')
+   current().onstart();current().onend();advance(SpeechConfig.labelMs)
+   assert.equal(current().text,'แดง')
+   current().onstart();current().onend()
+   advance(SpeechConfig.choiceMs-1);assert.equal(current().text,'แดง')
+   advance(1);assert.equal(current().text,'ขอ')
+   current().onstart();current().onend();advance(SpeechConfig.labelMs)
+   assert.equal(current().text,'เขียว')
+   current().onstart();current().onend()
+   assert(!busy&&timers.size===0)
+ }
 }
 ctx.window.speechSynthesis=null
 start(intro);assert(!busy)

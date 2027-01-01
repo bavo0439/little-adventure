@@ -26,10 +26,11 @@ function hush(){
  previous?.done?.(false)
 }
 function speak(q,opts=[],fairy=null,done=null,style=null,duckMode='general'){
- const lines=[q,...opts.flatMap((v,i)=>[SpeechConfig.choiceLabels[i],v])];
- speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style,duckMode)
+ const choices=Array.isArray(opts)?opts:[];
+ const lines=[q,...choices.flatMap((v,i)=>[SpeechConfig.choiceLabels[i],v])];
+ speakLines(lines,SpeechConfig.firstPauseMs,fairy,done,0,0,style,duckMode,choices.length>0)
 }
-function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null,duckMode='general'){
+function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePause=0,style=null,duckMode='general',hasChoices=false){
  hush()
  // Keep line and choice timing tied to the original line indices.
  const android=/Android/i.test(window.navigator?.userAgent||'')
@@ -37,45 +38,62 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  const ipad=/iPad/i.test(nav?.userAgent||'')||
    (nav?.platform==='MacIntel'&&nav.maxTouchPoints>1)
  const ios=ipad||/iPhone|iPod/i.test(nav?.userAgent||'')
- // iPad may play speech without delivering start/end. Hand off the whole
- // narration (including destinations and choices) before waiting for events.
+ // Chest controls, chase directions and fishing exit all wait on done.
+ const ipadNarration=ipad&&typeof done==='function'
+ const minChoicePause=SpeechConfig.choicePauseMinMs||0
+ const questionPause=hasChoices?Math.max(minChoicePause,firstPause):firstPause
+ const choicePause=Math.max(minChoicePause,SpeechConfig.choiceMs)
+ // iPad may play speech without delivering start/end. Keep general narration
+ // merged, but split question and choices so each boundary waits in real time.
  const queue=[]
  if(ipad){
-   const text=lines.map(line=>String(line).trim()).filter(Boolean).join(', ')
-   if(text)queue.push({text,delay:0,line:0})
+   if(hasChoices){
+     const promptText=lines.slice(0,promptEnd+1).map(line=>line==null?'':String(line).trim()).filter(Boolean).join(', ')
+     if(promptText)queue.push({text:promptText,delay:questionPause,line:0})
+     for(let i=promptEnd+1;i<lines.length;i+=2){
+       const text=lines.slice(i,i+2).map(line=>line==null?'':String(line).trim()).filter(Boolean).join(', ')
+       if(text)queue.push({text,delay:choicePause,line:queue.length,choice:true})
+     }
+     if(queue.length)queue.at(-1).delay=0
+   }else{
+     const text=lines.map(line=>line==null?'':String(line).trim()).filter(Boolean).join(', ')
+     if(text)queue.push({text,delay:0,line:0})
+   }
  }else lines.forEach((line,i)=>{
-   for(const part of String(line).split(/(,| {1,2})/)){
+   for(const part of String(line??'').split(/(,| {1,2})/)){
      if(Object.hasOwn(speechPauseMs,part)){
        if(queue.length)queue.at(-1).delay+=speechPauseMs[part]
      }else if(part.trim())queue.push({text:part.trim(),delay:0,line:i})
    }
-   if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?firstPause:(i-promptEnd)%2?SpeechConfig.labelMs:SpeechConfig.choiceMs
+   if(queue.length)queue.at(-1).delay+=i<promptEnd?phrasePause:i===promptEnd?questionPause:(i-promptEnd)%2?SpeechConfig.labelMs:choicePause
  })
- let timer,utterance,s,useSystemVoice=false
+ let timer=0,utterance,s,useSystemVoice=false,allConfirmed=true
  function clear(){
    clearTimeout(timer)
+   timer=0
    utterance=null
    fairy?.classList.remove('speaking')
  }
  const run={clear,done}
  currentSpeech=run
  syncDucking(duckMode==='question'?'question':'general')
- function finish(){
+ function finish(completed=true){
    if(currentSpeech!==run)return
    currentSpeech=null
    syncDucking(false)
    clear()
-   done?.(true)
+   done?.(completed)
  }
  function next(i,mode='normal'){
    if(currentSpeech!==run)return
-   if(i>=queue.length)return finish()
+   if(i>=queue.length)return finish(allConfirmed)
    try{
      let endIndex=i,speakText=queue[i].text
      if(ios&&mode==='merged'){
        while(endIndex+1<queue.length&&queue[endIndex+1].line===queue[i].line)endIndex++
        speakText=queue.slice(i,endIndex+1).map(item=>item.text).join(' ')
      }
+     const isIpadChoice=ipad&&!!queue[i].choice
      const u=new SpeechSynthesisUtterance(speakText)
      utterance=u
      const live=()=>currentSpeech===run&&utterance===u
@@ -97,10 +115,21 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      let started=false,ticks=0,idle=0
      // WebKit sets speaking when it hands off an utterance, before audible start.
      let reported=false,lastBoundary=-1
+     const timeoutTicks=length=>(ipadNarration||(ipad&&hasChoices))
+       ?Math.max(isIpadChoice?SpeechConfig.ipadChoiceMinTicks:SpeechConfig.startTicks,Math.ceil(length*SpeechConfig.ipadNarrationTicksPerCharacter))
+       :Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(length*SpeechConfig.ticksPerCharacter))
+     let limit=timeoutTicks(u.text.length)
+     function advanceSegment(confirmed=true){
+       if(!live())return
+       if(!confirmed)allConfirmed=false
+       clear()
+       if(endIndex+1>=queue.length)return finish(allConfirmed)
+       timer=setTimeout(()=>{timer=0;next(endIndex+1,'normal')},queue[endIndex].delay)
+     }
      if(ios)u.onboundary=e=>{
        if(!live()||!(e.charIndex>lastBoundary)||e.charIndex>u.text.length)return
        lastBoundary=e.charIndex
-       // iPad reads one long utterance. Only budget time for the unread suffix.
+       // Budget time only for the unread suffix of the active iPad utterance.
        if(ipad)limit=timeoutTicks(u.text.length-lastBoundary)
        started=true
        ticks=idle=0
@@ -113,14 +142,14 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      }
      function retrySegment(){
        if(!live())return
-       // Never restart an entire iPad reading after evidence of playback.
+       // Never restart an iPad reading after evidence of playback.
        if(ipad&&(started||reported))return hush()
        if(!ios){
          if(mode!=='normal'||(!android&&!i)||started)return hush()
          if(android)useSystemVoice=true
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>next(i,'retry'),SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;next(i,'retry')},SpeechConfig.checkMs)
          return
        }
        // On iOS/iPadOS: retry with system Thai voice, then merge remaining unread parts of the same line, else hush(false).
@@ -128,13 +157,13 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        if(mode==='normal'){
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>next(i,'retry'),SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;next(i,'retry')},SpeechConfig.checkMs)
          return
        }
        if(mode==='retry'&&i+1<queue.length&&queue[i+1].line===queue[i].line){
          clear()
          try{s.cancel()}catch{return hush()}
-         timer=setTimeout(()=>next(i,'merged'),SpeechConfig.checkMs)
+         timer=setTimeout(()=>{timer=0;next(i,'merged')},SpeechConfig.checkMs)
          return
        }
        return hush()
@@ -146,28 +175,26 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
        if(e?.error==='synthesis-failed'||e?.error==='audio-busy')return retrySegment()
        hush()
      }
-     u.onend=()=>{
-       if(!live())return
-       clear()
-       if(endIndex+1>=queue.length)return finish()
-       timer=setTimeout(()=>next(endIndex+1,'normal'),queue[endIndex].delay)
-     }
+     u.onend=()=>advanceSegment(true)
      // Watch every segment, including narration without a completion callback.
      // Count active ticks so a suspended tab
      // does not time out a long story immediately when it becomes visible.
-     const timeoutTicks=length=>Math.max(SpeechConfig.minTicks,SpeechConfig.startTicks+Math.ceil(length*SpeechConfig.ticksPerCharacter))
-     let limit=timeoutTicks(u.text.length)
      function check(){
        if(!live())return
        try{
          ticks++
          if(s.paused)s.resume()
          if(s.speaking){reported=true;if(!ios)started=true}
-         // No second utterance is queued on iPad. Ignore stale pending only
+         // Only one utterance is handed to iPad at a time. Ignore stale pending
          // after observing playback, and still require consecutive idle polls.
-         idle=(started||reported)&&s.speaking===false&&(!s.pending||(ipad&&reported&&!s.paused))?idle+1:0
-         if(idle>=3)return ios&&!started?retrySegment():u.onend()
+         idle=(started||reported)&&s.speaking===false&&(!s.pending||(ipad&&(started||reported||ipadNarration)&&!s.paused))?idle+1:0
+         if(idle>=3){
+           if(ipad&&!started)return advanceSegment(false)
+           return ios&&!started?retrySegment():u.onend()
+         }
          if(!started&&!(ios&&reported)&&ticks>=SpeechConfig.startTicks&&!ipad)return retrySegment()
+         // Release or advance the waiting iPad segment without cutting off audio or claiming confirmed events.
+         if((ipadNarration||(ipad&&hasChoices))&&ticks>=limit)return advanceSegment(false)
          if(ticks>=limit)return ios&&!ipad?retrySegment():hush()
          timer=setTimeout(check,SpeechConfig.checkMs)
        }catch{if(live())hush()}
