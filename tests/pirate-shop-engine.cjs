@@ -258,4 +258,36 @@ function makeEnv({initial=baseSave(),advanced=false,preview=false,full=false,wri
  assert.equal(ctx.state.coins,200);
 }
 
-console.log('Pirate shop config, atomic purchase, equip, failure rollback, preview isolation, Advanced guard and hero renderer OK');
+// Restart a voyage with every paid item owned, including unequipped gear.
+{
+  const {ctx}=makeEnv({initial:baseSave({coins:3000,crew:{round:1}})});
+  const shop=ctx.PirateShopEngine;
+  for(const slot of ctx.PirateShopConfig.slots){
+    for(const item of shop.listItems(slot)){
+      if(item.price>0)assert(shop.purchaseItem(slot,item.id).ok);
+    }
+  }
+  assert(shop.equipItem('hat','none').ok);
+  const before=structuredClone(ctx.SaveManager.load());
+  Object.assign(ctx,{
+    walking:0,cancelAnimationFrame(){},W:1,H:1,objects:{},fauna:{},
+    PerspectiveQuiz:{deck:()=>[]},BackViewQuiz:{deck:()=>[]},ReflectionQuiz:{start:()=>[]},
+    drawIslandAnimals:count=>Array(count).fill('animal'),
+    Archipelago:{generate:(_,__,count)=>Array.from({length:count+1},()=>({unit:1,s:1}))},
+    shuffle:items=>items,pick:items=>items[0]
+  });
+  ctx.fauna.animal=['animal','clue'];
+  ctx.levels.normal={smallIslands:4,max:5};
+  ctx.levels.easy={smallIslands:3,max:3};
+  vm.runInContext(fs.readFileSync('outputs/paper-craft/core/game-state.js','utf8')
+    +'\nfunction init(){save()} state=SaveManager.load();',ctx);
+  for(const difficulty of ['normal','easy']){
+    vm.runInContext(`restart('${difficulty}')`,ctx);
+    const saved=ctx.SaveManager.load();
+    assert.equal(saved.difficulty,difficulty);
+    assert.equal(saved.coins,before.coins);
+    same(saved.wardrobe,before.wardrobe);
+  }
+}
+
+console.log('Pirate shop purchases, restart persistence, equip, rollback, preview isolation, Advanced guard and hero renderer OK');

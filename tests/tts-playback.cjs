@@ -95,7 +95,7 @@ function createHarness(opts = {}) {
     Float32Array,
     GameSound: { setDucking: v => ducking.push(v) },
     SpeechSynthesisUtterance: MockUtterance,
-    document: { currentScript: { src: 'http://127.0.0.1:8080/audio/speech.js' } },
+    document: { currentScript: { src: opts.scriptUrl || 'http://127.0.0.1:8080/audio/speech.js' } },
     fetch: opts.fetch || (async url => {
       fetchCount++;
       events.push('fetch:' + path.basename(url));
@@ -106,6 +106,7 @@ function createHarness(opts = {}) {
   sandbox.window = {
     navigator: { userAgent: opts.userAgent || 'Mozilla/5.0 Chrome/152', platform: 'Win32', maxTouchPoints: 0 },
     AudioContext: MockAudioContext,
+    Audio: opts.Audio,
     speechSynthesis: mockSynth,
     SpeechSynthesisUtterance: MockUtterance,
     addEventListener() {}
@@ -125,6 +126,37 @@ function createHarness(opts = {}) {
 }
 
 (async () => {
+  {
+    const media=[],results=[]
+    class LocalAudio {
+      constructor(url){this.url=url;media.push(this)}
+      play(){this.onplaying();return Promise.resolve()}
+      pause(){this.paused=true}
+      removeAttribute(){}
+      load(){}
+    }
+    const h=createHarness({scriptUrl:'file:///C:/local%20game/audio/speech.js',Audio:LocalAudio})
+    const play=()=>h.speak('ถังสมบัติอยู่ทางทิศเหนือของเกาะค้างคาว',[],null,ok=>results.push(ok))
+    play()
+    assert.equal(media[0].url,'file:///C:/local%20game/audio/tts/CL-0045.mp3')
+    media[0].onended()
+    await new Promise(r=>setTimeout(r,60))
+    assert(media[1].url.endsWith('/CL-0046.mp3'))
+    media[1].onended()
+    play()
+    const late=media[2].onended
+    h.hush()
+    late()
+    assert(media[2].paused)
+    assert.deepEqual(results,[true,false])
+    assert.equal(h.getFetchCount(),0)
+    assert.equal(h.webSpeechSpoken.length,0)
+    play()
+    media[3].onerror()
+    assert.equal(h.webSpeechSpoken.length,1)
+    h.hush()
+    console.log('PASS file URL playback, cancellation and fallback')
+  }
   // 1. Resolution & timing tests
   {
     const h = createHarness();
@@ -263,6 +295,51 @@ function createHarness(opts = {}) {
     await new Promise(r => setTimeout(r, 20));
     assert.deepStrictEqual(doneCalls, [false], 'late onended must never double-fire done');
     console.log('PASS 8: hung onended guarded by endGuardTimer with single-fire protection');
+  }
+
+  // 9. Verify real resolveTtsLine() across ALL 1,500 sentences + CL-1033 (dragon victory) and MP3 existence on disk
+  {
+    const h = createHarness();
+    const csvTxt = fs.readFileSync(path.resolve(__dirname, '../docs/tts-review/hybrid-1032/all-sentences.csv'), 'utf8').replace(/^\uFEFF/, '');
+    const rows = []; let row = [], cur = '', inQ = false;
+    for (let i = 0; i < csvTxt.length; i++) {
+      const ch = csvTxt[i];
+      if (inQ) {
+        if (ch === '"' && csvTxt[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\r') {}
+        else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += ch;
+      }
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    const headers = rows[0];
+    const sents = rows.slice(1).filter(r => r.length > 1).map(r => {
+      const o = {}; headers.forEach((k, i) => o[k] = r[i] ?? ''); return o;
+    });
+    const ttsDir = path.join(root, 'audio/tts');
+    let ok = 0;
+    for (const s of sents) {
+      const prof = (s['รูปแบบเสียง'] || 'default').trim();
+      const txt = s['ข้อความที่อ่าน'];
+      const res = h.resolveTtsLine(txt, prof);
+      assert.ok(res && res.files && res.files.length > 0, `resolveTtsLine failed for ${s['รหัสข้อความ']} (${prof}|${txt})`);
+      for (const fid of res.files) {
+        assert.ok(fs.existsSync(path.join(ttsDir, fid + '.mp3')), `Missing MP3 ${fid}.mp3 for ${s['รหัสข้อความ']}`);
+      }
+      ok++;
+    }
+    const dragonRes = h.resolveTtsLine('เย้ ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว', 'excited');
+    assert.deepStrictEqual([...dragonRes.files], ['CL-1033']);
+    assert.ok(fs.existsSync(path.join(ttsDir, 'CL-1033.mp3')));
+    const fishRes = h.resolveTtsLine('เย้, ตกปลาได้แล้วกัปตัน', 'default');
+    assert.deepStrictEqual([...fishRes.files], ['CL-0036']);
+    assert.ok(fs.existsSync(path.join(ttsDir, 'CL-0036.mp3')));
+    console.log(`PASS 9: real resolveTtsLine() verified ${ok}/1500 sentences + CL-1033 + CL-0036`);
   }
 
   console.log('ALL TTS PLAYBACK TESTS PASSED');

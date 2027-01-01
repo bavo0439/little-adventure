@@ -12,7 +12,7 @@ function pausePlay(){
 function restart(difficulty=state.difficulty){
  cancelAnimationFrame(walking);
  const previous=state;
- const {crew,stars,coins,compasses}=previous;
+ const {crew,stars,coins,compasses,wardrobe}=previous;
  crew.round++;
- state={...fresh(difficulty),crew,stars,coins,compasses};init(previous)
+ state={...fresh(difficulty),crew,stars,coins,compasses,wardrobe};init(previous)
 }

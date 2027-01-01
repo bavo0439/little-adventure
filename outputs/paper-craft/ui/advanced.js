@@ -217,7 +217,7 @@ const Advanced=(()=>{
    }
    refreshFps();
    button(list,'ทดสอบเปิดหีบสมบัติ',chestMenu);
-   if(from==='map')Offline.panel({reloadOnly:true});
+   Offline.panel({reloadOnly:true});
    menuBack(close)
  }
  function masterButton(parent,id,status,refresh){

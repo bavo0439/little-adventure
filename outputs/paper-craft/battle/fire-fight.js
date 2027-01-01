@@ -1,6 +1,6 @@
 // Display updates use the same monotonic clock as answer validation.
 const FireFight=(()=>{
- let frame,timer,current,question,view,hero,dragon,fire,choices,notice,active=false,lastWarnSecond=null;
+ let frame,timer,current,question,view,hero,dragon,fire,choices,notice,active=false,victorySpoken=false,lastWarnSecond=null;
  function updateHP(){
   $('captainHP').textContent=state.life+' / '+levels[state.difficulty].max;
   $('dragonHP').textContent=state.dragonHP+' / '+DragonConfig.hp;
@@ -121,6 +121,10 @@ const FireFight=(()=>{
   active=false;
   fire.replaceChildren();choices.replaceChildren();
   notice.textContent='เย้ ชนะแล้ว! กัปตันน้อยปราบมังกรได้แล้ว';
+  if(!victorySpoken){
+   victorySpoken=true;
+   if(typeof speak==='function')speak(notice.textContent,[],null,null,'excited')
+  }
   const back=$('battleBack');
   back.hidden=false;
   labelAction(back,'กลับเกาะ');
@@ -131,7 +135,7 @@ const FireFight=(()=>{
   current=null;active=false;lastWarnSecond=null
  }
  function start(){
-  stop();active=true;
+  stop();active=true;victorySpoken=false;
   $('battle').classList.remove('captainDown');
   view=$('battle');hero=view.querySelector('.battleHero');dragon=view.querySelector('.battleBeast');
   fire=$('fireRow');choices=$('fireChoices');notice=$('battleNote');
@@ -142,6 +146,7 @@ const FireFight=(()=>{
   view.oncancel=e=>{if(active)e.preventDefault()};
   view.onclose=()=>{
    stop();
+   if(typeof hush==='function')hush();
    if(!state.life){
     $('end').showModal()
    }else hint('แตะหีบ 1 ใบเพื่อเลือกรางวัล แล้วผ่านเขาวงกตเพื่อรับสมบัติ')

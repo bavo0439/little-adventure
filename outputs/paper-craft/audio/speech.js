@@ -190,7 +190,9 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
  const questionPause=hasChoices?Math.max(minChoicePause,firstPause):firstPause
  const choicePause=Math.max(minChoicePause,SpeechConfig.choiceMs)
  const profile=style==='excited'?'excited':fairy?'fairy':'default'
- const canAudio=typeof TTSIndex!=='undefined'&&typeof fetch==='function'&&!!(window.AudioContext||window.webkitAudioContext)
+ // Chrome can play local media directly but blocks fetch() from file: pages.
+ const localMedia=ttsScriptBase.startsWith('file:')&&typeof window.Audio==='function'
+ const canAudio=typeof TTSIndex!=='undefined'&&(localMedia||typeof fetch==='function'&&!!(window.AudioContext||window.webkitAudioContext))
  const linePlans=canAudio?lines.map(line=>resolveTtsLine(line,profile)):lines.map(()=>null)
  const hasAnyTts=linePlans.some(Boolean)
 
@@ -244,7 +246,18 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
 
  let timer=0,endGuardTimer=0,loadTimer=0,loadAbort=null,utterance,s,useSystemVoice=false,allConfirmed=true
  const activeSources=[]
+ let localClip=null
+ function releaseLocalClip(){
+   const clip=localClip
+   if(!clip)return
+   localClip=null
+   clip.onplaying=clip.onerror=clip.onended=null
+   clip.pause()
+   clip.removeAttribute('src')
+   clip.load()
+ }
  function clear(){
+   releaseLocalClip()
    clearTimeout(timer);timer=0
    clearTimeout(endGuardTimer);endGuardTimer=0
    clearTimeout(loadTimer);loadTimer=0
@@ -279,11 +292,51 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
    const item=queue[i]
    const plan=item.ttsPlan
    const cfg=ttsCfg()
+   let settled=false
+   function onSegmentDone(confirmed){
+     if(settled||currentSpeech!==run)return
+     settled=true
+     if(!confirmed)allConfirmed=false
+     clear()
+     if(i+1>=queue.length)return finish(allConfirmed)
+     if(item.delay>0)timer=setTimeout(()=>{timer=0;next(i+1,'normal')},item.delay)
+     else next(i+1,'normal')
+   }
    function fallbackToWebSpeech(){
-     if(currentSpeech!==run)return
+     if(settled||currentSpeech!==run)return
+     settled=true
      clear()
      nextWebSpeech(i,'normal')
    }
+   function playLocalClip(idx){
+     if(settled||currentSpeech!==run)return
+     try{
+       const clip=localClip=new window.Audio(ttsScriptBase+plan.files[idx]+'.mp3')
+       const live=()=>localClip===clip&&currentSpeech===run&&!settled
+       const fail=()=>{if(live())fallbackToWebSpeech()}
+       clip.onerror=fail
+       loadTimer=setTimeout(fail,cfg.loadTimeoutMs)
+       clip.onplaying=()=>{
+         if(!live())return
+         clearTimeout(loadTimer)
+         clearTimeout(endGuardTimer)
+         fairy?.classList.add('speaking')
+         const duration=Number.isFinite(clip.duration)?clip.duration*1000:cfg.loadTimeoutMs
+         endGuardTimer=setTimeout(()=>{if(live())onSegmentDone(false)},duration+cfg.endGuardPaddingMs)
+       }
+       clip.onended=()=>{
+         if(!live())return
+         clearTimeout(loadTimer)
+         clearTimeout(endGuardTimer)
+         releaseLocalClip()
+         if(idx+1===plan.files.length)return onSegmentDone(true)
+         const gap=ttsJoinerGapMs(plan.joiners[idx])
+         timer=setTimeout(()=>playLocalClip(idx+1),gap)
+       }
+       clip.play()?.catch(fail)
+     }catch{fallbackToWebSpeech()}
+   }
+   if(localMedia)return playLocalClip(0)
    try{
      const ctx=ensureTtsCtx()
      if(!ctx)return fallbackToWebSpeech()
@@ -316,16 +369,6 @@ function speakLines(lines,firstPause,fairy=null,done=null,promptEnd=0,phrasePaus
      const buffers=multi?rawBuffers.map(b=>trimTtsBuffer(ctx,b)):rawBuffers
      const startEpoch=ctx.currentTime+(cfg.startLeadSec||.02)
      let offset=startEpoch
-     let settled=false
-     function onSegmentDone(confirmed){
-       if(settled||currentSpeech!==run)return
-       settled=true
-       if(!confirmed)allConfirmed=false
-       clear()
-       if(i+1>=queue.length)return finish(allConfirmed)
-       if(item.delay>0)timer=setTimeout(()=>{timer=0;next(i+1,'normal')},item.delay)
-       else next(i+1,'normal')
-     }
      fairy?.classList.add('speaking')
      buffers.forEach((buf,idx)=>{
        const src=ctx.createBufferSource()

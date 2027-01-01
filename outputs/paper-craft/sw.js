@@ -38,12 +38,37 @@ async function complete(){
  const urls=new Set(keys.map(key=>key.url));
  return info.files.every(file=>urls.has(file))
 }
-async function download(){
+function stagingSlot(old){
+ return prefix+(old?.slot===prefix+':a'?':b':':a')
+}
+async function pendingDownload(slot){
+ const record=await caches.match(meta,{cacheName:slot});
+ if(!record)return;
+ const pending=await record.json();
+ // รุ่นก่อนบันทึกเฉพาะรหัสรอบ ยังไม่มีรายชื่อไฟล์
+ if(pending?.retry&&pending.failed?.length)return pending
+}
+async function download(refresh, retry){
  const old=await active();
- const slot=prefix+(old?.slot===prefix+':a'?':b':':a');
- await caches.delete(slot);
+ const slot=stagingSlot(old);
+ if(retry&&(await pendingDownload(slot))?.retry!==retry)throw Error('Expired download');
+ if(!retry)await caches.delete(slot);
  const cache=await caches.open(slot);
+ // เก็บรหัสรอบในสล็อตที่ยังไม่เปิดใช้ เพื่อให้ลองใหม่ได้แม้ worker ถูกพัก
+ const saved=new Set(retry?(await cache.keys()).map(key=>key.url):[]);
+ const failed=new Set();
+ const ttsIndexUrl=address('audio/tts-index.js');
  try{
+   async function source(url,parse){
+     try{
+       const text=saved.has(url)?await (await cache.match(url,{ignoreVary:true})).text():await store(url);
+       parse(text)
+     }catch(error){
+       if(!refresh)throw error;
+       await cache.delete(url,{ignoreVary:true});
+       failed.add(url)
+     }
+   }
    async function store(url){
      // Safari 15 รุ่นแรกยังไม่มี AbortSignal.timeout ให้จับเวลาจนเก็บเนื้อหาเสร็จ
      const controller=new AbortController();
@@ -59,29 +84,31 @@ async function download(){
      const type=response.headers.get('Content-Type')||'';
      if(!response.ok||response.status===204||(!url.endsWith('.html')&&type.includes('text/html')))
        throw Error('Invalid game resource '+url);
-     const html=url===index||url===naval||miniPages.includes(url)?await response.clone().text():null;
+     const html=url===index||url===naval||miniPages.includes(url)||url===ttsIndexUrl?await response.clone().text():null;
      await cache.put(url,response);
      return html
    }
-   const html=await store(index);
-   if(!html.includes('id="battle"')||!html.includes('href="manifest.json"'))throw Error('Missing game');
    // Read the actual entry point so both local scripts and inlined ZIP builds work.
-   const files=new Set([index,...extras.map(address)]);
+   const files=new Set([index,...miniPages,naval,...extras.map(address)]);
    function addResources(page,source){
      for(const [,file] of source.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/gi)){
        const url=new URL(file,page).href;
        if(url.startsWith(root))files.add(url)
      }
    }
-   addResources(index,html);
-   for(const page of miniPages)addResources(page,await store(page));
+   await source(index,html=>{
+     if(!html.includes('id="battle"')||!html.includes('href="manifest.json"'))throw Error('Missing game');
+     addResources(index,html)
+   });
+   for(const page of miniPages)await source(page,html=>addResources(page,html));
    // Clash is a separate page. Its scripts may be inlined in the ZIP.
-   const clash=await store(naval)
    const navalFiles=new Set()
-   for(const [,file] of clash.matchAll(/<(?:script|image)\b[^>]*?\b(?:src|href)="([^"#]+)"/gi)){
-     const url=new URL(file,naval).href
-     if(url.startsWith(root))navalFiles.add(url)
-   }
+   await source(naval,clash=>{
+     for(const [,file] of clash.matchAll(/<(?:script|image)\b[^>]*?\b(?:src|href)="([^"#]+)"/gi)){
+       const url=new URL(file,naval).href
+       if(url.startsWith(root))navalFiles.add(url)
+     }
+   })
    for(const file of ['../art/broken-cannon.svg','c-navy-hit.svg',
      ...['left','center','right'].flatMap(side=>['normal','broken'].map(state=>'cannon-'+side+'-'+state+'.png'))]){
      navalFiles.add(new URL(file,naval).href)
@@ -89,25 +116,33 @@ async function download(){
    for(const url of navalFiles)files.add(url)
    // อ่านรายชื่อไฟล์ MP3 จาก audio/tts-index.js เพื่อแคชออฟไลน์ในสล็อตเดียวกับเกมโดยไม่ต้องฝังชื่อไฟล์ซ้ำใน sw.js
    // หากพบ tts-index.js ในหน้าเกมแต่โหลดหรือ parse ไม่ได้ ต้อง fail เพื่อรักษา cache สล็อตเดิมไว้
-   const ttsIndexUrl=address('audio/tts-index.js');
-   if(files.has(ttsIndexUrl)){
-     const res=await fetch(ttsIndexUrl,{cache:'no-store',redirect:'error'});
-     if(!res.ok)throw Error('Failed to load TTS index '+ttsIndexUrl);
-     const src=await res.text();
+   if(files.has(ttsIndexUrl))await source(ttsIndexUrl,src=>{
      const m=src.match(/"files":\[([^\]]*)\]/);
      if(!m)throw Error('Invalid TTS index format');
      const mp3s=[...m[1].matchAll(/"([^"]+\.mp3)"/g)];
      if(!mp3s.length)throw Error('Empty TTS index');
      for(const [,name] of mp3s)files.add(address('audio/tts/'+name))
-   }
+   });
    const next={slot,files:[...files]};
-   for(let i=1;i<next.files.length;i+=6){
-     const batch=await Promise.allSettled(next.files.slice(i,i+6).map(store));
-     for(const task of batch)if(task.status==='rejected')throw task.reason;
-     const progress={done:Math.min(i+6,files.size),total:files.size};
+   const sources=new Set([index,naval,...miniPages,ttsIndexUrl]);
+   const pending=next.files.filter(url=>!sources.has(url)&&!saved.has(url));
+   for(let i=0;i<pending.length;i+=6){
+     const urls=pending.slice(i,i+6);
+     const batch=await Promise.allSettled(urls.map(store));
+     for(const [j,task] of batch.entries())if(task.status==='rejected'){
+       if(!refresh)throw task.reason;
+       failed.add(urls[j])
+     }
+     const progress={done:files.size-pending.length+i+urls.length-failed.size,total:files.size};
      for(const page of await self.clients.matchAll())page.postMessage({offlineProgress:progress})
    }
-   next.files.push(naval,...miniPages);
+   if(failed.size){
+     const token=retry||String(Date.now());
+     const pending={retry:token,failed:[...failed].map(url=>url.slice(root.length))};
+     await cache.put(meta,new Response(JSON.stringify(pending)));
+     return {error:true,ready:await complete(),...pending}
+   }
+   if(retry)await cache.delete(meta);
    // Safari 15 อ่าน response.json() ได้ แต่ไม่มีเมธอด static Response.json()
    const state=new Response(JSON.stringify(next),{headers:{'Content-Type':'application/json'}});
    await (await caches.open(prefix)).put(meta,state);
@@ -122,14 +157,24 @@ self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{
  const port=event.ports[0];
- if(!port||!['prepare','update'].includes(event.data))return;
+ const refresh=event.data?.action==='refresh';
+ if(!port||!refresh&&!['prepare','update'].includes(event.data))return;
  event.waitUntil((async()=>{
    try{
-     if(event.data==='update'||!await complete()||![naval,...miniPages].every(page=>current.files.includes(page))){
-       downloading??=download().finally(()=>{downloading=null});
-       await downloading
+     if(event.data==='prepare'&&!downloading){
+       const pending=await pendingDownload(stagingSlot(await active()));
+       if(pending){
+         const ready=await complete();
+         port.postMessage({ready,error:!ready,...pending});
+         return
+       }
      }
-     port.postMessage({ready:true})
+     if(refresh||event.data==='update'||!await complete()||![naval,...miniPages].every(page=>current.files.includes(page))){
+       downloading??=download(refresh,event.data.retry).finally(()=>{downloading=null});
+       const failure=await downloading;
+       if(failure){port.postMessage(failure);return}
+     }
+     port.postMessage({ready:true,total:current.files.length})
    }catch(error){
      console.warn('Offline download failed',error);
      port.postMessage({error:true,ready:await complete().catch(()=>false)})

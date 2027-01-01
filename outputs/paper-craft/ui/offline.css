@@ -1,3 +1,12 @@
 #gate .offlinePanel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:12px;padding-top:10px;border-top:1px solid #dbbd83;color:#136460;font-size:15px}
 #gate .offlineVoice{font-size:13px;font-weight:400;color:#67461e}
 #gate .offlinePanel button{font-size:14px;padding:8px 12px;min-height:44px;background:#fff9e5;color:#136460;border:1px solid #14766f}
+.offlineDownload{box-sizing:border-box;width:min(90vw,420px);border:2px solid #dbbd83;border-radius:18px;background:#fff9e5;font-size:17px}
+.offlineDownload #offlineTitle{font-size:1.25em;font-weight:700;color:#136460;margin-bottom:12px}
+.offlineDownload progress{width:100%;accent-color:#14766f}
+.offlineDownload .offlineActions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.offlineDownload button{min-height:44px;padding:9px 16px}
+.offlineDownload button:first-child{background:#fff9e5;color:#136460;border:1px solid #14766f}
+.offlineDownload button:disabled{opacity:.55}
+.offlineFailures{max-height:28vh;overflow:auto;overflow-wrap:anywhere;text-align:left;margin:12px 0;padding:10px;background:#fff0dc;color:#8a361b;border-radius:10px;font-size:15px}
+.offlineFailures>div:first-child{font-weight:700}
