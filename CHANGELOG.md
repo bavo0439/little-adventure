@@ -430,3 +430,6 @@
 - Audio / iPad | ใช้เวลารอสำรองกับทุกขั้นตอนที่รอ TTS จบ รวมปุ่มไล่เรือสินค้าและกลับจากตกปลาเมื่อไม่มีปลา ผ่าน chest-speech, ipad-games, fishing-game และ ipad-fairy ใน Chrome จำลอง ยังไม่ได้ทดสอบบน iPad Air 2 จริง
 - Audio / iPad | แยกคิวอ่านโจทย์และตัวเลือกบน iPad พร้อมเว้นจังหวะจริงอย่างน้อย 500 ms หลังคำถามและระหว่างตัวเลือกทุกอุปกรณ์ คง fallback เมื่อไม่ส่ง event และคงการอ่านเฉพาะคำถามกรณีภาพ ผ่าน chest-speech, ipad-fairy (Chrome), ipad-games และ shop-ui direction ยังไม่ได้ทดสอบบน iPad Air 2 จริง
 - Release / v1.28 | บันทึกรุ่นที่ปรับจังหวะเสียงอ่านและการปลดล็อกปุ่มบน iPad
+- Audio / TTS | ตั้งค่า `GOOGLE_TTS_API_KEY` ใน Windows User Environment และเพิ่มคู่มืออ้างอิงแบบไม่มีคีย์ใน `docs/tts.md` สำหรับการเชื่อมต่อ Google Cloud Text-to-Speech
+- Chest / Image choices | ข้ามการล็อกปุ่มระหว่างอ่านโจทย์และฟังซ้ำสำหรับตัวเลือกภาพทุกอุปกรณ์ ยังต้องเลือกคำตอบและเครื่องหมาย ผ่าน chest-speech, ipad-fairy จำลองใน Chrome และส่วนภาพ 7 หมวดของ chest-ui
+- Release / v1.29 | บันทึกรุ่นที่เปิดให้ตอบโจทย์หีบตัวเลือกภาพระหว่างฟังเสียง

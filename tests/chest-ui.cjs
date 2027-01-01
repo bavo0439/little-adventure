@@ -23,13 +23,14 @@ try{
    const button=find('ฟังซ้ำ')
    check(!!button===easy,'mode')
    const primary=find('เปิดหีบ')||find('ตรวจคำตอบ')
-   check(primary.disabled&&(!easy||button.disabled),'locked during speech')
-   calls.at(-1)[3]()
+   const image=!!gate.querySelector('.answers .imageChoice')
+   check(primary.disabled===!image&&(!easy||button.disabled===!image),'initial speech controls')
+   calls.at(-1)[3]?.()
    if(easy){
      checkIcon(button)
      const original=JSON.stringify(calls.at(-1)),n=calls.length
      button.click();button.click()
-     check(primary.disabled,'locked on replay')
+     check(primary.disabled===!image,'replay controls')
      calls.at(-1)[3]()
      check(button.disabled&&calls.length===n+1&&original===JSON.stringify(calls.at(-1)),'repeat')
    }
@@ -97,6 +98,9 @@ try{
    quiz(q,'test',()=>{},'◯',{})
    check(gate.querySelectorAll('.imageChoice').length===4,'pictures '+category)
    check(calls.at(-1)[0].includes(q.q)&&calls.at(-1)[1].length===0,'silent choices '+category)
+   gate.querySelector('.imageChoice').click()
+   check(find('ตรวจคำตอบ').disabled,'missing mark '+category)
+   find('◯').click()
    replay(true)
  }
  speakQuestion({images:['a','b']},'picture',['a','b'])

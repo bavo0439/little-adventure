@@ -46,17 +46,19 @@ function renderChoice(b,q,a,i){
    }else b.append(a[i]);
 }
 let memoryTimer;
-function chestReading(chest,id,read){
+function chestReading(chest,id,read,waitForSpeech=true){
  let replay,lock;
- function play(){
-   lock(true);
+ function play(isReplay=false){
+   // Image choices are usable immediately. Only a requested replay needs tracking.
+   if(!waitForSpeech&&!isReplay)return read();
+   if(waitForSpeech)lock(true);
    if(replay)replay.disabled=true;
    read(completed=>{
      if(completed===false&&replay&&chest?.replays?.[id]){
        delete chest.replays[id];
        save()
      }
-     lock(false);
+     if(waitForSpeech)lock(false);
      if(replay&&!chest?.replays?.[id])replay.disabled=false
    })
  }
@@ -64,7 +66,7 @@ function chestReading(chest,id,read){
    replay=button(gate,'ฟังซ้ำ',()=>{
      chest.replays??={};
      chest.replays[id]=true;
-     save();play()
+     save();play(true)
    })
  }
  return setBusy=>{lock=setBusy;play()}
@@ -91,7 +93,8 @@ function present(q,label,finish,required=null,teacher=null,chest=null,onBack=nul
 const waterChoiceOrder=new WeakMap()
 function quiz(q,label,finish,required=null,chest=null){
  const isChest=required!==null;
- const retryable=isChest&&chest&&hasImageChoices(q);
+ const imageChoices=isChest&&hasImageChoices(q);
+ const retryable=imageChoices&&!!chest;
  let retry=retryable&&chest.imageRetry?.index===chest.count?chest.imageRetry:null;
  const a=retry?.order??q.choiceOrder??shuffle(q.a);
  if(q.waterLevel)waterChoiceOrder.set(q,a);
@@ -115,7 +118,7 @@ function quiz(q,label,finish,required=null,chest=null){
  }
  const add=(txt,fn)=>button(gate,txt,fn);
  let reading=false,helper;
- const startReading=isChest?chestReading(chest,'question'+chest?.count,read):null;
+ const startReading=isChest?chestReading(chest,'question'+chest?.count,read,!imageChoices):null;
  if(!isChest){
    if(q.listening)add('ฟังเรื่องซ้ำ',()=>speak(q.story,[],null,null,null,'question'));
    add(q.listening?'ฟังคำถาม':'ฟัง',()=>read())

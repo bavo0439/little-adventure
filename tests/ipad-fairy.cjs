@@ -86,7 +86,7 @@ try{
    find('เปิดหีบ').click()
    for(const image of [false,true]){
      if(image){
-       const q=QuestionEngine.generate('cube')
+       const q={...QuestionEngine.generate('cube'),id:'image-test'}
        o.count++
        quiz(q,'test',()=>{},'/',o)
        check(voice.text===q.q&&gate.querySelectorAll('.imageChoice').length===4,'read only image prompt')
@@ -94,13 +94,13 @@ try{
      const submit=find('ตรวจคำตอบ'),again=find('ฟังซ้ำ'),question=voice
      find('/').click()
      if(image){
+       check(submit.disabled&&!again.disabled&&!find('ช่วยหน่อย').disabled,'image prompt only needs a choice')
        gate.querySelector('.imageChoice').click()
        synth.speaking=scenario==='stuck'
        synth.pending=scenario==='pending'
        if(scenario!=='silent')question.onstart()
-       check(submit.disabled&&again.disabled,'locked while reading image prompt')
+       check(!submit.disabled&&!again.disabled,'image controls must not wait for prompt')
        if(scenario==='normal')question.onend()
-       else tick(scenario==='pending'?3:Math.max(SpeechConfig.startTicks,Math.ceil(question.text.length*SpeechConfig.ipadNarrationTicksPerCharacter)))
      }else finishTextQuiz(scenario,submit,again)
      check(!again.disabled,scenario+' quiz replay locked, image='+image)
      if(!image){
@@ -110,8 +110,16 @@ try{
      check(!submit.disabled,'quiz submit locked')
      again.click()
      question.onend()
-     check(submit.disabled&&again.disabled,'stale quiz end')
-     if(image)voice.onend()
+     check(submit.disabled===!image&&again.disabled,'stale quiz end')
+     if(image){
+       check(!find('ช่วยหน่อย').disabled&&o.replays['question'+o.count],'replay tracked without locking help')
+       if(scenario==='stuck'){
+         submit.click()
+         check(!gate.open||!!gate.querySelector('.missedPicture'),'submit during stuck replay')
+         continue
+       }
+       voice.onend()
+     }
      else finishTextQuiz('normal',submit,again)
      check(!submit.disabled&&again.disabled,'quiz replay complete')
    }
