@@ -37,6 +37,7 @@ const Offline=(()=>{
    block(report.failed,'','โหลดไม่สำเร็จ '+pending.failed.length+' ไฟล์');
    for(const file of pending.failed)block(report.failed,'',file);
    report.failed.hidden=false;
+   report.restart.hidden=false;
    report.bar.hidden=true;
    labelAction(report.retry,'🔄 ลองอีกครั้ง')
  }
@@ -57,17 +58,21 @@ const Offline=(()=>{
    const note=block(dialog,'','เซฟและการตั้งค่าจะยังอยู่');
    const actions=block(dialog,'offlineActions','');
    button(actions,'ปิด',()=>dialog.close());
-   const retry=button(actions,'ดาวน์โหลด',()=>{
+   const restart=button(actions,'โหลดใหม่ทั้งหมด',()=>start(),'offlineRestart');
+   restart.hidden=true;
+   const retry=button(actions,'ดาวน์โหลด',()=>start(pending?.retry));
+   function start(token){
      if(busy)return;
      report.started=true;
      report.success=false;
+     restart.hidden=true;
      failed.hidden=true;
      bar.hidden=false;
      bar.removeAttribute('value');
      labelAction(retry,'🔄 ลองอีกครั้ง');
-     prepare(true,true,pending?.retry)
-   });
-   report={message,bar,note,retry,failed};
+     prepare(true,true,token)
+   }
+   report={message,bar,note,retry,failed,restart};
    if(pending){
      message.textContent='ดาวน์โหลดครั้งก่อนยังไม่ครบ';
      note.textContent='โหลดต่อเฉพาะไฟล์ที่ขาดได้เลย';

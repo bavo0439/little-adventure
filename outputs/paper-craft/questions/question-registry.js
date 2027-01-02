@@ -4,11 +4,14 @@ const QuestionRegistry=(()=>{
  const entries=new Map();
  const reversible=id=>QuestionSettings.get(id).reversible;
  // Draw alternating pairs so short sets include both directions when enabled.
- function reverse(q,game){
-   if(!reversible(q.skill))return q;
+ function drawReverse(q,game){
+   if(!reversible(q.skill))return false;
    const decks=game.reverseModes??={};
    if(!decks[q.skill]?.length)decks[q.skill]=shuffle([true,false]);
-   if(!decks[q.skill].pop())return q;
+   return decks[q.skill].pop()
+ }
+ function reverse(q,game){
+   if(!drawReverse(q,game))return q;
    if(q.boxCount)return BoxCountQuiz.reverse(q);
    if(q.cube)return CubeQuiz.reverse(q);
    if(q.fold)return FoldGenerator.reverse(q);
@@ -72,6 +75,8 @@ const QuestionRegistry=(()=>{
  register(Skill.analogy,AnalogyQuiz.draw);
  EquivalenceEngine.register(Skill.equivalence);
  register(Skill.equivalence,EquivalenceEngine.draw);
+ ComplexEquivalenceQuiz.register(Skill.complexEquivalence);
+ register(Skill.complexEquivalence,(base,game)=>ComplexEquivalenceQuiz.draw(base,drawReverse(base,game)));
  BalanceQuiz.register(Skill.balance);
  register(Skill.balance,BalanceQuiz.draw);
  OverlayQuiz.register(Skill.overlay);

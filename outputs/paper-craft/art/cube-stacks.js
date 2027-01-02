@@ -54,5 +54,69 @@ const CubeStackArt=(()=>{
    const pad=arrow?1:.1
    return '<svg aria-hidden="true" viewBox="'+[minX-.12,minY-pad,maxX-minX+.24,maxY-minY+pad+.39].join(' ')+'" stroke-linejoin="round">'+parts.join('')+'</svg>'
  }
- return {picture}
+ // Render isometric stacks with per-cube styling, vertical layer separation and top-most count badges.
+ function renderReveal(model,options={}){
+   const project=(x,y,z)=>[(x+y)*Math.sqrt(3)/2,(x-y)/2-z]
+   const layerGap=options.layerGap||0
+   const maxLayerGap=Math.max(layerGap,options.maxLayerGap||0)
+   const rowGap=options.rowGap||0
+   const maxRowGap=Math.max(rowGap,options.maxRowGap||0)
+   const cubeStyle=options.cubeStyle||(()=>({}))
+   const stacks=model.stacks||[]
+   const maxH=Math.max(1,...stacks.map(p=>p[2]))
+   // Compute a fixed viewBox using both gap=0 and max gaps so SVG never resizes mid-animation.
+   const bounds=[]
+   for(const [gap,rg] of [[0,0],[maxLayerGap,maxRowGap]]){
+     for(const [x,y,h] of stacks){
+       const gx=x*(1+rg),gy=y*(1+rg)
+       for(let z=0;z<h;z++){
+         const z0=z*(1+gap)
+         for(const dx of [0,1])for(const dy of [0,1])for(const dz of [0,1])bounds.push(project(gx+dx,gy+dy,z0+dz))
+       }
+     }
+   }
+   const xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1])
+   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys)
+   const parts=[],badges=[]
+   const fmt=p=>p.map(n=>Math.round(n*1000)/1000).join(',')
+   function drawCube(x,y,z,marked){
+     const st=cubeStyle(x,y,z,marked)||{}
+     const gx=x*(1+rowGap),gy=y*(1+rowGap)
+     const z0=z*(1+layerGap)+(st.liftZ||0)
+     const X=gx+1,Y=gy+1,Z=z0+1
+     const stroke=st.stroke||ink
+     const sw=st.strokeWidth||.047
+     const op=st.opacity===undefined?1:st.opacity
+     const fill=st.fill||'#fffdf4',front=st.front||'#f2d6a2',side=st.side||'#d69e65'
+     const poly=(pts,f)=>'<polygon points="'+pts.map(p=>fmt(project(...p))).join(' ')+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'
+     const grp='<g'+(op<1?' opacity="'+Math.round(op*100)/100+'"':'')+'>'+
+       poly([[X,gy,z0],[X,Y,z0],[X,Y,Z],[X,gy,Z]],side)+
+       poly([[gx,gy,z0],[X,gy,z0],[X,gy,Z],[gx,gy,Z]],front)+
+       poly([[gx,gy,Z],[X,gy,Z],[X,Y,Z],[gx,Y,Z]],fill)+
+       '</g>'
+     parts.push(grp)
+     if(st.label!==undefined&&st.label!==null&&st.label!==''){
+       const [cx,cy]=project(gx+.5,gy+.5,Z+.05)
+       const lop=st.labelOpacity===undefined?1:st.labelOpacity
+       badges.push('<g transform="translate('+fmt([cx,cy])+')"'+(lop<1?' opacity="'+Math.round(lop*100)/100+'"':'')+'>'+
+         '<circle r=".32" fill="'+(st.labelBg||'#0f766e')+'" stroke="#fff" stroke-width=".06"/>'+
+         '<text y=".13" text-anchor="middle" font-size=".4" font-weight="700" font-family="system-ui,sans-serif" fill="'+(st.labelFill||'#fff')+'">'+st.label+'</text>'+
+         '</g>')
+     }
+   }
+   const sorted=stacks.slice().sort((a,b)=>b[1]-a[1]||a[0]-b[0])
+   if(layerGap>0.01){
+     for(let z=0;z<maxH;z++){
+       for(const [x,y,h,marked] of sorted){
+         if(z<h)drawCube(x,y,z,marked&&z===h-1)
+       }
+     }
+   }else{
+     for(const [x,y,h,marked] of sorted){
+       for(let z=0;z<h;z++)drawCube(x,y,z,marked&&z===h-1)
+     }
+   }
+   return '<svg aria-hidden="true" viewBox="'+[minX-.22,minY-.42,maxX-minX+.44,maxY-minY+.82].join(' ')+'" stroke-linejoin="round">'+parts.join('')+badges.join('')+'</svg>'
+ }
+ return {picture,renderReveal}
 })()

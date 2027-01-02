@@ -15,18 +15,23 @@ const WaterLevelArt=(()=>{
      '<path d="M-18 0Q-6 -25 7 0Z" fill="'+(kind==='salt'?'#fff':kind==='sour'?'#bada70':'#ffdc80')+'"/>'+
      '<path d="M-19 0H6L18 -7Q23 -7 21 -2L7 5Q-7 19 -19 0Z" fill="#afc6d6"/></g>'
  }
- function tube({angle=0,shorten=0,left=96-Math.max(0,shorten),right=96+Math.min(0,shorten),water,offset,outer=66,inner=32},progress){
+ function tube({angle=0,shorten=0,left=96-Math.max(0,shorten),right=96+Math.min(0,shorten),water,offset,outer=66,inner=32,tiltSurface=false,tallRise=0},progress){
    const pouring=progress!==undefined&&!angle
    if(pouring)water*=(1+2*progress)/3
    else if(progress!==undefined)angle*=progress
+   const tilted=tiltSurface&&progress===undefined&&angle!==0
+   const shortLeft=left<right
    const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
    const turn=(x,y)=>[x*c-y*s,x*s+y*c]
    const lip=x=>turn(x,x<0?-left:-right)
    // Intersect each slanted wall with the horizontal surface in screen coordinates.
    function surface(x){
-     const h=x<0?water+offset:water-offset
+     if(tilted)return turn(x,-water)
+     const isTall=shortLeft?x>0:x<0
+     const h=tallRise&&isTall&&progress===undefined?water+tallRise:x<0?water+offset:water-offset
      return [x/c+h*s,-h*c]
    }
+   const seg=(a,b)=>'M'+surface(a)+(tilted?'L'+surface(b):'H'+surface(b)[0])
    const arc=(r,reverse)=>'A'+r+' '+r+' 0 0 '+(reverse?1:0)+' '+turn(reverse?-r:r,0)
    const wall=(r,end)=>'M'+end(-r)+'L'+turn(-r,0)+arc(r,false)+'L'+end(r)
    const fill=end=>wall(outer,end)+'L'+end(inner)+'L'+turn(inner,0)+arc(inner,true)+'L'+end(-inner)+'Z'
@@ -42,7 +47,7 @@ const WaterLevelArt=(()=>{
    }
    return '<g transform="translate(90 97) scale('+scale+') translate('+(-(minX+maxX)/2)+' '+(-(minY+outer)/2)+')">'+
      '<path fill="white" d="'+fill(lip)+'"/><path fill="#93dcf5" d="'+fill(surface)+'"/>'+guide+
-     '<path fill="none" stroke="#127fae" stroke-width="3" d="M'+surface(-outer)+'H'+surface(-inner)[0]+'M'+surface(inner)+'H'+surface(outer)[0]+'"/>'+
+     '<path fill="none" stroke="#127fae" stroke-width="3" d="'+seg(-outer,-inner)+seg(inner,outer)+'"/>'+
      '<path fill="none" stroke="#274659" stroke-width="4" stroke-linecap="round" d="'+wall(outer,lip)+wall(inner,lip)+'"/></g>'
  }
  function area(points){
@@ -263,7 +268,7 @@ const WaterLevelArt=(()=>{
        }
        break
      }
-     case 'tube':art=tube(v,t);break
+     case 'tube':case 'tubePour':art=tube(v,t);break
      case 'tank':case 'tilt':art=tilted(v,undefined,t);break
      case 'transfer':
        if(t!==undefined){art=pourPicture(v,t);break}
@@ -272,6 +277,13 @@ const WaterLevelArt=(()=>{
        break
    }
    return '<svg viewBox="0 0 180 194" aria-hidden="true">'+art+'</svg>'
+ }
+ function marbleRevealScale(q,m,current){
+   const cfg=QuestionConfig.waterLevel
+   const raw=Math.max(...q.views.map(v=>Math.abs(WaterLevelQuiz.result(v,current)-v.base)))
+   if(!(raw>0))return 1
+   const room=current?m.base*cfg.revealDropRatio:(m.h-m.base)*cfg.revealRiseRatio
+   return Math.max(1,room/raw)
  }
  function picture(q,m,solved,t){
  if(q.kind)return experiment(q,m,solved,t)
@@ -286,7 +298,8 @@ const WaterLevelArt=(()=>{
    displaced+=Math.min(1,Math.max(0,(fall(row)*travel-depth+r)/(2*r)))/n
  }
  const change=t===undefined?Number(solved):current?1-displaced:displaced
- const level=base+(WaterLevelQuiz.result(m,current)-base)*change
+ const scale=solved?marbleRevealScale(q,m,current):1
+ const level=base+(WaterLevelQuiz.result(m,current)-base)*scale*change
  let a='<svg viewBox="0 0 180 194" aria-hidden="true"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff"/>'+
  '<rect x="'+x+'" y="'+(180-level)+'" width="'+w+'" height="'+level+'" fill="#93dcf5"/>'+
  '<path d="M'+x+' '+(180-level)+'h'+w+'" stroke="#127fae" stroke-width="2.6"/>'+
@@ -299,8 +312,79 @@ const WaterLevelArt=(()=>{
  if(solved)a+='<path d="M'+(x-8)+' '+(180-base)+'h'+(w+16)+'" stroke="#ad4561" stroke-width="1.6" stroke-dasharray="5 4"/>'
  return a+'</svg>'
 }
+ function tubePourPrompt(q,t){
+   const base=q.views[q.k],short=q.short,tall=Math.max(base.left,base.right)
+   const {inner,outer,left,right}=base,tallLeft=left>right
+   const rising=t!==undefined?Math.min(1,t/0.45):0
+   const water=t===undefined?q.startWater:q.startWater+(short-q.startWater)*rising
+   const pouring=t===undefined?true:t<0.92
+   const overflowing=t!==undefined&&water>=short&&t<0.98
+   const dir=tallLeft?-1:1
+   // Shrink the U-tube so the 2x kettle sits clearly beside the tall arm inside 180x194.
+   const minX=-outer,maxX=outer,minY=-tall
+   const scale=Math.min(76/(maxX-minX),78/(outer-minY))
+   const tx=90-dir*28,ty=142
+   const ox=-(minX+maxX)/2,oy=-(minY+outer)/2
+   const toScreen=(x,y)=>[tx+scale*(x+ox),ty+scale*(y+oy)]
+   const tallCenterX=tallLeft?-(outer+inner)/2:(outer+inner)/2
+   const shortOuterX=tallLeft?outer:-outer
+   const [pourX,pourTopY]=toScreen(tallCenterX,-tall)
+   const [,waterY]=toScreen(tallCenterX,-water)
+   const [lipX,lipY]=toScreen(shortOuterX,-short)
+   // 2x kettle tilted so its spout tip lands right above the tall opening.
+   const kScale=2,kTiltDeg=dir*-32,kRad=kTiltDeg*Math.PI/180
+   const sx=-dir*29*kScale,sy=-8*kScale
+   const spoutDx=sx*Math.cos(kRad)-sy*Math.sin(kRad)
+   const spoutDy=sx*Math.sin(kRad)+sy*Math.cos(kRad)
+   const kX=pourX-spoutDx,kY=(pourTopY-10)-spoutDy
+   let art='<g transform="translate('+tx+' '+ty+') scale('+scale+') translate('+ox+' '+oy+')">'+
+     '<path fill="white" d="'+'M'+(-outer)+' '+(-left)+'L'+(-outer)+' 0A'+outer+' '+outer+' 0 0 0 '+outer+' 0L'+outer+' '+(-right)+
+     'L'+inner+' '+(-right)+'L'+inner+' 0A'+inner+' '+inner+' 0 0 1 '+(-inner)+' 0L'+(-inner)+' '+(-left)+'Z"/>'+
+     '<path fill="#93dcf5" d="'+'M'+(-outer)+' '+(-water)+'L'+(-outer)+' 0A'+outer+' '+outer+' 0 0 0 '+outer+' 0L'+outer+' '+(-water)+
+     'L'+inner+' '+(-water)+'L'+inner+' 0A'+inner+' '+inner+' 0 0 1 '+(-inner)+' 0L'+(-inner)+' '+(-water)+'Z"/>'+
+     '<path fill="none" stroke="#127fae" stroke-width="3" d="M'+(-outer)+' '+(-water)+'H'+(-inner)+'M'+inner+' '+(-water)+'H'+outer+'"/>'+
+     '<path fill="none" stroke="#274659" stroke-width="4" stroke-linecap="round" d="M'+(-outer)+' '+(-left)+'L'+(-outer)+' 0A'+outer+' '+outer+' 0 0 0 '+outer+' 0L'+outer+' '+(-right)+'M'+inner+' '+(-right)+'L'+inner+' 0A'+inner+' '+inner+' 0 0 1 '+(-inner)+' 0L'+(-inner)+' '+(-left)+'"/></g>'
+   // Stream from kettle spout into the tall arm opening.
+   if(pouring){
+     const dash=t===undefined?'':' stroke-dasharray="10 4" stroke-dashoffset="'+(-t*220)+'"'
+     art+='<path d="M'+pourX+' '+(pourTopY-10)+'V'+waterY+'" stroke="#159dd6" stroke-width="4.5" stroke-linecap="round"'+dash+'/>'
+   }
+   // Overflow stream is shown only during the reveal animation, not on the question prompt.
+   if(overflowing){
+     const dash=' stroke-dasharray="8 5" stroke-dashoffset="'+(-t*180)+'"'
+     const outDir=-dir
+     art+='<path d="M'+(lipX+outDir*1)+' '+lipY+'q'+(outDir*12)+' 0 '+(outDir*12)+' 14v24" fill="none" stroke="#159dd6" stroke-width="3.5" stroke-linecap="round"'+dash+'/>'
+   }
+   // Stylized 2x kettle (flipped horizontally depending on tall arm side).
+   art+='<g transform="translate('+kX+' '+kY+') rotate('+kTiltDeg+') scale('+(-dir*kScale)+' '+kScale+')" stroke="#274659" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+
+     '<path d="M-16 8Q-20 -10 -10 -14H10Q20 -10 16 8Q14 14 0 14Q-14 14 -16 8Z" fill="#f7a544"/>'+
+     '<path d="M-10 -14Q0 -20 10 -14" fill="#ffe4ac"/>'+
+     '<circle cx="0" cy="-18" r="2.5" fill="#274659"/>'+
+     '<path d="M14 -4L28 -10L30 -6L16 2Z" fill="#f7a544"/>'+
+     '<path d="M-15 -6Q-26 -6 -25 4Q-24 10 -14 8" fill="none" stroke="#274659" stroke-width="2.5"/></g>'
+   // Tight viewBox around U-tube + 2x kettle (+ overflow space when animating) so it fills the board.
+   const kc=Math.cos(kRad),ks=Math.sin(kRad)
+   const kPts=[[-28,-22],[30,-22],[30,16],[-28,16]].map(([x,y])=>{
+     const rx=-dir*x*kScale,ry=y*kScale
+     return [kX+rx*kc-ry*ks,kY+rx*ks+ry*kc]
+   })
+   const uPts=[toScreen(-outer,-tall),toScreen(outer,outer)]
+   if(t!==undefined)uPts.push([lipX-dir*16,lipY])
+   const allPts=[...uPts,...kPts]
+   const pad=4
+   const vx=Math.min(...allPts.map(p=>p[0]))-pad
+   const vy=Math.min(...allPts.map(p=>p[1]))-pad
+   const vw=Math.max(...allPts.map(p=>p[0]))+pad-vx
+   const vh=Math.max(...allPts.map(p=>p[1]))+pad-vy
+   return '<svg viewBox="'+vx.toFixed(1)+' '+vy.toFixed(1)+' '+vw.toFixed(1)+' '+vh.toFixed(1)+'" aria-hidden="true">'+art+'</svg>'
+ }
  function render(parent,q){
    const board=block(parent,'quizBoard topBoard','')
+   if(q.kind==='tubePour'){
+     board.innerHTML=tubePourPrompt(q,1)
+     block(board,'foldLegend',q.atRim?'น้ำล้นออกทางแขนสั้น ระดับน้ำจึงเท่าเดิม':'น้ำสูงขึ้นถึงขอบแขนสั้นแล้วล้นออก')
+     return board
+   }
    if(q.kind==='shape'){
      board.innerHTML='<svg viewBox="0 0 720 194" aria-hidden="true">'+q.views.map((v,i)=>
        '<g transform="translate('+(180*i)+' 0)">'+glass(90,177,16*v.bottom,16*v.rim,152,WaterLevelQuiz.measure(q.kind,v),false)+'</g>').join('')+'</svg>'
@@ -317,16 +401,20 @@ const WaterLevelArt=(()=>{
    return board
  }
  function canAnimate(q){
-   return q.waterLevel&&(!q.kind||['salt','sugar','hole','tube','mix','transfer','tilt','tank','shape'].includes(q.kind))
+   return q.waterLevel&&(!q.kind||['salt','sugar','sour','hole','tube','tubePour','mix','transfer','tilt','tank','shape'].includes(q.kind))
  }
- function animate(parent,q,order,grid){
-   const taste=q.kind==='salt'||q.kind==='sugar'
+ function animate(parent,q,order,grid,options){
+   const taste=q.kind==='salt'||q.kind==='sugar'||q.kind==='sour'
    const highest=taste?Math.max(...q.views.map(v=>WaterLevelQuiz.measure(q.kind,v))):0
    const board=block(parent,'quizBoard topBoard waterReplay','')
-   const cards=grid||block(board,'answers','')
+   const cards=grid||(q.kind!=='tubePour'&&block(board,'answers',''))
    const targets=[]
    const tilting=q.kind==='tilt'||q.kind==='tank'
-   order.forEach((answer,i)=>{
+   if(q.kind==='tubePour'){
+     const el=block(board,'','')
+     if(el.style)el.style.width='100%'
+     targets.push(t=>{el.innerHTML=tubePourPrompt(q,t)})
+   }else order.forEach((answer,i)=>{
      const index=q.a.indexOf(answer),v=q.views[index]
      if((tilting||q.kind==='tube'||q.kind==='transfer')&&index!==q.k)return
      const card=grid?grid.children[i]:block(cards,'imageChoice','')
@@ -352,10 +440,28 @@ const WaterLevelArt=(()=>{
    })
    const note=taste?'สีเข้มแทนความเข้มข้นสูง น้ำจริงยังใสอยู่':!q.kind?(q.reverse?'ย้อนกลับ • ':'')+'เส้นประคือระดับน้ำในโจทย์':q.kind==='tube'?'ผิวน้ำทั้งสองฝั่งอยู่ระดับเดียวกัน':'น้ำไหลออกเฉพาะรูที่อยู่ต่ำกว่าผิวน้ำ'
    const caption=tilting?'แม้ภาชนะเอียง ผิวน้ำยังอยู่ในแนวราบตามเส้นประ':
+     q.kind==='tubePour'?(q.atRim?'น้ำเดิมปริ่มขอบอยู่แล้ว น้ำที่เทเพิ่มจึงล้นออกหมด':'น้ำสูงขึ้นจนถึงขอบแขนสั้น จากนั้นน้ำส่วนเกินล้นออก'):
      q.kind==='shape'?'น้ำเท่ากันทุกใบ ใบที่แคบกว่ามีระดับน้ำสูงกว่า':
      q.kind==='transfer'?'ปริมาณน้ำเท่าเดิม ระดับน้ำเปลี่ยนตามความกว้าง':
      q.kind==='mix'?'เทจากซ้ายไปขวา น้ำส่วนเกินจะล้นออก':note
-   block(board,'foldLegend',caption)
+   const letter=q.kind==='tubePour'&&'กขคง'[order.indexOf(q.a[q.k])]
+   block(board,'foldLegend',letter?'ภาพ '+letter+' • '+caption:caption)
+   const renderFrame=t=>{
+     const eased=t*t*(3-2*t)
+     for(const draw of targets)draw(eased)
+   }
+   if(typeof RevealPlayer!=='undefined'){
+     RevealPlayer.mount(board,{
+       durationMs:QuestionConfig.waterLevel.revealMs,
+       onFrame:renderFrame,
+       mandatory:!!options?.mandatory,
+       lockTargets:options?.lockTargets,
+       onFirstComplete:options?.onFirstComplete,
+       startDelayMs:options?.startDelayMs,
+       onStart:options?.onStart
+     })
+     return board
+   }
    let frame
    function play(){
      cancelAnimationFrame(frame)
@@ -363,7 +469,7 @@ const WaterLevelArt=(()=>{
      function tick(now){
        if(!board.isConnected||board.closest('dialog:not([open])'))return
        const t=Math.max(0,Math.min(1,(now-start)/QuestionConfig.waterLevel.revealMs))
-       for(const draw of targets)draw(t*t*(3-2*t))
+       renderFrame(t)
        if(t<1)frame=requestAnimationFrame(tick)
      }
      tick(start)
@@ -372,5 +478,5 @@ const WaterLevelArt=(()=>{
    play()
    return board
  }
- return {render,canAnimate,animate,choice:(q,i)=>picture(q,q.views[i],false)}
+ return {render,canAnimate,animate,prompt:q=>tubePourPrompt(q),choice:(q,i)=>picture(q,q.views[i],false)}
 })()

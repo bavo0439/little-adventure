@@ -16,6 +16,8 @@ const dot=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+
 const add=(key,body)=>shapes.set(key,body);
 add('🦀','<path d="M29 56L13 39M71 56L87 39M30 60L10 66M70 60L90 66M32 68L19 83M68 68L81 83" stroke-width="6"/><g fill="#fa7860"><path d="M23 40Q1 47 5 17L16 26L24 13Q41 30 23 40M77 40Q99 47 95 17L84 26L76 13Q59 30 77 40"/><ellipse cx="50" cy="57" rx="31" ry="21"/></g>'+face);
 add('🐚','<path fill="#ffc2ae" d="M34 83L9 48Q1 30 21 27Q24 12 39 17Q50 5 61 17Q76 12 79 27Q99 30 91 48L66 83Z"/><path d="M26 36L42 72M50 28V72M74 36L58 72"/>');
+add('🍍','<g transform="scale(2)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path fill="#68ab4b" stroke="#376437" d="M20 22Q13 16 10 8L21 13 22 2 28 12 37 5 33 16 42 15 30 25Z"/><rect x="9" y="18" width="32" height="30" rx="14" fill="#ffce44" stroke="#955519"/><path d="M11 29L27 47M16 22L36 43M24 19L40 36M10 36L26 19M15 43L35 22M23 47L39 29" stroke="#c17a19" fill="none"/></g>');
+add('🥕','<g transform="scale(2)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path fill="#73be58" stroke="#386c37" d="M29 18Q23 0 32 4L34 11Q44 -3 45 6L39 13Q54 11 45 19L34 23Z"/><path fill="#ff9034" stroke="#ac481e" d="M5 46Q1 43 19 18C29 5 46 23 34 31Q12 47 5 46Z"/><path stroke="#c95a22" d="M18 21L24 26M25 37L21 33M10 34L14 37"/></g>');
 add('🍎','<path fill="#fa666b" d="M50 31C-17 7 20 107 50 85C80 107 117 7 50 31Z"/><path d="M31 41L26 49" stroke="white" stroke-width="7"/>'+leaf);
 add('🍌','<path fill="#ffdb55" d="M9 69Q65 74 64 22L61 11L71 8L76 21Q96 43 71 72Q39 99 9 76Z"/><path d="M30 77Q67 73 72 41"/>');
 add('🍇',[[50,76],[38,55],[62,55],[26,35],[50,35],[74,35]].map(([x,y])=>dot(x,y,13,'#b090e6')).join('')+leaf);

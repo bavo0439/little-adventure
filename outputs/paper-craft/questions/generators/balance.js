@@ -40,5 +40,5 @@ const BalanceQuiz=(()=>{
    for(let i=0;i<4;i++)for(const set of beats)if(set.has(i))for(const v of beats[i])set.add(v)
    return beats.every((s,i)=>!s.has(i))&&new Set(beats.map(s=>s.size)).size===4&&beats[q.k]?.size===(q.high?3:0)
  }
- return {register,draw,valid}
+ return {register,draw,valid,items}
 })()

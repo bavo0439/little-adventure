@@ -31,7 +31,8 @@ const Skill=Object.freeze({
   equivalence: 28,
   waterChange: 29,
   waterOverflow: 30,
-  concentration: 31
+  concentration: 31,
+  complexEquivalence: 32
 });
 const activeSkillIds=Object.freeze(Object.values(Skill));
 const skills=[],advice=[];
@@ -56,6 +57,7 @@ describeSkill(Skill.water,'เงาสะท้อนน้ำ','ลองส�
 describeSkill(Skill.backView,'มองจากด้านหลัง','ดูว่ามือที่ยกอยู่ข้างไหน แล้วดูว่าใครบังใคร เมื่อเดินอ้อมไปด้านหลัง ทั้งซ้ายขวาและหน้า หลังจะสลับกัน');
 describeSkill(Skill.perspective,'มองวัตถุหลายด้าน','ลองนึกว่ายืนอยู่ตรงด้านที่โจทย์บอก ถ้ามองด้านข้าง ลองดูทีละชั้น ถ้ามองจากด้านบนให้ดูชิ้นบนสุดของแต่ละกอง');
 describeSkill(Skill.cube,'กล่องและด้านที่ถูกต้อง','รูปบนสุดกับรูปล่างสุดอยู่ตรงข้ามกัน ส่วนสี่รูปในแถวกลาง รูปที่เว้นกันหนึ่งช่องจะอยู่ตรงข้ามกัน');
+describeSkill(Skill.complexEquivalence,'เทียบสิ่งของซับซ้อน','หาของที่อยู่บนทั้งสองคาน แล้วใช้ของชนิดนั้นเทียบน้ำหนักทีละคาน');
 describeSkill(Skill.equivalence,'เทียบสิ่งของ','ดูว่าแต่ละชิ้นแทนของอีกชนิดได้กี่ชิ้น แล้วค่อย ๆ เปลี่ยนทีละหน่วย');
 describeSkill(Skill.balance,'คานน้ำหนัก','ด้านที่ต่ำกว่าหนักกว่า ลองหาของชิ้นเดียวกันที่อยู่บนคานคนละรูปแล้วเทียบกัน');
 describeSkill(Skill.overlay,'ภาพซ้อน','ดูทีละช่อง ถ้าภาพใดมีสีดำ ช่องนั้นจะเป็นสีดำเมื่อซ้อนกัน');

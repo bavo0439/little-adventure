@@ -37,7 +37,7 @@ for(const skill of activeSkillIds){
    assert.equal(config.reversible,false)
    continue
  }
- assert.equal(config.reversible,[Skill.perspective,Skill.backView,Skill.boxCount,Skill.waterChange,Skill.overlay,Skill.equivalence].includes(skill))
+ assert.equal(config.reversible,[Skill.perspective,Skill.backView,Skill.boxCount,Skill.waterChange,Skill.overlay,Skill.equivalence,Skill.complexEquivalence].includes(skill))
  for(const enabled of [true,false]){
    opts.setReverse(skill,enabled)
    let reversed=0
@@ -66,7 +66,7 @@ vm.runInNewContext(source+`
 assert(QuestionSettings.get(Skill.cube).reversible)
 assert.deepEqual(QuestionSettings.get(Skill.cube).levels,[2])
 `,{assert,localStorage})
-console.log('31 category filters, ten reverse modes, saved settings and 200 chests OK')
+console.log('32 category filters, eleven reverse modes, saved settings and 200 chests OK')
 const game=vm.createContext({assert,localStorage,console})
 vm.runInContext(source+`
 const state={crew:{log:{},round:3,history:[]},theme:[[Skill.mirror,Skill.cube]]}
@@ -86,7 +86,7 @@ for(let offset=0;offset<3;offset++){
      assert(group.length===5&&group.every(allowed))
      group.forEach(q=>seen.add(q.skill))
    }
-   assert.equal(seen.size,31)
+   assert.equal(seen.size,activeSkillIds.length)
    assert(first.every(q=>q.level===2))
    assert(QuestionEngine.generate({category:'mirror',series:true}).every(allowed))
    assert(QuestionEngine.generate({category:'listeningSeries',series:true}).every(allowed))
@@ -122,7 +122,7 @@ assert.deepEqual(QuestionSettings.enabledSkills(),[Skill.shadow])
 assert.equal(QuestionSettings.get(Skill.shadow).negation,false)
 assert.equal(QuestionSettings.get(Skill.cube).reversible,true)
 `,{assert,localStorage})
-console.log('All disabled, 620 single-category chests, auto-save and reload OK')
+console.log('All disabled, 640 single-category chests, auto-save and reload OK')
 
 stored=null
 vm.runInNewContext(source+`

@@ -19,6 +19,7 @@ const QuestionValidator=(()=>{
      if(q[field]&&(!Array.isArray(q[field])||!unique4(q[field].map(signature))))return false
    }
    if(q.skill===Skill.equivalence&&!EquivalenceEngine.valid(q))return false;
+   if(q.skill===Skill.complexEquivalence&&!ComplexEquivalenceQuiz.valid(q))return false;
    if(q.skill===Skill.balance&&!BalanceQuiz.valid(q))return false;
    if(q.skill===Skill.overlay&&!OverlayQuiz.valid(q))return false;
    if(WaterLevelQuiz.categories.includes(q.skill)&&!WaterLevelQuiz.valid(q))return false;

@@ -31,6 +31,8 @@ const QuestionDefaults=Object.freeze({
    [Skill.mirror]:{reversibleSupport:true},
    // ภาพสะท้อนน้ำ อนุญาตให้เลือกย้อนกลับ แต่เริ่มปิดไว้
    [Skill.water]:{reversibleSupport:true},
+   // เทียบสิ่งของซับซ้อน (ไม่มีหน่วย) reversibleSupport เปิดสวิตช์ถามย้อน reversible เปิดสุ่มทั้งสองทิศตั้งต้น ปิดแล้วถามตรงเท่านั้น
+   [Skill.complexEquivalence]:{reversibleSupport:true,reversible:true},
    // เทียบสิ่งของ เลือกได้ทั้งสองแบบ เริ่มเปิดย้อนกลับและปิดคำถามปฏิเสธ
    [Skill.equivalence]:{reversibleSupport:true,negationSupport:true,reversible:true,negation:false},
    // ภาพซ้อน รองรับและเปิดย้อนกลับตั้งแต่เริ่ม

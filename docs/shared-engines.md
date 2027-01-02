@@ -13,5 +13,7 @@
 | คณิตศาสตร์ | questions/math/math-engine.js | MathEngine.groups, sizes |
 | ตั้งค่าโจทย์ | questions/question-settings.js, questions/settings-store.js | QuestionDefaults และ QuestionSettings รายเครื่อง ดู [ดัชนี Config](config-index.md) |
 | Dialog | ui/dialog.js | box, button, menuBack |
+| เฉลยเทียบสิ่งของทั้งสองหมวด | art/equality-reveal.js | EqualityReveal.mount ใช้แผนแทนค่า 2 ขั้นร่วมทุกชนิด `level > 1` โดย `delta ±1` ทั้ง 7 ชนิดทั้งถามตรงและย้อนใช้โครงเดียวกัน คงตำแหน่ง B ทุกขั้น แสดง `−`/`+` (SVG path) นอกวงรีด้านซ้าย วาดวงรีจับชุด B (ไม่รวมใบที่หักออก) ก่อนขีดแดงและวางผลลัพธ์ข้างวง |
+| ตัวเล่นเฉลยบังคับ | ui/reveal-player.js | RevealPlayer.mount, setLock, isLocked (ทุกหมวดใช้ UiConfig.reveal.playbackRate ล็อกรอบแรกเมื่อบังคับ หยุด/เล่นต่อ สลับ 0.5x/1x และเล่นซ้ำ ส่ง stepEnds ในช่วง 0–1 สำหรับย้อนและเดินหน้าทีละขั้น ระบบเติม 1 ให้อัตโนมัติ ส่ง stepStarts เมื่อกำหนดจุดเริ่มต่างจากขั้นก่อน ใช้ intervals, before, unease คำนวณตำแหน่ง) |
 | เสียง | audio/speech.js | speak, hush |
 | เดินเรือ | navigation/navigation.js | PirateNavigation.generate รับ random จากผู้เรียก |

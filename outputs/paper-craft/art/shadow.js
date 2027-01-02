@@ -49,5 +49,59 @@ const ShadowArt=(()=>{
    }
    return board
  }
- return {render,choice:(q,i)=>svg(q.choices[i])}
+ function canAnimate(q){
+   return !!(q?.shadow&&Array.isArray(q.shadow)&&Array.isArray(q.choices)&&q.choices[q.k])
+ }
+ function animate(parent,q,options){
+   const cfg=QuestionConfig.shadow
+   const board=block(parent,'quizBoard topBoard shadowReveal','')
+   const stage=block(board,'revealStage shadowRevealStage','')
+   const absentBox=block(board,'shadowAbsentBox','')
+   const status=block(board,'foldLegend','')
+   const targetId=q.choices[q.k]
+   const count=q.shadow.length
+   const renderFrame=t=>{
+     const p=Math.min(1,t/cfg.revealEnd)
+     const shown=Math.min(count,Math.floor(p*count+0.001))
+     const done=t>=cfg.revealEnd
+     const groups=q.shadow.map(({id,x,y,size},i)=>{
+       const revealed=i<shown||done
+       const isTarget=!q.negation&&id===targetId
+       const filter=revealed?'':'filter="brightness(0)" opacity=".88"'
+       const ring=done&&isTarget
+         ?'<circle cx="'+x+'" cy="'+y+'" r="'+(size*0.52).toFixed(1)+'" fill="none" stroke="#0f766e" stroke-width="5"/>'
+         :done&&q.negation&&revealed
+           ?'<circle cx="'+(x+size*0.32).toFixed(1)+'" cy="'+(y-size*0.32).toFixed(1)+'" r="13" fill="#0f766e"/><path d="M'+(x+size*0.32-6).toFixed(1)+' '+(y-size*0.32)+'l4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+           :''
+       const g='<g transform="translate('+(x-size/2).toFixed(1)+' '+(y-size/2).toFixed(1)+') scale('+(size/120).toFixed(3)+')"'+(revealed?'':' style="filter:brightness(0)"')+'>'+Illustrations.animal(id)+'</g>'
+       return '<g '+filter+'>'+g+'</g>'+ring
+     }).join('')
+     stage.innerHTML='<svg viewBox="0 0 450 184" aria-hidden="true">'+groups+'</svg>'
+     if(q.negation&&done){
+       absentBox.innerHTML='<span class="shadowAbsentChip">'+svg(targetId)+'<strong>'+q.a[q.k]+' • ไม่มีในภาพ</strong></span>'
+     }else{
+       absentBox.innerHTML=''
+     }
+     if(!done){
+       status.textContent='เปิดภาพสีเทียบเงาดำทีละตัว: '+shown+' / '+count
+     }else if(q.negation){
+       status.textContent='มีครบ '+count+' ตัวนี้ในภาพ • ตัวที่ไม่อยู่คือ '+q.a[q.k]
+     }else{
+       status.textContent='พบ '+q.a[q.k]+' อยู่ในภาพนี้ ✓'
+     }
+   }
+   if(typeof RevealPlayer!=='undefined'){
+     RevealPlayer.mount(board,{
+       durationMs:cfg.revealMs,
+       onFrame:renderFrame,
+       mandatory:!!options?.mandatory,
+       lockTargets:options?.lockTargets,
+       onFirstComplete:options?.onFirstComplete,
+       startDelayMs:options?.startDelayMs,
+       onStart:options?.onStart
+     })
+   }else renderFrame(1)
+   return board
+ }
+ return {render,choice:(q,i)=>svg(q.choices[i]),canAnimate,animate}
 })()

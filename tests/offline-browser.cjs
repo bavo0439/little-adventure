@@ -81,7 +81,8 @@ async function test(){
  const closeReport="document.querySelector('.offlineDownload button').click()"
  const download="document.querySelector('.offlineDownload button:last-child').click()"
  const success="document.querySelector('.offlineDownload [role=status]')?.textContent.includes('ครบ "+cached.length+" ไฟล์')"
- const reportFits="Array.from(document.querySelectorAll('.offlineDownload button')).every(el=>el.offsetWidth&&el.getBoundingClientRect().right<=innerWidth&&el.getBoundingClientRect().left>=0)"
+ const reportFits="Array.from(document.querySelectorAll('.offlineDownload button:not([hidden])')).every(el=>el.offsetWidth&&el.getBoundingClientRect().right<=innerWidth&&el.getBoundingClientRect().left>=0)"
+ const restart="document.querySelector('.offlineRestart')"
  await b.run("localStorage.setItem('offline-test','keep');"+resetCache)
  await b.run(closeReport)
  await b.expect("!document.querySelector('.offlineDownload')")
@@ -104,6 +105,7 @@ async function test(){
    if(revisit){await b.visit('');await b.expect(ready)}
    await b.run(resetCache)
    assert.deepEqual(await b.run(failures),[...missing].sort())
+   assert.ok(await b.run(restart+".offsetWidth>0"))
    assert.ok(await b.run("document.querySelector('.offlineDownload button:last-child').textContent.includes('ลองอีกครั้ง')"))
  }
  await reopenDownload(false)
@@ -145,8 +147,19 @@ async function test(){
  await b.expect(mapReload)
  assert.ok(await b.run(fits))
  assert.ok(await b.run(resetCache+";document.querySelector('.offlineFailures').hidden"))
- await b.run("window.waitingForReload=true;"+download)
+ assert.equal(await b.run(restart+".offsetWidth"),0)
+ missing.add('art/icon-512.png')
+ await b.run(download)
+ await b.expect(restart+".offsetWidth>0")
+ assert.ok(await b.run(reportFits))
+ await b.send('Emulation.setDeviceMetricsOverride',{mobile:false,width:1280,height:800,deviceScaleFactor:1})
+ assert.ok(await b.run(reportFits))
+ missing.clear()
+ requests.length=0
+ await b.run("window.waitingForReload=true;"+restart+".click()")
  await b.expect(success)
+ assert.equal(await b.run(restart+".offsetWidth"),0)
+ assert.deepEqual(cached.filter(file=>!requests.includes(file)),[])
  assert.ok(await b.run(reportFits))
  await b.run(closeReport)
  await wait(500)

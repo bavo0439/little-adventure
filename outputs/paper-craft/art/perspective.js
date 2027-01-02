@@ -35,7 +35,7 @@ const PerspectiveArt=(()=>{
    const bg=focus?'#b2eee0':'#fffdfa';
    return '<g transform="translate('+x+' '+y+')"><circle r="36" fill="'+bg+'" stroke="'+(focus?'#107265':'#dbbf80')+'" stroke-width="3"/><g transform="translate(-33 -33) scale(.55)">'+Illustrations.animal(id)+'</g></g>'
  }
- function board(q,solved=false){
+ function board(q,solved=false,visibleSet=null){
    let floor='',blocks='';
    for(const j of [0,1,3,2,4,6,5,7,8]){
      const x=j%3,y=Math.floor(j/3),u=180+46*(x-y),base=40+27*(x+y);
@@ -45,12 +45,15 @@ const PerspectiveArt=(()=>{
      for(let z=0;z<stack.length;z++){
      const id=stack[z],v=base-35*z;
      if(!id)continue;
-     if(id===7){blocks+=ball(u,v+8,1.23);continue}
-     if(tin(id)){blocks+=cylinder(id,u,v);continue}
-     blocks+=tile(id,'matrix(.95833 .5625 -.95833 .5625 '+u+' '+(v-35)+')')+
+     const isDim=visibleSet&&!visibleSet.has(id);
+     const openG=isDim?'<g opacity=".26">':(visibleSet?'<g opacity="1">':'');
+     const closeG=visibleSet?'</g>':'';
+     if(id===7){blocks+=openG+ball(u,v+8,1.23)+closeG;continue}
+     if(tin(id)){blocks+=openG+cylinder(id,u,v)+closeG;continue}
+     blocks+=openG+tile(id,'matrix(.95833 .5625 -.95833 .5625 '+u+' '+(v-35)+')')+
        tile(id,'matrix(.95833 .5625 0 .72917 '+(u-46)+' '+(v-8)+')')+
        tile(id,'matrix(.95833 -.5625 0 .72917 '+u+' '+(v+19)+')')+
-       '<path fill="#143451" opacity=".13" d="M'+u+' '+(v+19)+'l46 -27v35l-46 27Z"/>'
+       '<path fill="#143451" opacity=".13" d="M'+u+' '+(v+19)+'l46 -27v35l-46 27Z"/>'+closeG
      }
    }
    if(q.observers){
@@ -110,5 +113,59 @@ const PerspectiveArt=(()=>{
    const id=q.observers[q.candidates[i]];
    return '<svg viewBox="0 0 120 120" aria-hidden="true">'+Illustrations.animal(id)+'</svg>'
  }
- return {render,choice}
+ function canAnimate(q){
+   return !!(q?.perspective&&Array.isArray(q.cells)&&Number.isInteger(q.d)&&(q.reverse?(Array.isArray(q.target)&&Array.isArray(q.candidates)&&Array.isArray(q.observers)):(Array.isArray(q.views)&&q.views[q.k])))
+ }
+ function animate(parent,q,options){
+   const cfg=QuestionConfig.perspective
+   const el=block(parent,'quizBoard topBoard perspectiveReveal','')
+   const stage=block(el,'revealStage perspectiveRevealStage','')
+   const status=block(el,'foldLegend','')
+   // Compute exact visible piece IDs from direction q.d using PerspectiveQuiz.project
+   const projected=q.reverse?q.target:(q.views?.[q.k]||[])
+   const visibleSet=new Set()
+   for(const v of projected){
+     if(v%10)visibleSet.add(v%10)
+     if(v>9)visibleSet.add(Math.floor(v/10))
+   }
+   const sceneStart=board(q,false,null)
+   const sceneFocused=board(q,true,visibleSet)
+   const keySvg=q.reverse
+     ?'<div class="perspAnsObserver">'+choice(q,q.k)+'<span>'+q.a[q.k]+'</span></div>'
+     :picture(q.views[q.k],q.d===4)
+   const targetRef=q.reverse?'<div class="perspTargetRef">'+picture(q.target,q.d===4)+'<small>ภาพที่โจทย์ให้</small></div>':''
+   const sideName=PerspectiveQuiz.sides[q.d]
+   const renderFrame=t=>{
+     const inFocus=t<cfg.focusEnd
+     const inShow=t>=cfg.focusEnd&&t<cfg.showEnd
+     const done=t>=cfg.showEnd
+     const sceneHtml=done||inShow?sceneFocused:sceneStart
+     const p=Math.max(0,Math.min(1,(t-cfg.focusEnd)/Math.max(.01,cfg.showEnd-cfg.focusEnd)))
+     const op=(0.25+0.75*p).toFixed(2)
+     const keyHtml=inFocus
+       ?'<div class="perspSlot">?</div>'
+       :'<div class="perspKey'+(done?' isDone':'')+'" style="opacity:'+op+'">'+keySvg+'</div>'
+     stage.innerHTML=targetRef+'<div class="perspPair"><div class="perspScene">'+sceneHtml+'</div><span class="perspArrow" aria-hidden="true">→</span>'+keyHtml+'</div>'
+     if(inFocus){
+       status.textContent=q.reverse?'ขั้นที่ 1: ดูภาพที่โจทย์ให้ แล้วหาว่าสัตว์ตัวใดมองเห็นมุมนี้':'ขั้นที่ 1: มองจากด้าน'+sideName+' (ชิ้นใกล้จะบังชิ้นไกล)'
+     }else if(inShow){
+       status.textContent=q.reverse?'ขั้นที่ 2: เน้นชิ้นที่เห็นจริง (จางชิ้นที่ถูกบัง) เทียบหาผู้สังเกต...':'ขั้นที่ 2: เน้นชิ้นที่เห็นจริง (จางชิ้นที่ถูกบัง) จากด้าน'+sideName+'...'
+     }else{
+       status.textContent=q.why||'มุมมองด้าน'+sideName
+     }
+   }
+   if(typeof RevealPlayer!=='undefined'){
+     RevealPlayer.mount(el,{
+       durationMs:cfg.revealMs,
+       onFrame:renderFrame,
+       mandatory:!!options?.mandatory,
+       lockTargets:options?.lockTargets,
+       onFirstComplete:options?.onFirstComplete,
+       startDelayMs:options?.startDelayMs,
+       onStart:options?.onStart
+     })
+   }else renderFrame(1)
+   return el
+ }
+ return {render,choice,canAnimate,animate}
 })();

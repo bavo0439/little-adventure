@@ -417,6 +417,53 @@ const Advanced=(()=>{
  if(active)window.addEventListener('question-settings-changed',()=>{
    gate.querySelector('.testTools,.tiles')?.refreshGallery?.()
  })
+ function hasAnimatedRevealSkill(skill){
+   if(typeof canAnimateReveal!=='function')return false;
+   if(typeof WaterLevelQuiz!=='undefined'&&WaterLevelQuiz.categories.includes(skill)){
+     return typeof WaterLevelArt!=='undefined'&&typeof WaterLevelArt.canAnimate==='function'
+   }
+   return (skill===Skill.boxCount&&typeof BoxCountArt!=='undefined'&&typeof BoxCountArt.canAnimate==='function')||
+     (skill===Skill.overlay&&typeof OverlayArt!=='undefined'&&typeof OverlayArt.canAnimate==='function')||
+     (skill===Skill.paperFold&&typeof FoldArt!=='undefined'&&typeof FoldArt.canAnimate==='function')||
+     (skill===Skill.clock&&typeof ClockArt!=='undefined'&&typeof ClockArt.canAnimate==='function')||
+     ((skill===Skill.mirror||skill===Skill.water)&&typeof ReflectionArt!=='undefined'&&typeof ReflectionArt.canAnimate==='function')||
+     (skill===Skill.foldSymmetry&&typeof FoldSymmetryArt!=='undefined'&&typeof FoldSymmetryArt.canAnimate==='function')||
+     (skill===Skill.balance&&typeof BalanceArt!=='undefined'&&typeof BalanceArt.canAnimate==='function')||
+     (skill===Skill.analogy&&typeof AnalogyArt!=='undefined'&&typeof AnalogyArt.canAnimate==='function')||
+     (skill===Skill.topView&&typeof TopViewArt!=='undefined'&&typeof TopViewArt.canAnimate==='function')||
+     (skill===Skill.complexEquivalence&&typeof ComplexEquivalenceArt!=='undefined'&&typeof ComplexEquivalenceArt.canAnimate==='function')||
+     (skill===Skill.equivalence&&typeof EquivalenceArt!=='undefined'&&typeof EquivalenceArt.canAnimate==='function')||
+     (skill===Skill.shadow&&typeof ShadowArt!=='undefined'&&typeof ShadowArt.canAnimate==='function')||
+     (skill===Skill.cube&&typeof CubeArt!=='undefined'&&typeof CubeArt.canAnimate==='function')||
+     (skill===Skill.perspective&&typeof PerspectiveArt!=='undefined'&&typeof PerspectiveArt.canAnimate==='function')||
+     (skill===Skill.backView&&typeof BackViewArt!=='undefined'&&typeof BackViewArt.canAnimate==='function')||
+     ([Skill.pattern,Skill.instruction,Skill.counting,Skill.comparison,Skill.memory].includes(skill)&&typeof VisualRevealArt!=='undefined'&&typeof VisualRevealArt.canAnimate==='function')||
+     (skill===Skill.direction&&typeof DirectionArt!=='undefined'&&typeof DirectionArt.canAnimate==='function')
+ }
+ function drawAnimatedQuestion(skill){
+   return QuestionSettings.previewCategory(skill,id=>{
+     for(let attempt=0;attempt<QuestionConfig.previewAttempts;attempt++){
+       const q=QuestionEngine.generate({category:id,difficulty:QuestionSettings.randomDifficulty(id)});
+       if(q&&typeof canAnimateReveal==='function'&&canAnimateReveal(q))return q;
+     }
+     return null;
+   })
+ }
+ function openAnimatedReveal(q,order,onNext,onBack){
+   if(!q||typeof canAnimateReveal!=='function'||!canAnimateReveal(q))return;
+   if(order)waterChoiceOrder.set(q,order);
+   const text=(hasImageChoices(q)?'คำตอบคือภาพนี้':'คำตอบคือ '+q.a[q.k])+
+     '\nเสียหัวใจ 1 ดวง เหลือ 4 ดวง\n'+(q.why||advice[q.skill]||'');
+   feedbackCard(text,[['ข้อต่อไป',onNext]],q,false,false,true,{heartLost:true});
+   menuBack(onBack);
+ }
+ function startAnimatedReveal(skill,onBack){
+   QuestionSettings.refresh();
+   state=fresh();crewInit();
+   const q=drawAnimatedQuestion(skill);
+   if(!q)return onBack();
+   openAnimatedReveal(q,shuffle(q.a),()=>startAnimatedReveal(skill,onBack),onBack);
+ }
  function gallery(skill,previous=skill===null?home:categories){
    QuestionSettings.refresh();
    state=fresh();crewInit();
@@ -426,6 +473,9 @@ const Advanced=(()=>{
    const tools=block(gate,'testTools','');
    const title=block(tools,'testTitle','');
    const generate=button(tools,'สุ่มใหม่ '+size+' ข้อ',drawBatch);
+   const openAnim=skill!==null&&hasAnimatedRevealSkill(skill)
+     ?button(tools,'ดู Animation เฉลย',()=>startAnimatedReveal(skill,()=>gallery(skill,previous)))
+     :null;
    menuBack(previous,tools);
    if(skill!==null)settings(tools,skill,drawBatch);
    const list=block(gate,'testList','');
@@ -435,17 +485,18 @@ const Advanced=(()=>{
      hush();
      tools.querySelector('.testSettings')?.syncLevels();
      generate.disabled=skill===null?!QuestionSettings.enabledSkills().length:!QuestionSettings.get(skill).levels.length;
+     if(openAnim)openAnim.disabled=generate.disabled;
      list.replaceChildren();
      title.textContent=skill===null?'คละทุกหมวด':skills[skill];
      if(generate.disabled)return;
      const questions=skill===null?batch(null):QuestionSettings.previewCategory(skill,batch);
      title.textContent+=' · ชุดที่ '+(++round);
-     questions.forEach((q,i)=>card(list,q,i));
+     questions.forEach((q,i)=>card(list,q,i,()=>gallery(skill,previous)));
      gate.scrollTop=0
    }
    drawBatch()
  }
- function card(list,q,index){
+ function card(list,q,index,onReturn=home){
    const panel=block(list,'testCard','');
    block(panel,'topic',(index+1)+' / '+size+' · '+skills[q.skill]+' · ระดับ '+q.level+((q.reverse||q.fromBack)?' · ย้อนกลับ':''));
    if(q.story)block(panel,'testStory',q.story);
@@ -464,6 +515,11 @@ const Advanced=(()=>{
    const key=answers.indexOf(q.a[q.k]);
    button(panel,'ฟัง',()=>speakQuestion(q,q.story?q.story+' ... '+prompt:prompt,answers));
    button(panel,'ดูเฉลย',()=>reveal(null));
+   if(typeof canAnimateReveal==='function'&&canAnimateReveal(q)){
+     button(panel,'ดู Animation เฉลย',()=>{
+       openAnimatedReveal(q,answers,()=>startAnimatedReveal(q.skill,onReturn),onReturn)
+     });
+   }
    const status=block(panel,'testResult','');
    status.setAttribute('aria-live','polite');
    let replay;

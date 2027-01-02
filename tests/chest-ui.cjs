@@ -143,6 +143,13 @@ try{
      find('ตรวจคำตอบ').click()
      check(!failure,failure)
      if(j<4)find('ข้อต่อไป').click()
+     else{
+       check(!$('coinGift').open&&!find('ข้อต่อไป'),'wait for reward button')
+       checkIcon(find('รับรางวัล'))
+       if(easy)find('ดูเฉลย').click()
+       find('รับรางวัล').click()
+       check($('coinGift').open,'manual reward')
+     }
    }
    const earned=mode!=='normal'
    check(o.open&&state.coins===Number(earned),'reward')

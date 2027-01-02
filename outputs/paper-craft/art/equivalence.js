@@ -4,6 +4,7 @@ const EquivalenceArt=(()=>{
    ball:'<circle cx="25" cy="26" r="20" fill="#4fcabe"/><path d="M9 15Q25 39 41 15M25 6V46" fill="none"/>',
    block:'<rect x="7" y="9" width="37" height="37" rx="4" fill="#efad56"/><path d="M10 13L40 43M10 43L40 13" stroke="#945423"/>',
    crate:'<path fill="#eda559" d="M3 8H47V46H3Z"/><path d="M4 18H46M4 35H46M10 9V45M40 9V45" stroke="#865133"/>',
+   box:'<path d="M25 7L45 16L25 25L5 16Z" fill="#e5bd84"/><path d="M5 16L25 25V44L5 35Z" fill="#cf9b5a"/><path d="M45 16L25 25V44L45 35Z" fill="#b47e42"/><path d="M12.5 19.4L32.5 10.4L37.5 12.6L17.5 21.6Z" fill="#f2e0b6" stroke="#9f7b44" stroke-width="1.4"/><path d="M12.5 19.4L17.5 21.6V29.5L12.5 27.3Z" fill="#e8cf97" stroke="#9f7b44" stroke-width="1.4"/><path d="M25 7L45 16V35L25 44L5 35V16ZM5 16L25 25L45 16M25 25V44" fill="none"/>',
    jug:'<path d="M34 16Q58 15 39 37H32" fill="none" stroke-width="4"/><path fill="#a3d8fa" d="M1 8H35L41 42Q41 47 35 47H10Q5 47 7 40L12 19Z"/><path d="M15 19H34L38 44H10Z" fill="#329de6" stroke="none"/>',
    bottle:'<path fill="#a3d8fa" d="M18 6H32V14Q40 19 39 25V43Q39 47 34 47H16Q11 47 11 43V25Q10 19 18 14Z"/><rect x="18" y="2" width="14" height="6" fill="#2777bd"/><path d="M14 22H36V44H14Z" fill="#329de6" stroke="none"/>',
    glass:'<path fill="#a3d8fa" d="M8 8H42L37 47H13Z"/><path d="M11 14H39L35 44H15Z" stroke="none" fill="#329de6"/>',
@@ -38,5 +39,12 @@ const EquivalenceArt=(()=>{
    rows.innerHTML=row(q,0)+(q.level>1?row(q,1):'')
    return board
  }
- return {render}
+ function canAnimate(q){
+   return !!(q?.equivalence&&Array.isArray(q.icons)&&q.icons.length===3&&Number.isInteger(q.first)&&Number.isInteger(q.count))
+ }
+ function animate(parent,q,order,options){
+   return EqualityReveal.mount(parent,q,order,options,render,(i,x,y,size)=>
+     '<g transform="translate('+x+' '+y+') scale('+size/50+')" stroke="#203d50" stroke-width="2.6" fill="#203d50" stroke-linejoin="round" stroke-linecap="round">'+icon(q.icons[i],i===2?q.second:q.first)+'</g>')
+ }
+ return {render,canAnimate,animate}
 })()

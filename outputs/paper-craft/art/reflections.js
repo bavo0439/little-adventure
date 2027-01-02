@@ -56,5 +56,92 @@ const ReflectionArt=(()=>{
  function choice(q,index){
    return '<svg aria-hidden="true" viewBox="0 0 100 100">'+tile(q,q.variants[index])+'</svg>'
  }
- return {render,choice}
+ function canAnimate(q){
+   return !!(q?.scene&&(q.axis===1||q.axis===2)&&Array.isArray(q.variants)&&q.variants[q.k])
+ }
+ function describeDiff(q,wrongIndex){
+   if(!Number.isInteger(wrongIndex)||wrongIndex===q.k||!q.variants[wrongIndex])return ''
+   const w=q.variants[wrongIndex],c=q.variants[q.k]
+   if(w.missing)return 'ข้อที่เลือกขาดรายละเอียดบางส่วนของภาพ'
+   const notes=[]
+   if((w.pose&1)!==(c.pose&1))notes.push('หันซ้าย/ขวาผิด')
+   if((w.pose&2)!==(c.pose&2))notes.push('หัวตั้ง/กลับหัวผิด')
+   if(q.level>1&&w.star!==c.star)notes.push('ตำแหน่งดาวผิด')
+   return notes.length?'ข้อที่เลือก: '+notes.join(' · '):''
+ }
+ function animate(parent,q,options){
+   const cfg=QuestionConfig.reflection
+   const water=q.axis===2
+   const el=block(parent,'quizBoard topBoard reflectionReveal '+(water?'waterBoard':'mirrorBoard'),'')
+   const stage=block(el,'revealStage reflectionRevealStage','')
+   const status=block(el,'foldLegend','')
+   const realV={pose:q.scene.face,star:q.scene.corner}
+   const reflV={pose:q.scene.face^q.axis,star:q.scene.corner^q.axis}
+   const sourceV=q.reverse?reflV:realV
+   const targetV=q.reverse?realV:reflV
+   const srcX=0,srcY=0
+   const dstX=water?0:124,dstY=water?124:0
+   const srcDrawX=q.reverse?dstX:srcX,srcDrawY=q.reverse?dstY:srcY
+   const dstDrawX=q.reverse?srcX:dstX,dstDrawY=q.reverse?srcY:dstY
+   const line=water?'<path d="M4 111Q16 104 28 111T52 111T76 111T100 111" stroke="#1985ab" stroke-width="4" fill="none"/>':'<rect x="109" width="6" height="100" rx="3" fill="#4087a6"/>'
+   const emptySlot='<rect x="2" y="2" width="96" height="96" rx="14" fill="#e5f7fb" stroke="#4487a1" stroke-dasharray="6 5" stroke-width="2.5"/><text x="50" y="68" text-anchor="middle" fill="#226581" font-size="52" font-weight="bold">?</text>'
+   const span=Math.max(.01,cfg.flipEnd-cfg.flipStart)
+   const diffText=describeDiff(q,options?.wrongIndex)
+   const viewBox=water?'-4 -4 108 232':'-4 -4 232 108'
+   const renderFrame=t=>{
+     const p=Math.max(0,Math.min(1,(t-cfg.flipStart)/span))
+     const e=p*p*(3-2*p)
+     const srcBox='<g transform="translate('+srcDrawX+' '+srcDrawY+')">'+tile(q,sourceV)+'</g>'
+     let moving='',dstBox='',axisGlow=''
+     if(p<=0){
+       dstBox='<g transform="translate('+dstDrawX+' '+dstDrawY+')">'+emptySlot+'</g>'
+     }else if(p<1){
+       const dir=q.reverse?-1:1
+       const scaleAxis=1-2*e
+       const shift=dir*124*e
+       const shade=Math.round((1-Math.abs(scaleAxis))*22)/100
+       axisGlow=water
+         ?'<rect x="0" y="106" width="100" height="10" rx="5" fill="#5eead4" opacity=".45"/>'
+         :'<rect x="107" y="0" width="10" height="100" rx="5" fill="#5eead4" opacity=".45"/>'
+       const sx=water?1:scaleAxis
+       const sy=water?scaleAxis:1
+       const tx=water?0:(srcDrawX+50+shift)
+       const ty=water?(srcDrawY+50+shift):0
+       const inner=water
+         ?'<g transform="translate(0 '+ty.toFixed(1)+') scale(1 '+sy.toFixed(3)+') translate(0 -50)">'+tile(q,sourceV)+
+           (shade>0.02?'<rect width="100" height="100" rx="10" fill="#143e59" opacity="'+shade+'"/>':'')+'</g>'
+         :'<g transform="translate('+tx.toFixed(1)+' 0) scale('+sx.toFixed(3)+' 1) translate(-50 0)">'+tile(q,sourceV)+
+           (shade>0.02?'<rect width="100" height="100" rx="10" fill="#143e59" opacity="'+shade+'"/>':'')+'</g>'
+       dstBox='<g transform="translate('+dstDrawX+' '+dstDrawY+')">'+emptySlot+'</g>'
+       moving=inner
+     }else{
+       const starGuide=q.level>1
+         ?'<line x1="'+(srcDrawX+(sourceV.star&1?13:87))+'" y1="'+(srcDrawY+(sourceV.star&2?87:13))+'" x2="'+(dstDrawX+(targetV.star&1?13:87))+'" y2="'+(dstDrawY+(targetV.star&2?87:13))+'" stroke="#f97316" stroke-width="2.2" stroke-dasharray="4 3"/>'
+         :''
+       const targetFrame='<rect x="1" y="1" width="98" height="98" rx="12" fill="none" stroke="#0f766e" stroke-width="3.2"/>'
+       dstBox='<g transform="translate('+dstDrawX+' '+dstDrawY+')">'+targetFrame+tile(q,targetV)+'</g>'+starGuide
+     }
+     stage.innerHTML='<svg aria-hidden="true" viewBox="'+viewBox+'">'+dstBox+srcBox+axisGlow+line+moving+'</svg>'
+     if(p<=0){
+       status.textContent=water?'สังเกตผิวน้ำแนวนอนด้านล่าง เตรียมพลิกบน ↔ ล่าง':'สังเกตแนวกระจกแนวตั้ง เตรียมพลิกซ้าย ↔ ขวา'
+     }else if(p<1){
+       status.textContent=water?'กำลังพลิกข้ามผิวน้ำ: บน ↔ ล่าง (ซ้าย/ขวาคงเดิม)':'กำลังพลิกข้ามกระจก: ซ้าย ↔ ขวา (บน/ล่างคงเดิม)'
+     }else{
+       status.textContent=(q.why||'')+(diffText?' • '+diffText:'')
+     }
+   }
+   if(typeof RevealPlayer!=='undefined'){
+     RevealPlayer.mount(el,{
+       durationMs:cfg.revealMs,
+       onFrame:renderFrame,
+       mandatory:!!options?.mandatory,
+       lockTargets:options?.lockTargets,
+       onFirstComplete:options?.onFirstComplete,
+       startDelayMs:options?.startDelayMs,
+       onStart:options?.onStart
+     })
+   }else renderFrame(1)
+   return el
+ }
+ return {render,choice,canAnimate,animate}
 })();

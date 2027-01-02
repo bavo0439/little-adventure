@@ -130,7 +130,7 @@ function chestRun(onDone=null){
  function answerQuestion(){
    const question=o.questions[o.count];
    const index=o.count;
-   present(question,'หีบสมบัติ • ข้อ '+(index+1)+' / '+CHEST_SIZE,(ok,answer,answerOK,markOK)=>{
+   present(question,'หีบสมบัติ • ข้อ '+(index+1)+' / '+CHEST_SIZE,(ok,answer,answerOK,markOK,wrongIndex=null)=>{
      if(o.count!==index)return;
      const result=IslandFlow.submit(state,i,answerOK,markOK);
      if(!result)return;
@@ -145,10 +145,15 @@ function chestRun(onDone=null){
        (!markOK?'เลือกเครื่องหมายผิด':hasImageChoices(question)?'คำตอบคือภาพนี้':'คำตอบคือ '+answer)+
        (result.damage?'\nเสียหัวใจ 1 ดวง เหลือ '+(state.life-Number(result.healed))+' ดวง':'\nเหลือหัวใจ 0 ดวง');
      const reason=markOK&&!answerOK&&question.id?'\n'+(question.why||advice[question.skill]):'';
-     const action=result.lost?['ตกลง',()=>chestLoss(onDone)]:result.opened?['กลับเกาะ']:['ข้อต่อไป',ask];
+     const manualGift=result.opened&&result.correct;
+     const gift=()=>showCoinGift(result.sword,result.coins,o.correctCount);
+     const action=result.lost?['ตกลง',()=>chestLoss(onDone)]:
+       manualGift?['🎁 รับรางวัล',()=>{onDone?.();gift()}]:
+       result.opened?['กลับเกาะ']:['ข้อต่อไป',ask];
      const gold=result.opened&&!onDone?'\nไปที่ท่าเรือเพื่อพบผู้เฝ้าเกาะ':'';
      const recovery=result.healed?'\nเปิดหีบได้หัวใจคืน 1 ดวง ตอนนี้มี '+state.life+' ดวง':'';
-     feedbackCard(feedback+reason+bonus+recovery+gold,onDone&&result.opened?[]:[action],question,answerOK,result.correct,markOK);
+     const actions=onDone&&result.opened&&!manualGift?[]:[action];
+     feedbackCard(feedback+reason+bonus+recovery+gold,actions,question,answerOK,result.correct,markOK,{heartLost:result.damage,wrongIndex:!answerOK&&markOK&&Number.isInteger(wrongIndex)&&wrongIndex>=0?wrongIndex:null});
      if(onDone)menuBack(onDone);
      if(result.opened){
        TreasureArt.setMap(nodes[i].querySelector('.chest'),true);
@@ -157,8 +162,19 @@ function chestRun(onDone=null){
        if(chestDelay>0&&typeof GameSound!=='undefined'&&GameSound.scheduleCue){
          GameSound.scheduleCue(chestDelay,()=>{if(gate.open)ChestSound.play(result.coinEarned)});
        }else ChestSound.play(result.coinEarned);
-       const next=gate.querySelector('button');
-       next.disabled=true;setTimeout(()=>{next.disabled=false;showCoinGift(result.sword,result.coins,o.correctCount)},ChestConfig.giftDelayMs)
+       if(manualGift)return;
+       const next=gate.querySelector('button.feedbackAction');
+       if(next){
+         if(typeof RevealPlayer!=='undefined')RevealPlayer.setLock(next,'gift',true);
+         else next.disabled=true;
+         setTimeout(()=>{
+           if(typeof RevealPlayer!=='undefined')RevealPlayer.setLock(next,'gift',false);
+           else next.disabled=false;
+           gift()
+         },ChestConfig.giftDelayMs)
+       }else{
+         setTimeout(gift,ChestConfig.giftDelayMs)
+       }
      }
    },symbol,null,o,onDone)
  }

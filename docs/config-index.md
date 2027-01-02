@@ -25,10 +25,10 @@
 | ดำน้ำล่าสมบัติ ออกซิเจน ฟองเติมลม ฉลาม ปลาหมึกและปลาไหลไฟฟ้า | minigames/treasure-dive/round-config.js | DiveRoundConfig.sharkRows, initialOxygen, lowOxygen, capacity, stepCost, bubbleCount, bubbleOxygen, pickupMs, pickupGain, enemyDamage, attackMs, attackGain, eelDamage, zapMs, zapGain, zapHz, hitNoticeMs |
 | ค่าเริ่มต้น Settings และการรองรับรายหมวด | questions/question-settings.js | QuestionDefaults.mix, mixStep, levels, master, shipped |
 | สุ่มโจทย์ เลื่อนระดับ ชุดต่อเนื่องและจำนวนข้อ Advanced | questions/config.js | QuestionConfig.progress, storySizes, practiceSizes, listeningPracticeMin, previewCount, previewAttempts |
-| เวลาจำภาพ การเลี่ยงโจทย์ซ้ำ พับกระดาษ ระดับน้ำในภาชนะ ระดับน้ำเพิ่ม/ลด ระดับน้ำล้น ความเข้มข้นในน้ำ | questions/config.js | QuestionConfig.memory, visual, paperFold, waterLevel.scenarios, waterLevel.mixModes และค่ารายหมวดใน waterLevel |
+| เวลาจำภาพ การเลี่ยงโจทย์ซ้ำ พับกระดาษ พับสมมาตร ภาพสะท้อน คานน้ำหนัก ความสัมพันธ์ภาพ Top View เทียบสิ่งของ เทียบสิ่งของซับซ้อน เงาดำ กล่อง มองหลายด้าน มองด้านหลัง นับกล่อง ภาพซ้อน นาฬิกา ทิศทาง VisualKit 5 หมวด ระดับน้ำในภาชนะ ระดับน้ำเพิ่ม/ลด ระดับน้ำล้น ความเข้มข้นในน้ำ | questions/config.js | QuestionConfig.memory, visual, paperFold, reflection, foldSymmetry, balance, analogy, topView, equivalence (เวลาและขนาดภาพเฉลยทั้งสองหมวด), complexEquivalence, shadow, cube, perspective, backView, boxCount, overlayReveal, clock.revealMs, direction, visualReveal (patternMs, instructionMs, countingMs, comparisonMs, memoryMs), waterLevel (รวมค่าเฉลยบังคับครบ 26 หมวด) |
 | คณิตศาสตร์และตัวเลือกตัวเลข | questions/math/config.js | MathConfig.levels, expression, choices, quiz, counting, inventoryLimits |
 | เสียงอ่าน วลี Hybrid จังหวะ เวลารอ คลังเสียง MP3 และสมดุลความดัง/ชนวนปืน/limiter/ducking/คิวเสียง/เรือจม | audio/config.js | speechPauseMs, SpeechConfig (hybridPatterns, tts), SoundMixConfig (navalFuseGain, trimDb, limiter, ducking, queue, navySinking) |
-| ข้อความ FPS เวลาดาวน์โหลด เวลาโหลดเกม จังหวะร้านค้า ทองเริ่มต้นและรางวัล Advanced | ui/config.js | UiConfig.gameLoadTimeoutMs สำหรับหน้าโหลดเกม, UiConfig.advancedStartingGold สำหรับกระเป๋าใหม่, AdvancedRewards |
+| ข้อความ FPS เวลาดาวน์โหลด เวลาโหลดเกม จังหวะร้านค้า เฉลยบังคับ ทองเริ่มต้นและรางวัล Advanced | ui/config.js | UiConfig.gameLoadTimeoutMs สำหรับหน้าโหลดเกม, UiConfig.reveal (playbackRate, defaultSpeed, slowSpeed, maxFrameMs, startDelayMs), UiConfig.advancedStartingGold สำหรับกระเป๋าใหม่, AdvancedRewards |
 
 ## Settings และ Questions
 

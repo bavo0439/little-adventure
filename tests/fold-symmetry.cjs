@@ -45,6 +45,16 @@ for(const difficulty of ['easy','normal','hard']){
    assert.equal(choices.map(s=>matches(s,'type')).sort().join(),'0,1,2,3')
    assert.equal(choices.filter(matches).length,1)
    for(const a of shuffle(q.a))assert.equal(QuestionEngine.grade(q,a).ok,matches(choices[q.a.indexOf(a)]))
+   if(i<10){
+     const mk=cls=>({cls,children:[],innerHTML:'',textContent:'',classList:{toggle(){},add(c){this._c=c}},append(){}})
+     globalThis.block=(p,c,t)=>{const n=mk(c);n.textContent=t;if(p&&p.children)p.children.push(n);return n}
+     const el=FoldSymmetryArt.animate(mk(''),q,{order:shuffle(q.a)})
+     const cards=el.children[0].children
+     assert.equal(cards.length,4)
+     assert.equal(cards.filter(c=>c.classList._c==='overlayCorrect').length,1)
+     assert.equal(cards.filter(c=>c.children[1].innerHTML.includes('foldSymmetryHatch')).length,2)
+     for(const c of cards)assert(c.children[1].innerHTML.includes('<svg')&&!/NaN|undefined|Infinity/.test(c.children[1].innerHTML))
+   }
  }
  assert.equal(corner,400)
 }

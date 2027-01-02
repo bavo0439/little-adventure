@@ -125,12 +125,19 @@ for(const rev of [true,false])for(const neg of [true,false]){
            assert(Math.abs(h*(v.bottom+width)/2-v.area)<1e-8)
            return h
          }
-         case 'tube':return Math.abs((v.water+v.offset)-(v.water-v.offset))
+         case 'tube':return v.tiltSurface?Math.abs(v.angle)||1:v.tallRise||Math.abs((v.water+v.offset)-(v.water-v.offset))
+         case 'tubePour':return v.tallRise||Math.abs(v.offset)||Math.abs(v.water-Math.min(v.left,v.right))
          case 'tank':case 'tilt':return Math.abs(v.surface)
          case 'transfer':return Math.abs(v.water*v.from/v.to-v.answer)
        }
      })
-     const exact=['tilt','tank','tube','transfer'].includes(q.kind)
+     const exact=['tilt','tank','tube','tubePour','transfer'].includes(q.kind)
+     if(q.kind==='tubePour'){
+       const promptSvg=WaterLevelArt.prompt(q)
+       assert(promptSvg.includes('<svg')&&!/NaN|undefined|Infinity/.test(promptSvg))
+       assert.equal(q.startWater===q.short,q.atRim)
+       assert(q.atRim?q.startWater===q.short:q.startWater<q.short)
+     }
      if(q.kind==='transfer'){
        for(const [i,v] of q.views.entries()){
          assert.equal(v.to>v.from?v.answer<v.water:v.answer>v.water,i===q.k)
@@ -143,15 +150,34 @@ for(const rev of [true,false])for(const neg of [true,false]){
        if(atRim){
          nearRim++
          shortSides.add(first.left===short?'left':'right')
-         assert.equal(first.angle,0)
-         assert.equal(first.water,short-cfg.tubeRimGap)
+         assert.equal(q.views.filter(v=>v.tallRise>0).length,1)
+         const rad=first.angle*Math.PI/180,tan=Math.tan(rad)
+         const xShort=first.left===short?[-first.outer,-first.inner]:[first.inner,first.outer]
+         const shortMax=Math.max(...xShort.map(x=>x*tan))
+         assert(Math.abs(first.water-(short-cfg.tubeRimGap-shortMax))<1e-7)
        }
        armModes.add(first.left===first.right)
        widths.add(first.outer-first.inner);radii.add(first.inner)
        assert(q.views.every(v=>['angle','inner','outer','left','right','water'].every(key=>v[key]===first[key])))
+       if(first.angle!==0)assert.equal(q.views.filter(v=>v.tiltSurface).length,1)
        for(const [i,v] of q.views.entries()){
          tubeAnglesSeen.add(v.angle);leftSeen.add(v.left);rightSeen.add(v.right)
          const path=images[i].match(/stroke="#127fae" stroke-width="3" d="([^"]+)"/)[1]
+         if(v.tiltSurface){
+           assert.notEqual(i,q.k)
+           assert(v.angle!==0&&path.includes('L'))
+           const [x1,y1,x2,y2,x3,y3,x4,y4]=path.slice(1).split(/[ML,]/).map(Number)
+           const rad=v.angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
+           const {outer:r,inner}=v,gap=QuestionConfig.waterLevel.tubeClearance
+           for(const [x,y,wall,height] of [[x1,y1,-r,v.left],[x2,y2,-inner,v.left],[x3,y3,inner,v.right],[x4,y4,r,v.right]]){
+             assert(Math.abs(x*c+y*s-wall)<1e-7)
+             const depth=x*s-y*c
+             assert(Math.abs(depth-v.water)<1e-7)
+             const clearance=atRim&&height===short?cfg.tubeRimGap:gap
+             assert(depth>=gap-1e-7&&depth<=height-clearance+1e-7)
+           }
+           continue
+         }
          const [x1,y1,x2,x3,y2,x4]=path.slice(1).split(/[MH,]/).map(Number)
          assert.equal(y1===y2,i===q.k)
          const rad=v.angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
@@ -161,12 +187,19 @@ for(const rev of [true,false])for(const neg of [true,false]){
            const depth=x*s-y*c
            const clearance=atRim&&height===short?cfg.tubeRimGap:gap
            assert(depth>=gap-1e-7&&depth<=height-clearance+1e-7)
-           if(atRim&&height===short&&i===q.k)assert.equal(height-depth,cfg.tubeRimGap)
          }
-         assert(Math.abs((y1+y2)/2+v.water*c)<1e-7)
+         if(v.tallRise){
+           const shortLeft=v.left<v.right
+           assert(Math.abs((shortLeft?y1:y2)+v.water*c)<1e-7)
+           assert(Math.abs((shortLeft?y2:y1)+(v.water+v.tallRise)*c)<1e-7)
+           assert(v.tallRise>0)
+         }else assert(Math.abs((y1+y2)/2+v.water*c)<1e-7)
        }
      }
      if(q.kind==='tank'||q.kind==='tilt'){
+       const a=q.views[0].angle
+       const wallAngle=Math.abs(a)>90?a-180*Math.sign(a):a
+       assert.equal(q.views.filter(v=>v.surface===wallAngle).length,1)
        for(const [i,svg] of images.entries()){
          const v=q.views[i]
          assert.equal(svg.includes('#f7a544'),v.form!=='glass')
@@ -213,6 +246,12 @@ for(const rev of [true,false])for(const neg of [true,false]){
    })
    const target=(q.high?Math.max:Math.min)(...levels)
    assert.equal(levels.filter(v=>v===target).length,1)
+   const solvedRects=[...solved.matchAll(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)" fill="#93dcf5"\\/>/g)]
+   assert.equal(solvedRects.length,2)
+   const bestView=q.views[q.k],shownLevel=Number(solvedRects[1][2]),current=q.remove!==q.reverse
+   assert(shownLevel>0&&shownLevel<bestView.h)
+   assert(current?shownLevel<bestView.base:shownLevel>bestView.base)
+   assert(Math.abs(shownLevel-bestView.base)>=Math.abs(levels[q.k]-bestView.base)-1e-7)
    for(const a of shuffle(q.a))assert.equal(QuestionEngine.grade(q,a).ok,levels[q.a.indexOf(a)]===target)
  }
  assert.equal(modes.size,8*(rev?2:1))
@@ -230,7 +269,7 @@ assert.equal(tasteCases.size,42)
 for(const mode of QuestionConfig.waterLevel.mixModes)for(const difficulty of ['easy','normal','hard'])assert(mixCases.has(difficulty+':'+mode))
 assert(mixCases.has('exactSized'))
 assert.equal(overflowPatterns.size,28)
-assert.equal(nearRim,120)
+assert.equal(nearRim,100)
 for(const width of QuestionConfig.waterLevel.tubeWidths)assert(widths.has(width))
 for(const radius of QuestionConfig.waterLevel.tubeInnerRadii)assert(radii.has(radius))
 `,{assert,console})

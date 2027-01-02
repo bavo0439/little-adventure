@@ -51,7 +51,8 @@ const WaterLevelQuiz=(()=>{
        const slope=(v.rim-v.bottom)/QuestionConfig.waterLevel.divisions
        return 2*v.area/(v.bottom+Math.sqrt(v.bottom**2+2*slope*v.area))
      }
-     case 'tube':return Math.abs(v.offset)
+     case 'tube':return v.tiltSurface?Math.abs(v.angle)||1:v.tallRise||Math.abs(v.offset)
+     case 'tubePour':return v.tallRise||Math.abs(v.offset)||Math.abs(v.water-Math.min(v.left,v.right))
      case 'tank':case 'tilt':return Math.abs(v.surface)
      case 'transfer':return Math.abs(v.from*v.water-v.to*v.answer)
    }
@@ -64,16 +65,42 @@ const WaterLevelQuiz=(()=>{
    if(!equal){
      if(!game.waterShortPairs?.length)game.waterShortPairs=shuffle([true,false])
      if(game.waterShortPairs.pop()){
-       const short=pick(cfg.tubeShortArms),tall=pick(cfg.tubeArms.filter(h=>h>2*short))
-       const left=sign>0?tall:short,right=sign>0?short:tall
-       const water=short-cfg.tubeRimGap
-       // Move water only toward the tall arm so even the distractors fit.
-       const step=Math.min(delta,(water-cfg.tubeClearance)/3)
-       return [0,1,2,3].map(n=>({form:'tube',angle:0,inner,outer,left,right,water,offset:sign*n*step}))
+       if(!game.waterShortTilts?.length)game.waterShortTilts=shuffle([false,true])
+       const tilted=game.waterShortTilts.pop()
+       const angles=tilted?shuffle(cfg.tubeAngles.filter(a=>a>0)).map(a=>a*sign):[0]
+       for(const short of shuffle(cfg.tubeShortArms)){
+         const tall=pick(cfg.tubeArms.filter(h=>h>2*short))
+         const left=sign>0?tall:short,right=sign>0?short:tall
+         const shortLeft=left<right,xShort=shortLeft?[-outer,-inner]:[inner,outer],xTall=shortLeft?[inner,outer]:[-outer,-inner]
+         for(const a of angles){
+           const tan=Math.tan(a*Math.PI/180)
+           const shortMin=Math.min(...xShort.map(x=>x*tan)),shortMax=Math.max(...xShort.map(x=>x*tan))
+           const tallMin=Math.min(...xTall.map(x=>x*tan)),tallMax=Math.max(...xTall.map(x=>x*tan))
+           const water=short-cfg.tubeRimGap-shortMax
+           const tallMaxH=tall-cfg.tubeClearance-tallMax
+           const maxRise=tallMaxH-water
+           if(water<cfg.tubeClearance||water>short-cfg.tubeRimGap||water+shortMin<cfg.tubeClearance||water+tallMin<cfg.tubeClearance||maxRise<Math.max(delta,16))continue
+           const step=Math.min(delta,(water+shortMin-cfg.tubeClearance)/3,(tallMaxH-water)/3)
+           if(step<=0)continue
+           const tallRise=Math.round(Math.min(maxRise,Math.max(delta*2.5,maxRise*0.65)))
+           const views=[
+             {form:'tube',angle:a,inner,outer,left,right,water,offset:0},
+             {form:'tube',angle:a,inner,outer,left,right,water,offset:0,tallRise}
+           ]
+           if(a){
+             views.push({form:'tube',angle:a,inner,outer,left,right,water,offset:0,tiltSurface:true})
+             views.push({form:'tube',angle:a,inner,outer,left,right,water,offset:sign*2*step})
+           }else{
+             views.push({form:'tube',angle:0,inner,outer,left,right,water,offset:sign*2*step})
+             views.push({form:'tube',angle:0,inner,outer,left,right,water,offset:sign*3*step})
+           }
+           return views
+         }
+       }
      }
    }
    const angle=pick(cfg.tubeAngles)*sign
-   const offsets=[0,delta,-delta,1.5*delta*pick([-1,1])]
+   const offsets=angle?[0,delta,-delta]:[0,delta,-delta,1.5*delta*pick([-1,1])]
    const rise=outer*Math.tan(angle*Math.PI/180)
    const margin=cfg.tubeClearance+Math.max(...offsets.map(Math.abs))
    const water=pick(cfg.tubeLevels.filter(h=>h>=Math.abs(rise)+margin&&
@@ -83,7 +110,29 @@ const WaterLevelQuiz=(()=>{
        right>=water+margin+Math.max(0,rise))
      .map(right=>({left,right})))
    const {left,right}=pick(pairs)
-   return offsets.map(offset=>({form:'tube',angle,inner,outer,left,right,water,offset}))
+   const views=offsets.map(offset=>({form:'tube',angle,inner,outer,left,right,water,offset}))
+   if(angle)views.push({form:'tube',angle,inner,outer,left,right,water,offset:0,tiltSurface:true})
+   return views
+ }
+ function tubePourViews(cfg,game,level,sign){
+   if(!game.tubePourModes?.length)game.tubePourModes=shuffle([true,false])
+   const atRim=game.tubePourModes.pop()
+   const inner=pick(cfg.tubeInnerRadii),outer=inner+pick(cfg.tubeWidths)
+   const short=pick(cfg.tubeShortArms),tall=pick(cfg.tubeArms.filter(h=>h>2*short))
+   const left=sign>0?tall:short,right=sign>0?short:tall
+   const delta=cfg.tubeOffsets[level-1]
+   const low=Math.max(cfg.tubeClearance+2,Math.round(short*cfg.tubePourLowRatio))
+   const startWater=atRim?short:low
+   const maxRise=tall-cfg.tubeClearance-short
+   const tallRise=Math.round(Math.min(maxRise,Math.max(delta*2.5,maxRise*0.6)))
+   const drop=Math.min(delta,Math.floor((short-cfg.tubeClearance)/2),Math.floor((tall-cfg.tubeClearance-short)/2))
+   const views=[
+     {form:'tube',angle:0,inner,outer,left,right,water:short,offset:0},
+     {form:'tube',angle:0,inner,outer,left,right,water:short,offset:0,tallRise},
+     {form:'tube',angle:0,inner,outer,left,right,water:atRim?low:startWater,offset:0},
+     {form:'tube',angle:0,inner,outer,left,right,water:short-Math.round(drop*0.5),offset:sign*Math.round(drop*1.5)}
+   ]
+   return {views,atRim,startWater,short,tall}
  }
  function mixCapacity(v){
    return v.rightWidth?v.rightWidth*v.rightHeight:QuestionConfig.waterLevel.divisions
@@ -286,6 +335,25 @@ const WaterLevelQuiz=(()=>{
      q='ภาชนะทุกใบลึกจากหน้าไปหลังเท่ากัน เทน้ำปริมาณเท่ากันลงแต่ละใบ '+ask
      why='น้ำเท่ากันกินพื้นที่ในภาพเท่ากัน ลองดูความกว้างตั้งแต่ก้นจนถึงผิวน้ำ ยิ่งแคบ น้ำยิ่งสูง'
      a=v=>'ก้นกว้าง '+v.bottom+' ปากกว้าง '+v.rim
+   }else if(kind==='tubePour'){
+     high=false
+     const sign=pick([-1,1])
+     const info=tubePourViews(cfg,game,level,sign)
+     views=info.views
+     const {atRim,startWater,short}=info
+     const qText='ถ้าเอียงกาน้ำเทน้ำลงฝั่งแขนสูงของหลอดรูปตัว U ไปเรื่อย ๆ จนหมดกา เมื่อน้ำนิ่งแล้ว ระดับน้ำจะเป็นอย่างไร'
+     const whyText=atRim?
+       'น้ำเดิมปริ่มขอบแขนสั้นอยู่แล้ว เมื่อเทน้ำเพิ่ม น้ำส่วนเกินจะล้นออกทางปากแขนสั้นทั้งหมด ผิวน้ำทั้งสองข้างจึงยังคงอยู่ระดับเดียวกับขอบแขนสั้นเท่าเดิม':
+       'เมื่อเทน้ำเพิ่ม น้ำจะสูงขึ้นทั้งสองข้างจนถึงขอบปากแขนสั้น จากนั้นน้ำส่วนเกินจะล้นออกทางแขนสั้น ผิวน้ำจึงหยุดอยู่ที่ระดับขอบล่างของตัว U (ปากแขนสั้น) เท่ากันทั้งสองข้าง'
+     q=qText;why=whyText
+     a=v=>v.tallRise?'แขนยาวมีน้ำสูงเลยขอบแขนสั้น':
+       v.offset?'แขนสั้นต่ำกว่าขอบและแขนยาวสูงกว่าขอบ':
+       v.water===short?(atRim?'ระดับน้ำเท่าเดิม (ปริ่มขอบแขนสั้น)':'ระดับน้ำสูงขึ้นจนถึงขอบแขนสั้น'):
+       (atRim?'ระดับน้ำลดลงต่ำกว่าขอบแขนสั้น':'ระดับน้ำเท่าเดิม (ต่ำกว่าขอบแขนสั้น)')
+     views=shuffle(views)
+     const values=views.map(v=>measure(kind,v))
+     const k=values.indexOf(0)
+     return {...base,kind,atRim,startWater,short,q,views,k,a:views.map(a),why,high,reverse:false,negation:false}
    }else if(['tilt','tube','tank'].includes(kind)){
      high=false
      if(!game.waterForms?.length)game.waterForms=shuffle(cfg.tiltForms)
@@ -295,16 +363,18 @@ const WaterLevelQuiz=(()=>{
        const {angle}=views[0]
        q='หลอดรูปตัว U เปิดทั้งสองปลาย'+(angle?' เอียงค้างไว้ทาง'+(angle>0?'ขวา':'ซ้าย'):'')+' เมื่อน้ำนิ่งแล้ว ภาพไหนถูกต้อง'
        why='น้ำไหลถึงกันที่ก้นหลอด อากาศกดทั้งสองข้างเท่ากัน ผิวน้ำจึงอยู่ในแนวราบเดียวกัน แม้หลอดเอียงหรือแขนยาวต่างกัน'
-       a=v=>v.offset===0?'ผิวน้ำทั้งสองข้างอยู่ในแนวราบเดียวกัน':'ผิวน้ำด้าน'+(v.offset>0?'ซ้าย':'ขวา')+'สูงกว่าอีกข้างประมาณ '+Math.round(2*Math.abs(v.offset)*Math.cos(angle*Math.PI/180))+' หน่วย'
+       a=v=>v.tiltSurface?'ผิวน้ำตั้งฉากกับผนังหลอด (เอียงตามหลอด)':v.tallRise?'ผิวน้ำในแขนยาวสูงเลยปากแขนสั้น':v.offset===0?'ผิวน้ำทั้งสองข้างอยู่ในแนวราบเดียวกัน':'ผิวน้ำด้าน'+(v.offset>0?'ซ้าย':'ขวา')+'สูงกว่าอีกข้างประมาณ '+Math.round(2*Math.abs(v.offset)*Math.cos(angle*Math.PI/180))+' หน่วย'
      }else{
        const error=pick(cfg.angles[level-1])*sign
        const angle=form==='glass'?error:pick(form==='tank'?cfg.tankAngles:cfg.sealedAngles)*sign
        const fill=form==='glass' ? .5 : pick(cfg.fillRatios)
-       views=[0,error,error/2,-error/2].map(surface=>({form,angle,fill,surface}))
+       const wallAngle=Math.abs(angle)>90?angle-180*Math.sign(angle):angle
+       const others=[error/2,-error/2,error,-error].filter(s=>s!==wallAngle).slice(0,2)
+       views=[0,wallAngle,...others].map(surface=>({form,angle,fill,surface}))
        const name=form==='glass'?'แก้ว':form==='tank'?'ถังปิดฝาสนิท':'ขวดปิดฝาสนิท'
        q='จับ'+name+'เอียงค้างไว้ เมื่อน้ำนิ่งแล้ว ภาพไหนถูกต้อง'
-       why='แม้ภาชนะจะเอียง ผิวน้ำที่นิ่งจะอยู่ในแนวราบเสมอ น้ำอยู่ด้านล่าง อากาศอยู่ด้านบน'
-       a=v=>v.surface===0?'ผิวน้ำแนวราบ':'ผิวน้ำเอียงลงทาง'+(v.surface>0?'ขวา':'ซ้าย')+' '+Math.abs(v.surface)+' องศา'
+       why='แม้ภาชนะจะเอียง ผิวน้ำจะอยู่ในแนวราบเสมอ น้ำอยู่ด้านล่าง อากาศอยู่ด้านบน'
+       a=v=>v.surface===0?'ผิวน้ำแนวราบ':v.surface===wallAngle?'ผิวน้ำขนานกับก้นภาชนะและตั้งฉากกับผนัง':'ผิวน้ำเอียงลงทาง'+(v.surface>0?'ขวา':'ซ้าย')+' '+Math.abs(v.surface)+' องศา'
      }
    }else{
      high=false
@@ -343,7 +413,7 @@ const WaterLevelQuiz=(()=>{
      if(q.kind==='mix'&&['spill','fits'].includes(q.mixMode)){
        return scores.every((s,i)=>((s>mixCapacity(q.views[i]))===(q.mixMode==='spill'))===(i===q.k))
      }
-     const exact=['tilt','tube','tank','transfer'].includes(q.kind)
+     const exact=['tilt','tube','tubePour','tank','transfer'].includes(q.kind)
      const target=exact?0:(q.high?Math.max:Math.min)(...scores)
      return scores.every((s,i)=>(s===target)===(i===q.k))
    }

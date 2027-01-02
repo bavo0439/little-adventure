@@ -1,4 +1,4 @@
-function diagramArt(q){return q.overlay?OverlayArt:q.waterLevel?WaterLevelArt:q.analogy?AnalogyArt:q.clock&&!q.numericHours?ClockArt:q.foldSymmetry?FoldSymmetryArt:q.shadow?ShadowArt:q.boxCount&&q.reverse?BoxCountArt:q.topView?TopViewArt:q.cube?CubeArt:q.perspective?PerspectiveArt:q.backView?BackViewArt:q.scene?ReflectionArt:q.fold?FoldArt:null}
+function diagramArt(q){return q.complexEquivalence?ComplexEquivalenceArt:q.overlay?OverlayArt:q.waterLevel?WaterLevelArt:q.analogy?AnalogyArt:q.clock&&!q.numericHours?ClockArt:q.foldSymmetry?FoldSymmetryArt:q.shadow?ShadowArt:q.boxCount&&q.reverse?BoxCountArt:q.topView?TopViewArt:q.cube?CubeArt:q.perspective?PerspectiveArt:q.backView?BackViewArt:q.scene?ReflectionArt:q.fold?FoldArt:null}
 function renderQuestionPicture(parent,q){
  if(q.equivalence){
    EquivalenceArt.render(parent,q)
@@ -12,12 +12,15 @@ function renderQuestionPicture(parent,q){
    ShadowArt.render(parent,q)
  }else if(q.boxCount){
    if(!q.reverse)BoxCountArt.render(parent,q)
- }else if(q.topView||q.cube||q.scene||q.backView||q.perspective){
+ }else if(q.complexEquivalence||q.topView||q.cube||q.scene||q.backView||q.perspective){
    diagramArt(q).render(parent,q)
  }else if(q.fold){
    const paper=block(parent,'quizBoard foldPaper','');
    paper.innerHTML=FoldArt.prompt(q);
    block(paper,'foldLegend',q.reverse?'เส้นประในตัวเลือกคือรอยพับ':'เส้นประคือรอยพับ')
+ }else if(q.kind==='tubePour'){
+   const board=block(parent,'quizBoard topBoard','');
+   board.innerHTML=WaterLevelArt.prompt(q);
  }else if(q.steps){
    quizSteps(parent,q.steps,q.referenceIcons)
  }else if(q.visual){
@@ -25,6 +28,7 @@ function renderQuestionPicture(parent,q){
  }
 }
 function hasImageChoices(q){return !!(q.images||diagramArt(q))}
+function canRetryQuestion(q){return !!(q&&(hasImageChoices(q)||q.boxCount))}
 function speakQuestion(q,prompt,choices,fairy=null,done=null){
  speak(prompt,hasImageChoices(q)?[]:choices,fairy,done,q.commaPause,'question')
 }
@@ -32,7 +36,7 @@ function renderChoice(b,q,a,i){
    const badge=document.createElement('span');
    badge.className='choiceLetter';badge.textContent='กขคง'[i];b.append(badge);
    if(diagramArt(q)){
-     b.classList.add('imageChoice',q.topView||q.boxCount||q.shadow||q.foldSymmetry||q.clock||q.analogy||q.waterLevel||q.overlay?'topChoice':q.cube?'cubeChoice':q.perspective&&q.reverse?'observerChoice':q.perspective?'perspectiveChoice':q.fold?'foldChoice':q.backView?'backChoice':'reflectionChoice');
+     b.classList.add('imageChoice',q.complexEquivalence||q.topView||q.boxCount||q.shadow||q.foldSymmetry||q.clock||q.analogy||q.waterLevel||q.overlay?'topChoice':q.cube?'cubeChoice':q.perspective&&q.reverse?'observerChoice':q.perspective?'perspectiveChoice':q.fold?'foldChoice':q.backView?'backChoice':'reflectionChoice');
      b.setAttribute('aria-label','กขคง'[i]+' '+(q.analogy?'ภาพตัวเลือก':q.foldSymmetry?'ลายพับกระดาษ':a[i]));
      const paper=block(b,'quizGlyph','');
      paper.innerHTML=diagramArt(q).choice(q,q.a.indexOf(a[i]));
@@ -94,10 +98,10 @@ const waterChoiceOrder=new WeakMap()
 function quiz(q,label,finish,required=null,chest=null){
  const isChest=required!==null;
  const imageChoices=isChest&&hasImageChoices(q);
- const retryable=imageChoices&&!!chest;
+ const retryable=isChest&&!!chest&&canRetryQuestion(q);
  let retry=retryable&&chest.imageRetry?.index===chest.count?chest.imageRetry:null;
  const a=retry?.order??q.choiceOrder??shuffle(q.a);
- if(q.waterLevel)waterChoiceOrder.set(q,a);
+ if(q.equivalence||q.complexEquivalence||q.waterLevel||q.boxCount||q.overlay||q.fold||q.clock||q.scene||q.foldSymmetry||q.analogy||q.topView||q.shadow||q.cube||q.perspective||q.backView||q.skill===Skill.direction)waterChoiceOrder.set(q,a);
  let mark=null,chosen=-1;
  const prompt=q.exactPicture?q.q+' เลือกภาพที่ตรงทุกรายละเอียด':q.q;
  box(prompt,[]);
@@ -147,8 +151,9 @@ function quiz(q,label,finish,required=null,chest=null){
  };return b});
  const grid=document.createElement('div');grid.className='answers';gate.append(grid);
  const choices=a.map((v,i)=>{const b=add('',()=>{const changed=!b.disabled&&chosen!==i;chosen=i;paint();if(changed)playStamp()});grid.append(b);return b});
+ let submitted=false;
  const submit=add('ตรวจคำตอบ',()=>{
-   if(chosen<0||(isChest&&!mark))return;
+   if(submitted||chosen<0||(isChest&&!mark))return;
    const {ok,correct,answerOK,markOK}=QuestionEngine.grade(q,a[chosen],mark,required);
    hush();
    if(typeof GameSound!=='undefined')GameSound.answer(ok);
@@ -164,7 +169,35 @@ function quiz(q,label,finish,required=null,chest=null){
      return
    }
    if(retry)delete chest.imageRetry;
-   gate.close();finish(ok,correct,answerOK,markOK)
+   const willLoseHeart=isChest&&!ok&&typeof state!=='undefined'&&state?.life>0;
+   const waitWrong=!ok&&typeof canAnimateReveal==='function'&&canAnimateReveal(q)&&(markOK!==false||willLoseHeart);
+   const delay=waitWrong&&typeof GameSound!=='undefined'&&GameSound.queueMs?GameSound.queueMs('afterWrongMs'):0;
+   const wrongIndex=!answerOK&&markOK?q.a.indexOf(a[chosen]):null;
+   if(delay>0){
+     submitted=true;
+     submit.disabled=true;
+     for(const b of [...marks,...choices])b.disabled=true;
+     if(helper)helper.disabled=true;
+     let cancel=()=>{};
+     const onClose=()=>{
+       if(gate.open)return;
+       gate.removeEventListener?.('close',onClose);
+       cancel()
+     };
+     const proceed=()=>{
+       gate.removeEventListener?.('close',onClose);
+       if(!gate.open)return;
+       gate.close();finish(ok,correct,answerOK,markOK,wrongIndex)
+     };
+     if(typeof GameSound.scheduleCue==='function')cancel=GameSound.scheduleCue(delay,proceed);
+     else{
+       const id=setTimeout(proceed,delay);
+       cancel=()=>clearTimeout(id);
+     }
+     gate.addEventListener?.('close',onClose);
+     return
+   }
+   gate.close();finish(ok,correct,answerOK,markOK,wrongIndex)
  });
  function paint(){
  marks.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mark)));

@@ -105,9 +105,92 @@ function unfold(question){
    return fig(orient(question,sheet(stage,holes(q,stage),q.folds)),k===0?'หลังตัด':'คลี่ไปด้าน'+side)
  }).join('')
 }
+function canAnimate(q){
+ return !!(q?.fold)
+}
+function animate(parent,question,options){
+ const q=pattern(question)
+ const cfg=QuestionConfig.paperFold
+ const edges=question.edges||['ขวา','ล่าง']
+ const board=block(parent,'quizBoard topBoard foldReveal','')
+ const stage=block(board,'revealStage foldRevealStage','')
+ const status=block(board,'foldLegend','')
+ const drawHalf=(cut,folds)=>{
+   return '<rect width="50" height="100" fill="#83cbe9"/>'+
+     '<path d="M50 100H0V0H50" fill="none" stroke="#194969" stroke-width="2.5"/>'+
+     '<g fill="white" stroke="white" stroke-width=".65">'+cut+'</g>'
+ }
+ const drawQuarter=cut=>{
+   return '<rect width="50" height="50" fill="#83cbe9"/>'+
+     '<path d="M0 50V0H50" fill="none" stroke="#194969" stroke-width="2.5"/>'+
+     '<g fill="white" stroke="white" stroke-width=".65">'+cut+'</g>'
+ }
+ const renderFrame=t=>{
+   const p=Math.min(1,t/cfg.holdEnd)
+   let inner='',caption=''
+   if(q.folds===1){
+     const e=p*p*(3-2*p)
+     const sx=2*e-1
+     const base=drawHalf(holes(q,1),1)
+     const shade=Math.round((1-Math.abs(sx))*28)/100
+     const flap='<g transform="translate(50 0) scale('+Math.round(sx*1000)/1000+' 1) translate(-50 0)">'+
+       '<rect width="50" height="100" fill="'+(sx<0?'#a7dcf2':'#83cbe9')+'"/>'+
+       (shade>0.02?'<rect width="50" height="100" fill="#143e59" opacity="'+shade+'"/>':'')+
+       '<path d="M50 100H0V0H50" fill="none" stroke="#194969" stroke-width="2.5"/>'+
+       '<g fill="white" stroke="white" stroke-width=".65">'+holes(q,1)+'</g></g>'
+     const crease='<path d="M50 0V100" fill="none" stroke="#194969" stroke-width="2" stroke-dasharray="5 3"/>'
+     inner=p>=1?sheet(0,holes(q,0),1):'<svg viewBox="-7 -7 114 114" aria-hidden="true">'+base+flap+crease+'</svg>'
+     caption=p>=1?(question.reverse?'คลี่แผ่นพับคำตอบออกแล้วตรงกับภาพโจทย์':'คลี่ไปด้าน'+edges[0]+' ครบเต็มแผ่น'):'กำลังคลี่กระดาษไปด้าน'+edges[0]+'...'
+   }else{
+     if(p<0.5){
+       const s=p/0.5,e=s*s*(3-2*s),sy=2*e-1
+       const shade=Math.round((1-Math.abs(sy))*28)/100
+       const base=drawQuarter(holes(q,2))
+       const flap='<g transform="translate(0 50) scale(1 '+Math.round(sy*1000)/1000+') translate(0 -50)">'+
+         '<rect width="50" height="50" fill="'+(sy<0?'#a7dcf2':'#83cbe9')+'"/>'+
+         (shade>0.02?'<rect width="50" height="50" fill="#143e59" opacity="'+shade+'"/>':'')+
+         '<path d="M0 50V0H50" fill="none" stroke="#194969" stroke-width="2.5"/>'+
+         '<g fill="white" stroke="white" stroke-width=".65">'+holes(q,2)+'</g></g>'
+       const crease='<path d="M50 0V50H0" fill="none" stroke="#194969" stroke-width="2" stroke-dasharray="5 3"/>'
+       inner='<svg viewBox="-7 -7 114 114" aria-hidden="true">'+base+flap+crease+'</svg>'
+       caption='ขั้นที่ 1: คลี่ไปด้าน'+edges[1]+'...'
+     }else if(p<1){
+       const s=(p-0.5)/0.5,e=s*s*(3-2*s),sx=2*e-1
+       const shade=Math.round((1-Math.abs(sx))*28)/100
+       const halfHoles=holes(q,1)
+       const base=drawHalf(halfHoles,2)
+       const flap='<g transform="translate(50 0) scale('+Math.round(sx*1000)/1000+' 1) translate(-50 0)">'+
+         '<rect width="50" height="100" fill="'+(sx<0?'#a7dcf2':'#83cbe9')+'"/>'+
+         (shade>0.02?'<rect width="50" height="100" fill="#143e59" opacity="'+shade+'"/>':'')+
+         '<path d="M50 100H0V0H50" fill="none" stroke="#194969" stroke-width="2.5"/>'+
+         '<g fill="white" stroke="white" stroke-width=".65">'+halfHoles+'</g></g>'
+       const crease='<path d="M50 0V100M0 50H50" fill="none" stroke="#194969" stroke-width="2" stroke-dasharray="5 3"/>'
+       inner='<svg viewBox="-7 -7 114 114" aria-hidden="true">'+base+flap+crease+'</svg>'
+       caption='ขั้นที่ 2: คลี่ไปด้าน'+edges[0]+'...'
+     }else{
+       inner=sheet(0,holes(q,0),2)
+       caption=question.reverse?'คลี่แผ่นพับคำตอบออกแล้วตรงกับภาพโจทย์':'คลี่ครบทั้งสองรอยพับแล้ว'
+     }
+   }
+   stage.innerHTML=orient(question,inner,false)
+   status.textContent=caption
+ }
+ if(typeof RevealPlayer!=='undefined'){
+   RevealPlayer.mount(board,{
+     durationMs:cfg.revealMs,
+     onFrame:renderFrame,
+     mandatory:!!options?.mandatory,
+     lockTargets:options?.lockTargets,
+     onFirstComplete:options?.onFirstComplete,
+     startDelayMs:options?.startDelayMs,
+     onStart:options?.onStart
+   })
+ }else renderFrame(1)
+ return board
+}
 return {
  prompt:q=>orient(q,q.reverse?sheet(0,holes(pattern(q),0)):folded(pattern(q),q.edges),!q.reverse),
  choice:(q,i)=>orient(q,q.reverse?folded(pattern(q,i),q.edges):sheet(0,q.paper?holes(pattern(q,i),0):options(q.fold-1)[i]),q.reverse===true),
- unfold
+ unfold,canAnimate,animate
 }
 })();

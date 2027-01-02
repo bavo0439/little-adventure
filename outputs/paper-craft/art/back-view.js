@@ -59,5 +59,56 @@ const BackViewArt=(()=>{
    if(solved)frame(q.views[q.k],!q.fromBack,q.fromBack?'ด้านหน้า':'ด้านหลัง');
    return board
  }
- return {render,choice:(q,i)=>picture(q.child,q.views[i],!q.fromBack)}
+ return {render,choice:(q,i)=>picture(q.child,q.views[i],!q.fromBack),canAnimate,animate}
+ function canAnimate(q){
+   return !!(q?.backView&&q.child&&Array.isArray(q.views)&&q.views[q.k])
+ }
+ function animate(parent,q,options){
+   const cfg=QuestionConfig.backView
+   const el=block(parent,'quizBoard topBoard backViewReveal','')
+   const stage=block(el,'revealStage backViewRevealStage','')
+   const status=block(el,'foldLegend','')
+   const srcSvg=picture(q.child,q.child,!!q.fromBack)
+   const dstSvg=picture(q.child,q.views[q.k],!q.fromBack)
+   const srcLabel=q.fromBack?'ด้านหลัง':'ด้านหน้า'
+   const dstLabel=q.fromBack?'ด้านหน้า':'ด้านหลัง'
+   const span=Math.max(.01,cfg.turnEnd-cfg.turnStart)
+   const renderFrame=t=>{
+     const p=Math.max(0,Math.min(1,(t-cfg.turnStart)/span))
+     const e=p*p*(3-2*p)
+     const flip=1-2*e
+     const shift=12*Math.sin(p*Math.PI)
+     let rightHtml
+     if(p<=0){
+       rightHtml='<div class="bvSlot">?</div>'
+     }else if(p<1){
+       const showNew=p>=0.5
+       const sx=Math.max(0.08,Math.abs(flip)).toFixed(3)
+       rightHtml='<div class="bvCard isTurning" style="transform:translateY('+(-shift).toFixed(1)+'px) scaleX('+sx+')">'+(showNew?dstSvg:srcSvg)+'</div>'
+     }else{
+       rightHtml='<div class="bvCard isDone">'+dstSvg+'<small>'+dstLabel+'</small></div>'
+     }
+     const badges=p>0?'<div class="bvBadges"><span>ซ้าย ↔ ขวา</span><span>'+(q.child.near?'บังเด็ก → ถูกบัง':'ถูกบัง → บังเด็ก')+'</span></div>':''
+     stage.innerHTML='<div class="bvPair"><div class="bvCard">'+srcSvg+'<small>'+srcLabel+'</small></div><span class="bvArrow" aria-hidden="true">⇄</span>'+rightHtml+'</div>'+badges
+     if(p<=0){
+       status.textContent='เดินอ้อมจาก'+srcLabel+'ไป'+dstLabel+' (เด็กและของอยู่ที่เดิม)'
+     }else if(p<1){
+       status.textContent='กำลังสลับซ้าย↔ขวา และสลับการบังหน้า↔หลัง...'
+     }else{
+       status.textContent=q.why||('เมื่อมองจาก'+dstLabel+' ซ้าย↔ขวาและหน้า↔หลังจะสลับกัน')
+     }
+   }
+   if(typeof RevealPlayer!=='undefined'){
+     RevealPlayer.mount(el,{
+       durationMs:cfg.revealMs,
+       onFrame:renderFrame,
+       mandatory:!!options?.mandatory,
+       lockTargets:options?.lockTargets,
+       onFirstComplete:options?.onFirstComplete,
+       startDelayMs:options?.startDelayMs,
+       onStart:options?.onStart
+     })
+   }else renderFrame(1)
+   return el
+ }
 })();

@@ -91,13 +91,132 @@
 
 /* Top View */
 #gate .topBoard{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;border-radius:16px;margin:6px auto}
-#gate .topBoard svg{width:48%;height:clamp(145px,27dvh,290px)}
-#gate .topBoard svg:only-of-type{width:100%}
+#gate .topBoard svg:not(.actionIcon){width:48%;height:clamp(145px,27dvh,290px)}
+#gate .topBoard svg:not(.actionIcon):only-of-type{width:100%}
 #gate .topBoard .foldLegend{flex-basis:100%;font-size:14px}
 #gate .waterReplay .answers{width:100%;gap:5px}
 #gate .waterReplay .imageChoice:only-child{grid-column:1/-1}
-#gate .waterReplay .imageChoice.waterCorrect{background:#dcf5ef;border-color:#147b71}
+#gate .waterReplay .imageChoice.waterCorrect,#gate .overlayCompared .imageChoice.overlayCorrect{background:#dcf5ef;border-color:#147b71}
 #gate .waterReplay .imageChoice:only-child svg{max-height:26dvh}
+#gate .revealControls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;flex-basis:100%;width:100%;grid-column:1/-1}
+#gate .revealControls button,#gate:has(.revealControls) button.feedbackAction{
+ display:inline-flex;align-items:center;justify-content:center;gap:.35em;
+ width:clamp(138px,40vw,168px);min-height:46px;margin:4px;padding:9px 12px;
+ font-size:clamp(14px,1.5vw,17px);line-height:1.2;white-space:nowrap;
+ border-radius:25px;background:#14766f;color:#fff;border:0;
+}
+#gate .revealControls button .actionIcon,#gate:has(.revealControls) button.feedbackAction .actionIcon{
+ display:inline-block;flex:none;width:1.15em;height:1.15em;margin:0;vertical-align:middle;
+}
+#gate .revealSpeed[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffed81}
+#gate .boxRevealStage{width:100%;display:flex;justify-content:center}
+#gate .boxRevealStage svg{width:min(100%,320px);height:clamp(180px,30dvh,280px)}
+#gate .revealStage{width:100%;display:flex;justify-content:center}
+#gate .overlayStage svg{width:min(100%,340px);height:auto;max-height:24dvh}
+#gate .overlayReveal .answers{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0}
+#gate .overlayReveal .answers .imageChoice{flex-direction:column;gap:2px;line-height:1.1}
+#gate .overlayReveal .answers .imageChoice .quizGlyph svg{height:auto;max-height:min(16dvh,104px)}
+#gate .overlayReveal .answers:not(.overlayCompared) :is(.overlayErrors,.overlayHatch){visibility:hidden}
+#gate .topViewReveal .answers:not(.overlayCompared) .tvDiffMarks{visibility:hidden}
+#gate .foldRevealStage svg,#gate .clockStage svg,#gate .directionStage svg,#gate .foldSymmetryStage svg{width:min(100%,220px);height:clamp(150px,26dvh,230px)}
+#gate .foldSymmetryReveal .answers{width:100%;gap:5px}
+#gate .foldSymmetryCell{display:block;width:100%;max-width:145px;min-width:0;margin:0 auto;pointer-events:none}
+#gate .foldSymmetryCell svg{display:block;width:100%!important;height:auto!important;max-height:22dvh}
+#gate .reflectionRevealStage svg{width:min(100%,300px);height:auto;max-height:26dvh}
+#gate .waterBoard .reflectionRevealStage svg{width:min(100%,150px);max-height:30dvh}
+#gate .balanceRevealScales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;align-items:center}
+#gate .topBoard .balanceRevealScales svg{width:100%;height:auto;max-height:14dvh}
+#gate .balanceRevealChain{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:100%;margin-top:8px;min-height:48px}
+#gate .balChip{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:10px;min-width:44px;flex:0 0 auto}
+#gate .topBoard .balChip svg{width:28px;height:28px;max-height:none;flex:none}
+#gate .balChip small{font-size:10px;color:#23475b;font-weight:700;line-height:1.1;white-space:nowrap}
+#gate .balChip .balTag{position:absolute;top:-10px;right:-6px;background:#0f766e;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;white-space:nowrap}
+#gate .balArrow{font-weight:700;color:#0f766e;font-size:16px;flex:none}
+#gate .analogyBoard.analogyRevealGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(58vw,30dvh,228px);margin:4px auto}
+#gate .topBoard .analogyRevealGrid svg{width:100%;height:100%;max-height:none}
+#gate .analogyRevealGrid>div.isActive{box-shadow:inset 0 0 0 3px #0f766e;background:#e6f6f1}
+#gate .analogyRevealGrid>div.isAnswer{box-shadow:inset 0 0 0 3px #14b8a6;background:#ccfbf1}
+/* Phase 2B reveals — override #gate .topBoard svg size cleanly */
+#gate .tvPair,#gate .cubePair,#gate .perspPair,#gate .bvPair{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#gate .tvSrc,#gate .tvDst,#gate .tvSlot,#gate .cubeNetWrap,#gate .cubeTarget,#gate .cubeSlot,#gate .perspScene,#gate .perspKey,#gate .perspSlot,#gate .bvCard,#gate .bvSlot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#gate .tvSlot,#gate .cubeSlot,#gate .perspSlot,#gate .bvSlot{aspect-ratio:1;max-width:120px;border:2.5px dashed #4487a1;border-radius:14px;background:#e5f7fb;color:#226581;font-size:38px;font-weight:700}
+#gate .tvArrow,#gate .perspArrow,#gate .bvArrow{flex:none;color:#0f766e;font-weight:700;font-size:20px}
+#gate .topBoard .tvPair svg{width:100%;height:auto;max-height:19dvh}
+#gate .tvDst.isDone{border-radius:12px;box-shadow:0 0 0 3px #0f766e;padding:2px;background:#e6f6f1}
+#gate .tvSrc.isFocus{border-radius:12px;box-shadow:0 0 0 2.5px #f59e0b;padding:2px;background:#fffbeb}
+#gate .topViewRevealStage,#gate .perspectiveRevealStage{flex-direction:column;align-items:center}
+#gate .tvTags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px;width:100%}
+#gate .tvTags span{background:#fef3c7;color:#78350f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700}
+#gate .perspTargetRef{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:6px;padding:4px 10px;border:2px dashed #4487a1;border-radius:12px;background:#e5f7fb}
+#gate .topBoard .perspTargetRef svg{width:72px;height:auto;max-height:72px;flex:none}
+#gate .perspTargetRef small{font-size:11px;font-weight:700;color:#226581;white-space:nowrap}
+#gate .eqStage{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:84px;justify-content:center}
+#gate .eqRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+#gate .eqBadge{font-size:13px;font-weight:700;color:#23475b;background:#fef3c7;padding:2px 10px;border-radius:10px}
+#gate .eqBadge.isDone{background:#ccfbf1;color:#115e59}
+#gate .eqMore{font-size:13px;font-weight:700;color:#0f766e}
+#gate .topBoard .shadowRevealStage svg{width:100%;height:auto;max-height:20dvh}
+#gate .shadowAbsentBox{display:flex;justify-content:center;width:100%;min-height:8px}
+#gate .shadowAbsentChip{display:inline-flex;align-items:center;gap:8px;background:#fff1f2;border:2px dashed #e11d48;border-radius:12px;padding:4px 10px;color:#9f1239;font-size:14px}
+#gate .topBoard .shadowAbsentChip svg{width:42px;height:42px;max-height:none;flex:none}
+#gate .cubeNetWrap{flex:1.45 1 0}
+#gate .topBoard .cubeNetWrap svg,#gate .topBoard .cubeTarget svg{width:100%;height:auto;max-height:20dvh}
+#gate .cubeTarget.isDone{border-radius:12px;box-shadow:0 0 0 3px #0f766e;padding:2px;background:#e6f6f1}
+#gate .perspScene{flex:1.45 1 0}
+#gate .topBoard .perspScene svg,#gate .topBoard .perspKey svg{width:100%;height:auto;max-height:20dvh}
+#gate .perspKey.isDone{border-radius:12px;box-shadow:0 0 0 3px #0f766e;padding:3px;background:#e6f6f1}
+#gate .perspAnsObserver{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:#0f766e}
+#gate .topBoard .perspAnsObserver svg{width:64px;height:64px;max-height:none}
+#gate .topBoard .bvCard svg{width:100%;height:auto;max-height:19dvh}
+#gate .bvCard small{font-size:11px;font-weight:700;color:#23475b}
+#gate .bvCard.isDone{border-radius:12px;box-shadow:0 0 0 3px #0f766e;padding:2px;background:#e6f6f1}
+#gate .backViewRevealStage{flex-direction:column;align-items:center}
+#gate .bvBadges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px;width:100%}
+#gate .bvBadges span{background:#fef3c7;color:#78350f;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700}
+/* Phase 2C VisualKit reveals */
+#gate .vrStage{flex-direction:column;align-items:center;gap:6px;width:100%}
+#gate .vrRow,#gate .vrWrap,#gate .vrSteps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:100%}
+#gate .vrGroup{display:inline-flex;align-items:center;gap:3px;padding:4px 6px;border-radius:12px;border:2px solid #cbd5e1;background:#fffdf6}
+#gate .vrGroup.isActive{border-color:#0f766e;background:#e6f6f1}
+#gate .vrGroup.vrFill{border-style:dashed;border-color:#f59e0b;background:#fffbeb}
+#gate .vrGroup.vrFill.isDone{border-style:solid;border-color:#0f766e;background:#ccfbf1}
+#gate .vrTile{position:relative;display:inline-grid;place-items:center;min-width:34px;height:34px;font-size:24px;line-height:1;border-radius:8px;padding:2px}
+#gate .vrTile.isDim{opacity:.25}
+#gate .vrTile.isCounted{background:#ccfbf1;box-shadow:inset 0 0 0 2px #0f766e}
+#gate .vrTile.isCountedAlt{background:#fef3c7;box-shadow:inset 0 0 0 2px #d97706}
+#gate .vrTile.isLead{opacity:.65;border:1.5px dashed #0f766e}
+#gate .vrTile.isTarget{background:#ccfbf1;box-shadow:0 0 0 2.5px #0f766e}
+#gate .vrTile.isAdded{background:#dcfce7;box-shadow:inset 0 0 0 2px #16a34a}
+#gate .vrTile.isRemoved{opacity:.35;text-decoration:line-through;box-shadow:inset 0 0 0 2px #dc2626}
+#gate .vrNum{position:absolute;top:-7px;right:-6px;background:#0f766e;color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 3px}
+#gate .vrNum.isAlt{background:#d97706}
+#gate .vrCell.isDim,#gate .vrPairCard.isDim,#gate .vrMemCell.isDim{opacity:.30}
+#gate .vrAnsTag{position:absolute;top:-10px;right:-6px;background:#0f766e;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;white-space:nowrap}
+#gate .vrPairCard{position:relative}
+#gate .vrRowIcons{display:flex;flex-wrap:nowrap;gap:2px;flex:1 1 auto;overflow:hidden;align-items:center}
+#gate .vrTile.vrCompTile{min-width:24px;width:26px;height:26px;font-size:19px;padding:1px}
+#gate .vrCell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:66px;border-radius:12px;border:2px solid #cbd5e1;background:#fffdf6}
+#gate .vrCell.isStart{border-color:#f59e0b;background:#fffbeb}
+#gate .vrCell.isActive{border-color:#0f766e;background:#e6f6f1;box-shadow:0 0 0 2px #0f766e}
+#gate .vrCell.isDone{border-color:#0f766e;background:#ccfbf1;box-shadow:0 0 0 3px #0f766e}
+#gate .vrCellIcon{font-size:28px;line-height:1.1}
+#gate .vrCell small{font-size:11px;font-weight:700;color:#4c6473}
+#gate .vrPin{position:absolute;top:-14px;color:#0f766e;font-size:14px;font-weight:700}
+#gate .vrDelta{display:flex;align-items:center;justify-content:center;gap:6px;background:#fef3c7;color:#78350f;padding:3px 10px;border-radius:10px;font-size:13px;font-weight:700}
+#gate .vrDelta.isDone{background:#ccfbf1;color:#115e59}
+#gate .vrDelta.isAdd{background:#dcfce7;color:#166534}
+#gate .vrDelta.isSub{background:#fee2e2;color:#991b1b}
+#gate .vrCompList{display:flex;flex-direction:column;gap:5px;width:100%}
+#gate .vrCompRow{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;border:2px solid #e2e8f0;background:#fffdf6}
+#gate .vrCompRow.isDone{border-color:#0f766e;background:#ccfbf1}
+#gate .vrRowTag{font-size:12px;font-weight:700;color:#23475b;min-width:46px;flex:none;text-align:left}
+#gate .vrRowIcons{display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto}
+#gate .vrRowNum{font-size:15px;color:#0f766e;min-width:20px;text-align:right}
+#gate .vrMemGrid{display:grid;grid-template-columns:repeat(3,minmax(0,66px));gap:6px;justify-content:center}
+#gate .vrMemCell{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;border-radius:12px;border:2px solid #cbd5e1;background:#fffdf6}
+#gate .vrMemCell.isDone{border-color:#0f766e;background:#ccfbf1;box-shadow:0 0 0 3px #0f766e}
+#gate .vrPairCard{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:2px solid #cbd5e1;background:#fffdf6}
+#gate .vrPairCard.isDone{border-color:#0f766e;background:#ccfbf1;box-shadow:0 0 0 3px #0f766e}
 /* Give wide diagrams two columns even in landscape and on the cube screen. */
 #gate.lesson .answers:has(.imageChoice.wideChoice){grid-template-columns:repeat(2,minmax(0,1fr))}
 #gate .answers .imageChoice:not(.observerChoice,.cubeChoice) .quizGlyph{width:100%;max-width:100%}
@@ -111,3 +230,23 @@
 #gate .analogyBoard>div{aspect-ratio:1;display:grid;place-items:center;background:white;min-width:0;color:#10786c;font-size:32px;font-weight:bold}
 #gate .analogyBoard>div:last-child{background:#e6f6f1}
 #gate .analogyBoard svg{width:100%;height:100%;display:block}
+
+#gate .complexScales{width:min(100%,480px);margin:4px auto;border-radius:14px}
+#gate .complexScales>svg{display:block;width:100%;max-height:13dvh;margin:auto}
+#gate .equalityReveal{grid-template-columns:minmax(0,1fr);width:min(100%,480px);margin:auto;border-radius:16px;padding:4px}
+#gate .equalityReveal>.quizBoard{margin:0;padding:0;width:100%}
+#gate .equalityReveal .quizBoard svg{max-height:10dvh}
+#gate .equalityReveal .complexScales>svg:last-child{max-height:6dvh}
+#gate .equalityReveal .eqRow{width:100%;background:#fffdf8;border:2px solid #dfbd70;border-radius:14px}
+#gate .equalityReveal .eqRow>svg{width:100%;max-height:27dvh;overflow:visible;pointer-events:none}
+#gate .equalityReveal .eqStage{min-height:0}
+#gate .equalityReveal .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#gate .equalityReveal .answers:not(:has(.imageChoice)){grid-template-columns:repeat(4,minmax(0,1fr))}
+#gate .equalityReveal .answers button{pointer-events:none;margin:0;padding:2px;min-height:36px}
+#gate .equalityReveal .answers .imageChoice.wideChoice .quizGlyph svg{max-height:9dvh}
+#gate .equalityReveal .answers button.waterCorrect{background:#dcf5ef;border-color:#147b71;box-shadow:inset 0 0 0 2px #147b71}
+#gate .revealControls button{width:46%;margin:2px;padding-inline:4px;min-width:0}
+#gate .revealControls button:is(.revealPrevious,.revealPause,.revealNext){width:30%;min-height:38px}
+#gate .revealControls:not(:has(.revealNext)) button{width:31%;font-size:clamp(12px,2vw,15px)}
+#gate:has(.equalityReveal) p:empty{display:none}
+#gate .complexScales>svg:last-child{max-height:7dvh}
